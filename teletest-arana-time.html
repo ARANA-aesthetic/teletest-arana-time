@@ -5322,7 +5322,8 @@ function renderWeeklyPay(wk, from, to){
   const dep = ok ? (wk.deposit_total || {}) : {};
   const y = moneyYtdCache;
   document.getElementById('moneyPaid').innerHTML =
-      moneyRow(`ค่าจ้างรายสัปดาห์${moneyWeeklyCache.length?` (${moneyWeeklyCache.length} รอบ)`:''}`, wSum)
+      // พนักงานรายเดือนที่ไม่มีค่าจ้างรายสัปดาห์ในช่วงที่เลือก ไม่ต้องขึ้นบรรทัดรายสัปดาห์ (คุณออม 30/11/2569)
+      ((moneyWeeklyCache.length || isWeekly) ? moneyRow(`ค่าจ้างรายสัปดาห์${moneyWeeklyCache.length?` (${moneyWeeklyCache.length} รอบ)`:''}`, wSum) : '')
     + moneyRow(`เงินเดือนรายเดือน${moneySlipsCache.length?` (${moneySlipsCache.length} เดือน)`:''}`, mSum)
     + moneyRow('รวมรับสุทธิ', wSum + mSum, true)
     + ((Number(dep.total)||0) > 0 || isWeekly ? `<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0 0;font-size:14px;color:var(--pink-dark);font-weight:600;"><span>เงินประกันสะสม</span><span style="white-space:nowrap;">${commMoney(dep.total)}</span></div>` : '')
