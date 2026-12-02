@@ -5568,6 +5568,7 @@ function slipBahtText(amount){
   if(!baht && !satang) return 'ศูนย์บาทถ้วน';
   return (baht ? slipReadInt(baht) + 'บาท' : '') + (satang ? slipReadInt(satang) + 'สตางค์' : 'ถ้วน');
 }
+const slipName = (prefix, name) => { const p = String(prefix||'').trim(), n = String(name||'').trim(); return p && n && !n.startsWith(p) ? p + n : n; };
 const slipBank = (name, acc) => [name, acc].filter(x => String(x||'').trim()).join(' ') || '-';
 
 function staffSlipHTML(o){
@@ -5599,32 +5600,34 @@ body{font-family:'Sarabun',sans-serif;color:#1F2937;background:#fff;-webkit-prin
 .brand .n{font-size:14.5px;font-weight:800;line-height:1.25;color:#111827}
 .brand .s{font-size:9px;color:#6B7280;line-height:1.5;margin-top:1px}
 .ttl{text-align:right;flex-shrink:0;display:flex;flex-direction:column;justify-content:center}
-.ttl .t{font-size:17px;font-weight:800;color:#7F1D1D;letter-spacing:.2px;line-height:1.2}
-.ttl .e{font-size:10px;font-weight:700;color:#6B7280;letter-spacing:2.2px;line-height:1.2}
-.ttl .p{display:inline-block;margin-top:3px;padding:1px 12px 5px;border-radius:20px;background:#F3F4F6;border:1px solid #E5E7EB;color:#374151;font-size:10.5px;font-weight:400;line-height:1.5;align-self:flex-end}
-.info{display:grid;grid-template-columns:1.5fr 1.25fr .85fr .8fr 1.35fr 1.05fr;margin-top:6px;border:1px solid #D1D5DB;border-radius:10px;overflow:hidden;background:#FCFCFD}
-.info > div{padding:3px 8px 7px;border-right:1px solid #E5E7EB;border-bottom:1px solid #E5E7EB}
+.ttl .t{font-size:17px;font-weight:800;color:#7F1D1D;letter-spacing:.2px;line-height:1.5}
+.ttl .e{font-size:10px;font-weight:700;color:#6B7280;letter-spacing:2.2px;line-height:1.5}
+.ttl .p{display:inline-block;margin-top:4px;padding:3px 12px;border-radius:20px;background:#F3F4F6;border:1px solid #E5E7EB;color:#374151;font-size:10.5px;font-weight:400;line-height:1.5;align-self:flex-end}
+.info{display:grid;grid-template-columns:minmax(max-content,1.5fr) minmax(max-content,1.3fr) minmax(max-content,.7fr) minmax(max-content,1.3fr) minmax(max-content,1fr);margin-top:6px;border:1px solid #D1D5DB;border-radius:10px;overflow:hidden;background:#FCFCFD}
+.info > div{display:flex;flex-direction:column;justify-content:center;padding:5px 8px;border-right:1px solid #E5E7EB;border-bottom:1px solid #E5E7EB}
 .info .k{font-size:8.5px;color:#6B7280;font-weight:700;letter-spacing:.2px;line-height:1.5}
-.info .v{font-size:10px;font-weight:400;color:#111827;margin-top:1px;word-break:break-word;line-height:1.55}
+.info .v{font-size:10px;font-weight:400;color:#111827;margin-top:1px;white-space:nowrap;line-height:1.55}
 .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm;margin-top:6px}
 .col{border:1px solid #E5E7EB;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
-.col h2{font-size:10.5px;font-weight:800;padding:2px 9px 7px;line-height:1.5;letter-spacing:.2px;display:flex;justify-content:space-between;background:#F3F4F6;color:#111827}
+.col h2{font-size:10.5px;font-weight:800;padding:4.5px 9px;line-height:1.5;letter-spacing:.2px;display:flex;justify-content:space-between;background:#F3F4F6;color:#111827}
 .col h2 small{font-size:9px;font-weight:700;opacity:.75;letter-spacing:1px}
 table.bd{width:100%;border-collapse:collapse}
-table.bd td{padding:1.5px 9px 6.5px;font-size:10px;line-height:1.5;border-top:1px solid #F3F4F6;vertical-align:top}
+table.bd td{padding:4px 9px;font-size:10px;line-height:1.5;border-top:1px solid #F3F4F6;vertical-align:top}
 td.lbl{color:#374151}
 td.amt{text-align:right;font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap;width:21mm}
 .col.yt td.amt{color:#374151}
 .muted{color:#9CA3AF !important;font-weight:400}
-.sum{margin-top:auto;display:flex;justify-content:space-between;padding:2px 9px 7px;border-top:1.5px solid #E5E7EB;background:#FAFAFA;font-size:10.5px;font-weight:800;line-height:1.5}
+.sum{margin-top:auto;display:flex;justify-content:space-between;padding:4.5px 9px;border-top:1.5px solid #E5E7EB;background:#FAFAFA;font-size:10.5px;font-weight:800;line-height:1.5}
 .sum span:last-child{font-weight:400}
 .col.yt .sum{font-weight:400;font-size:9px;color:#6B7280;justify-content:flex-start}
-.btm{display:flex;gap:4mm;margin-top:30px;align-items:stretch}
-.net{flex:1.05;border-radius:10px;background:#F9FAFB;border:1px solid #9CA3AF;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:4px 12px 10px}
-.net .l{font-size:11.5px;font-weight:800;color:#111827;line-height:1.5}
-.net .w{font-size:9.5px;color:#6B7280;margin-top:1px;line-height:1.5}
-.net .r{font-size:19px;font-weight:800;color:#111827;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.4}
-.net .u{font-size:12px;font-weight:700;color:#6B7280;margin-left:4px}
+.btm{display:flex;gap:4mm;margin-top:30px;align-items:flex-end}
+.net{flex:1.05;border-radius:10px;background:#F9FAFB;border:1px solid #9CA3AF;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px}
+.net > div:last-child{flex:1;display:flex;align-items:baseline}
+.net > div:last-child .r{flex:1;text-align:center}
+.net .l{font-size:11px;font-weight:800;color:#111827;line-height:1.5}
+.net .w{font-size:9px;color:#6B7280;line-height:1.5}
+.net .r{font-size:17px;font-weight:800;color:#111827;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.4}
+.net .u{font-size:10.5px;font-weight:700;color:#6B7280;margin-left:4px}
 .sig{flex:1;display:flex;gap:6mm;align-items:flex-end}
 .sig > div{flex:1;text-align:center}
 .sigimg{display:block;margin:0 auto;height:8mm;max-width:40mm;object-fit:contain}
@@ -5633,7 +5636,7 @@ td.amt{text-align:right;font-weight:400;font-variant-numeric:tabular-nums;white-
 .sig .nm{font-size:9px;color:#374151;margin-top:1px;line-height:1.5}
 .sig .dd{font-size:8.5px;color:#6B7280;margin-top:1px;line-height:1.3}
 .foot{margin-top:5px;padding-top:4px;border-top:1px solid #E5E7EB;font-size:8px;color:#6B7280;text-align:center;line-height:1.6}
-.conf{display:inline-block;margin:0 6px 0 0;padding:0 10px 5px;border-radius:20px;background:#F3F4F6;color:#111827;font-weight:800;font-size:8.5px;letter-spacing:.3px}
+.conf{display:inline-block;margin:0 6px 0 0;padding:2px 10px 3px;border-radius:20px;background:#F3F4F6;color:#111827;font-weight:800;font-size:8.5px;letter-spacing:.3px}
 .btn{display:block;margin:18px auto 24px;padding:12px 22px;border-radius:10px;border:none;background:#b5487a;color:#fff;font-size:17px;font-family:inherit}
 @page{size:A5 landscape;margin:0}
 @media print{.doc{width:210mm;padding:4mm 9mm}.btn{display:none}}
@@ -5711,8 +5714,8 @@ function openSlip(s){
     const period = `${TH_MONTHS_FULL_SAFE[(s.month||1)-1]} ${(s.year||0)+543}`;
     return staffSlipHTML({ title:'สลิปเงินเดือน', titleEn:'PAYSLIP', periodLabel:`งวด ${period}`, docTitle:`สลิปเงินเดือน ${s.name||''} ${period}`,
       clinic: doc.clinic, signer: doc.signer,
-      info:[['ชื่อ–นามสกุล (รหัส)', `${s.name||'-'}${s.emp_code?` (${s.emp_code})`:''}`], ['แผนก / ตำแหน่ง', [s.branch, s.position].filter(v=>v && v!=='-').join(' / ')],
-        ['งวดการจ่าย', period], ['วันที่จ่าย', slipThDate(s.pay_date)||'-'], ['เลขที่บัญชี', x.bank_account ? slipBank(x.bank_name, x.bank_account) : (s.bank||'-')], ['เลขประจำตัวผู้เสียภาษี', doc.tax_id||'-']],
+      info:[['ชื่อ–นามสกุล (รหัส)', `${slipName(doc.title_prefix, s.name)||'-'}${s.emp_code?` (${s.emp_code})`:''}`], ['แผนก / ตำแหน่ง', [s.branch, s.position].filter(v=>v && v!=='-').join(' / ')],
+        ['วันที่จ่าย', slipThDate(s.pay_date)||'-'], ['เลขที่บัญชี', x.bank_account ? slipBank(x.bank_name, x.bank_account) : (s.bank||'-')], ['เลขประจำตัวผู้เสียภาษี', doc.tax_id||'-']],
       inc, ded, totalIn, totalDed, net:s.net_pay, ytd: x.ytd || null, ytdYear: (Number(s.year)||0)+543 });
   });
 }
@@ -5729,8 +5732,8 @@ function openWeeklySlip(s){
     const yr = Number(String(s.pay_date || s.period_to || '').slice(0,4));
     return staffSlipHTML({ title:'สลิปค่าจ้างรายสัปดาห์', titleEn:'WEEKLY PAYSLIP', periodLabel:`งวด ${period}`, docTitle:`สลิปค่าจ้างรายสัปดาห์ ${s.name||''} ${period}`,
       clinic: doc.clinic, signer: doc.signer,
-      info:[['ชื่อ–นามสกุล (รหัส)', `${s.name||'-'}${s.emp_code?` (${s.emp_code})`:''}`], ['แผนก / ตำแหน่ง', [s.branch, s.position].filter(Boolean).join(' / ')],
-        ['งวดการจ่าย', period], ['วันที่จ่าย', slipThDate(s.pay_date)||'-'], ['เลขที่บัญชี', x.bank_account ? slipBank(x.bank_name, x.bank_account) : (s.bank||'-')], ['เลขประจำตัวผู้เสียภาษี', doc.tax_id||'-']],
+      info:[['ชื่อ–นามสกุล (รหัส)', `${slipName(doc.title_prefix, s.name)||'-'}${s.emp_code?` (${s.emp_code})`:''}`], ['แผนก / ตำแหน่ง', [s.branch, s.position].filter(Boolean).join(' / ')],
+        ['วันที่จ่าย', slipThDate(s.pay_date)||'-'], ['เลขที่บัญชี', x.bank_account ? slipBank(x.bank_name, x.bank_account) : (s.bank||'-')], ['เลขประจำตัวผู้เสียภาษี', doc.tax_id||'-']],
       inc, ded, totalIn, totalDed, net:s.net_pay, ytd: x.ytd || moneyYtdCache || null, ytdYear: yr ? yr+543 : '' });
   });
 }
