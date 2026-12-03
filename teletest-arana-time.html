@@ -5601,7 +5601,8 @@ body{font-family:'Sarabun',sans-serif;color:#1F2937;background:#fff;-webkit-prin
 .brand .s{font-size:9px;color:#6B7280;line-height:1.5;margin-top:1px}
 .ttl{text-align:right;flex-shrink:0;display:flex;flex-direction:column;justify-content:center}
 .ttl .t{font-size:17px;font-weight:800;color:#7F1D1D;letter-spacing:.2px;line-height:1.5}
-.ttl .e{font-size:10px;font-weight:700;color:#6B7280;letter-spacing:2.2px;line-height:1.5}
+.ttl .e{font-size:10px;font-weight:700;color:#6B7280;letter-spacing:2.2px;line-height:1.5;padding-left:2.2px}
+.ttl .tt{align-self:flex-end;text-align:center}
 .ttl .p{display:inline-block;margin-top:4px;padding:3px 12px;border-radius:20px;background:#F3F4F6;border:1px solid #E5E7EB;color:#374151;font-size:10.5px;font-weight:400;line-height:1.5;align-self:flex-end}
 .info{display:grid;grid-template-columns:minmax(max-content,1.5fr) minmax(max-content,1.3fr) minmax(max-content,.7fr) minmax(max-content,1.3fr) minmax(max-content,1fr);margin-top:6px;border:1px solid #D1D5DB;border-radius:10px;overflow:hidden;background:#FCFCFD}
 .info > div{display:flex;flex-direction:column;justify-content:center;padding:5px 8px;border-right:1px solid #E5E7EB;border-bottom:1px solid #E5E7EB}
@@ -5650,7 +5651,7 @@ td.amt{text-align:right;font-weight:400;font-variant-numeric:tabular-nums;white-
         <div class="s">${moneyEsc(head)}</div>${headTax ? `<div class="s">${moneyEsc(headTax)}</div>` : ''}
       </div>
     </div>
-    <div class="ttl"><div class="t">${moneyEsc(o.title)}</div><div class="e">${moneyEsc(o.titleEn)}</div><div class="p">${moneyEsc(o.periodLabel)}</div></div>
+    <div class="ttl"><div class="tt"><div class="t">${moneyEsc(o.title)}</div><div class="e">${moneyEsc(o.titleEn)}</div></div><div class="p">${moneyEsc(o.periodLabel)}</div></div>
   </div>
   <div class="info">${o.info.map(([k,v])=>`<div><div class="k">${moneyEsc(k)}</div><div class="v">${moneyEsc(v||'-')}</div></div>`).join('')}</div>
   <div class="cols">
