@@ -1990,7 +1990,7 @@
     <div class="hint" id="debtPayLeft"></div>
     <div class="debtBankBox"></div>
     <label for="debtPayAmount">ยอดที่โอน (บาท)</label>
-    <input type="text" id="debtPayAmount" inputmode="decimal" autocomplete="off">
+    <input type="text" id="debtPayAmount" inputmode="decimal" autocomplete="off" placeholder="ยอดตามสลิป เช่น 500">
     <label for="debtPayFile" style="margin-top:10px;">รูปสลิป</label>
     <input type="file" id="debtPayFile" accept="image/*">
     <div id="debtPayPreview"></div>
@@ -5430,7 +5430,8 @@ function openDebtPay(kind, id){
   debtPayTarget = it; debtPaySlip = '';
   document.getElementById('debtPayTitle').textContent = it.title || 'แจ้งชำระ';
   document.getElementById('debtPayLeft').textContent = `ยอดค้าง ${commMoney(it.left)}`;
-  document.getElementById('debtPayAmount').value = String(Math.round(Number(it.left||0)*100)/100);
+  // ไม่เติมยอดค้างให้แล้ว (03/12/2569): เคยมีคนโอน 500 แต่ช่องยอดค้างเป็น 4,000 → ให้พิมพ์ยอดตามสลิปเอง
+  document.getElementById('debtPayAmount').value = '';
   document.getElementById('debtPayFile').value = '';
   document.getElementById('debtPayPreview').innerHTML = '';
   document.getElementById('debtPayNote').value = '';
