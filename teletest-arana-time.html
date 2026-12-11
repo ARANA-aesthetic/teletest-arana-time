@@ -64,6 +64,7 @@
   }
   .lg-mark{position:relative;z-index:2;font-family:'Marcellus SC',serif;font-weight:400;font-size:32px;letter-spacing:2.4px;}
   .lg-mark .lg-dot{color:#C9A24B;}
+  .lg-logo{position:relative;z-index:2;display:block;width:96px;height:96px;margin:0 auto;border-radius:22px;box-shadow:0 10px 24px -8px rgba(0,0,0,.35);}
   .lg-sub{position:relative;z-index:2;font-size:13px;opacity:.9;margin-top:8px;letter-spacing:.3px;}
   .lg-heroinfo{display:none;}
   .lg-body{padding:0 22px 24px;margin-top:-34px;position:relative;z-index:2;}
@@ -103,6 +104,7 @@
       align-items:flex-start;text-align:left;padding:56px 52px;
     }
     #loginView .lg-mark{font-size:36px;}
+    #loginView .lg-logo{width:112px;height:112px;margin:0;border-radius:26px;}
     #loginView .lg-sub{font-size:14px;}
     #loginView .lg-heroinfo{display:block;position:relative;z-index:2;margin-top:36px;max-width:380px;}
     #loginView .lg-heroinfo h2{font-family:'Prompt',sans-serif;font-size:22px;line-height:1.4;margin:0 0 12px;text-wrap:balance;}
@@ -691,7 +693,8 @@
 <!-- ============ LOGIN ============ -->
 <div id="loginView" class="loginwrap">
   <div class="lg-hero">
-    <div class="lg-mark">ARANA<span class="lg-dot"> · </span>Staff</div>
+    <!-- โลโก้ ARANA STAFF แบบเดียวกับไอคอนแอป (ออม 11/12/2569) -->
+    <img class="lg-logo" src="staff-icon-192.png" alt="ARANA STAFF" width="96" height="96">
     <div class="lg-sub">ระบบพนักงาน · ลงเวลา · ค่าคอม</div>
     <div class="lg-heroinfo">
       <h2>บันทึกเวลาทำงาน ดูแลทีมทุกสาขา ในที่เดียว</h2>
