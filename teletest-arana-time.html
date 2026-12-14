@@ -233,6 +233,18 @@
 
   /* ---------- เอกสารบริษัท (18/11/2569) ---------- */
   .docsbanner{background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:600;font-size:13.5px;cursor:pointer;display:flex;align-items:center;gap:10px;}
+  .hcard{cursor:pointer;margin-bottom:10px;}
+  .hcard .sectitle .hlink{margin-left:auto;font-family:'Sarabun',sans-serif;font-weight:500;font-size:12.5px;color:var(--muted);}
+  .hholi{display:flex;gap:12px;align-items:center;}
+  .hholi .hd{width:56px;height:56px;border-radius:14px;background:#FEE2E2;color:var(--red);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Prompt',sans-serif;font-weight:700;line-height:1.1;flex:0 0 auto;}
+  .hholi .hd span{font-size:21px;} .hholi .hd small{font-size:11px;font-weight:600;}
+  .hholi .ht{font-weight:700;font-size:14.5px;} .hholi .hsub{font-size:12.5px;color:var(--muted);margin-top:2px;}
+  .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .hgrid div{background:var(--bg);border-radius:12px;padding:8px 11px;} .hgrid span{display:block;font-size:12px;color:var(--muted);} .hgrid b{font-family:'Prompt',sans-serif;font-size:17px;}
+  .htable{width:100%;border-collapse:collapse;font-size:13.5px;} .htable td{padding:7px 2px;border-top:1px solid #F7E8EF;} .htable td:last-child{text-align:right;font-weight:600;white-space:nowrap;}
+  .wpun{display:inline-block;margin:4px 6px 0 0;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:20px;background:#FEF3C7;color:#B45309;}
+  .wnorep{border-radius:12px;padding:11px 12px;margin-top:12px;background:#FEE2E2;border:1px solid #FCA5A5;color:#7F1D1D;}
+  .wnorep .h{font-family:'Prompt',sans-serif;font-weight:600;color:#991B1B;margin-bottom:4px;} .wnorep ul{margin:0;padding-left:18px;line-height:1.6;font-size:13.5px;} .wnorep .f{font-size:12.5px;color:#991B1B;margin-top:6px;}
   .docsbanner .go{margin-left:auto;background:#DC2626;color:#fff;border-radius:99px;padding:5px 12px;font-size:12.5px;white-space:nowrap;}
   #docsOverlay .modal{max-width:760px;padding:16px;}
   .doctabs{display:flex;gap:6px;margin:4px 0 12px;}
@@ -777,6 +789,7 @@
       <div id="unsentPhotoBanner" class="hidden"></div>
       <div id="pendingSaveBanner" class="hidden"></div>
       <div id="docsBanner" class="docsbanner hidden"></div>
+      <div id="warnBanner" class="docsbanner hidden"></div>
       <section>
         <div class="card scancard">
           <div class="scanring">◎</div>
@@ -786,6 +799,11 @@
           <div class="msg" id="empScanNote"></div>
           <button class="backlink hidden" id="cancelLastScanBtn" style="margin-top:8px;"></button>
         </div>
+      </section>
+      <!-- วันหยุดถัดไป + เดือนนี้ของฉัน (ออม 14/12/2569) -->
+      <section id="homeInfoSec">
+        <div class="card hcard" id="nextHolidayCard"></div>
+        <div class="card hcard" id="monthWorkCard"></div>
       </section>
       <section>
         <div class="qa-grid">
@@ -2469,7 +2487,7 @@ const approverToRow = a => ({ id:a.id, name:a.name, pin:a.pin||null, role:a.role
 // อ่านมาใช้อย่างเดียว ไม่ต้องส่งกลับตอนบันทึก จะได้ไม่เผลอเขียนทับชื่อเดิมด้วยค่าว่าง
 const rowToLog = r => ({ id:r.id, employeeId:r.employee_id, employeeName:r.employee_name||'', type:r.type, time:r.time, branchId:r.branch_id, lateMinutes:r.late_minutes||0, sent:r.sent, acPointId:r.ac_point_id||null, cleanPointId:r.clean_point_id||null, leaveConflict:!!r.leave_conflict, corrected:!!r.corrected, manualEntry:!!r.manual_entry, manualBy:r.manual_by||null, manualReason:r.manual_reason||null, confidence:r.confidence??null });
 const logToRow = l => ({ id:l.id, employee_id:l.employeeId, type:l.type, time:l.time, branch_id:l.branchId||null, late_minutes:l.lateMinutes||0, sent:l.sent, ac_point_id:l.acPointId||null, clean_point_id:l.cleanPointId||null, leave_conflict:!!l.leaveConflict, corrected:!!l.corrected, manual_entry:!!l.manualEntry, manual_by:l.manualBy||null, manual_reason:l.manualReason||null, confidence:l.confidence??null });
-const rowToWarningLetter = r => ({ id:r.id, employeeId:r.employee_id, companyId:r.company_id||null, subject:r.subject||'', issuedDate:r.issued_date, details:r.details||'', punishments:r.punishments||(r.punishment?[r.punishment]:['verbal']), warningNumber:r.warning_number||1, evidenceFileId:r.evidence_file_id||null, issuedBy:r.issued_by||'-', createdAt:r.created_at, signatures:r.signatures||{} });
+const rowToWarningLetter = r => ({ id:r.id, noRepeat:r.no_repeat||'', employeeId:r.employee_id, companyId:r.company_id||null, subject:r.subject||'', issuedDate:r.issued_date, details:r.details||'', punishments:r.punishments||(r.punishment?[r.punishment]:['verbal']), warningNumber:r.warning_number||1, evidenceFileId:r.evidence_file_id||null, issuedBy:r.issued_by||'-', createdAt:r.created_at, signatures:r.signatures||{} });
 const warningLetterToRow = w => ({ id:w.id, employee_id:w.employeeId, company_id:w.companyId||null, subject:w.subject||null, issued_date:w.issuedDate, details:w.details||null, punishments:w.punishments&&w.punishments.length?w.punishments:['verbal'], warning_number:w.warningNumber||1, evidence_file_id:w.evidenceFileId||null, issued_by:w.issuedBy||null, created_at:w.createdAt, signatures:w.signatures||{} });
 const rowToCompany = r => ({ id:r.id, name:r.name||'', logoBase64:r.logo_base64||null, createdAt:r.created_at });
 const companyToRow = c => ({ id:c.id, name:c.name||null, logo_base64:c.logoBase64||null, created_at:c.createdAt });
@@ -3532,6 +3550,7 @@ function renderDocsList(){
   body.querySelectorAll('[data-doc]').forEach(b=> b.onclick = ()=> openDocRead(b.dataset.doc));
 }
 async function openDocsList(){
+  docsMode = 'docs';
   document.getElementById('docsOverlay').classList.add('show');
   document.getElementById('docsBody').innerHTML = '<div class="empty">กำลังโหลด…</div>';
   docsSetHead('เอกสารบริษัท', false);
@@ -3642,7 +3661,8 @@ async function downloadDocPdf(){
 document.getElementById('qaDocs').onclick = openDocsList;
 document.getElementById('docsBanner').onclick = openDocsList;
 document.getElementById('docsCloseBtn').onclick = ()=>{ document.getElementById('docsOverlay').classList.remove('show'); docsState.doc = null; };
-document.getElementById('docsBackBtn').onclick = ()=> renderDocsList();
+document.getElementById('docsBackBtn').onclick = ()=> docsMode === 'warn-detail' ? openMyWarnings() : renderDocsList();
+document.getElementById('warnBanner').onclick = openMyWarnings;
 // เงินของฉัน แบ่งแท็บ ค่าคอม | เงินเดือน | หนี้ — แสดงครบ 3 แท็บเสมอ (ผู้บริหาร 07/11/2569)
 let moneyTab = 'comm';
 function setMoneyTab(t){
@@ -3659,9 +3679,177 @@ document.getElementById('qaCal').onclick = ()=> switchETab('Cal');
 document.getElementById('qaProfile').onclick = ()=> switchETab('Profile');
 document.getElementById('menuAcShort').onclick = ()=> switchETab('Ac');
 
+// ===== หน้าแรกพนักงาน: วันหยุดถัดไป · เดือนนี้ของฉัน · ใบเตือนของฉัน (ออม 14/12/2569) =====
+// ใช้ overlay เดียวกับ "เอกสารบริษัท" (docsOverlay) · docsMode บอกว่าปุ่ม "‹ กลับ" ต้องกลับไปหน้าไหน
+var docsMode = 'docs';
+const homeThMonth = (k)=> new Date(k+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric', month:'short'});
+const homeThDate = (k)=> new Date(k+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric', month:'long', year:'numeric'});
+const homeHm = (t)=>{ const d = new Date(t); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+function openInfoOverlay(title, html, mode){
+  docsMode = mode || 'info';
+  document.getElementById('docsOverlay').classList.add('show');
+  docsSetHead(title, mode === 'warn-detail');
+  document.getElementById('docsBody').innerHTML = html;
+}
+// วันหยุดบริษัทที่ยังไม่ถึง (รวมวันนี้) เรียงตามวันที่
+function upcomingHolidays(){
+  const today = dateKey(new Date());
+  return (db.settings.holidays||[]).filter(h=>h && h.date && h.date >= today).slice().sort((a,b)=> a.date.localeCompare(b.date));
+}
+function renderNextHolidayCard(){
+  const box = document.getElementById('nextHolidayCard'); if(!box) return;
+  const up = upcomingHolidays();
+  if(!up.length){ box.innerHTML = `<div class="sectitle" style="margin-bottom:4px;">วันหยุดถัดไป</div><div class="hint">ยังไม่มีวันหยุดบริษัทที่กำหนดไว้ล่วงหน้า</div>`; box.onclick = null; return; }
+  const h = up[0];
+  // หยุดต่อเนื่อง: วันหยุดบริษัทที่ติดกันต่อจากวันแรก
+  let last = h.date, run = 1;
+  for(;;){ const n = new Date(last+'T00:00:00'); n.setDate(n.getDate()+1); const k = dateKey(n); if(up.some(x=>x.date===k)){ last = k; run++; } else break; }
+  const days = Math.round((new Date(h.date+'T00:00:00') - new Date(dateKey(new Date())+'T00:00:00'))/86400000);
+  const when = days === 0 ? 'วันนี้' : days === 1 ? 'พรุ่งนี้' : `อีก ${days} วัน`;
+  const d = new Date(h.date+'T00:00:00');
+  box.innerHTML = `<div class="sectitle" style="margin-bottom:8px;">วันหยุดถัดไป<span class="hlink">ดูทั้งปี ›</span></div>
+    <div class="hholi"><div class="hd"><span>${d.getDate()}</span><small>${d.toLocaleDateString('th-TH',{month:'short'})}</small></div>
+    <div><div class="ht">${docEsc(h.name||'วันหยุดบริษัท')}</div><div class="hsub">${when}${run>1?` · หยุดต่อเนื่อง ${run} วัน ถึง ${homeThMonth(last)}`:''}</div></div></div>`;
+  box.onclick = openHolidayYear;
+}
+function openHolidayYear(){
+  const y = new Date().getFullYear(), today = dateKey(new Date());
+  const list = (db.settings.holidays||[]).filter(h=>h && h.date && (h.date.startsWith(String(y)) || h.date.startsWith(String(y+1)))).slice().sort((a,b)=> a.date.localeCompare(b.date));
+  const rows = list.map(h=> `<div class="docrow" style="cursor:default;${h.date<today?'opacity:.5;':''}"><div class="t">${homeThDate(h.date)}</div><div class="m">${docEsc(h.name||'วันหยุดบริษัท')}${h.date<today?' · ผ่านไปแล้ว':''}</div></div>`).join('');
+  openInfoOverlay('วันหยุดบริษัท', rows || '<div class="empty">ยังไม่มีวันหยุดบริษัท</div>', 'info');
+}
+// เดือนนี้ของฉัน = รอบเดียวกับค่าคอม/เงินเดือน (26–25) · ไม่โชว์ยอดหักเงิน และไม่โชว์สิทธิ์ลาคงเหลือ (ออม 14/12/2569)
+function myMonthData(emp){
+  const cyc = commCycleRange('month');
+  const today = dateKey(new Date());
+  const yest = new Date(); yest.setDate(yest.getDate()-1);
+  const toLate = cyc.to < today ? cyc.to : today;
+  const toAbsent = cyc.to < today ? cyc.to : dateKey(yest); // วันนี้ยังไม่จบ ไม่นับขาดงาน
+  const m = summaryForRange(emp.id, cyc.from, toLate);
+  const mAbs = toAbsent >= cyc.from ? summaryForRange(emp.id, cyc.from, toAbsent) : { absent:0 };
+  const lates = db.logs.filter(l=>l.employeeId===emp.id && l.type==='IN' && l.lateMinutes>0 && dateKey(new Date(l.time))>=cyc.from && dateKey(new Date(l.time))<=toLate)
+    .sort((a,b)=> new Date(a.time)-new Date(b.time));
+  const forgot = db.logs.filter(l=>l.employeeId===emp.id && l.type==='IN' && l.manualEntry && dateKey(new Date(l.time))>=cyc.from && dateKey(new Date(l.time))<=toLate);
+  const ot = db.otRequests.filter(o=>o.employeeId===emp.id && o.status==='approved' && o.date>=cyc.from && o.date<=cyc.to);
+  const otH = ot.reduce((s,o)=> s + (Number(otHours(o))||0), 0);
+  return { cyc, m, absent: mAbs.absent||0, lates, forgot, otH };
+}
+function renderMonthWorkCard(emp){
+  const box = document.getElementById('monthWorkCard'); if(!box) return;
+  const d = myMonthData(emp);
+  box.innerHTML = `<div class="sectitle" style="margin-bottom:8px;">เดือนนี้ของฉัน<span class="hlink">รอบ ${homeThMonth(d.cyc.from)} – ${homeThMonth(d.cyc.to)} ›</span></div>
+    <div class="hgrid">
+      <div><span>มาสาย</span><b style="color:var(--amber);">${d.m.late} ครั้ง</b></div>
+      <div><span>สายรวม</span><b style="color:var(--amber);">${d.m.lateMinutes} นาที</b></div>
+      <div><span>ลืมสแกน</span><b style="color:${d.forgot.length?'var(--red)':'var(--green)'};">${d.forgot.length} ครั้ง</b></div>
+      <div><span>ขาดงาน</span><b style="color:${d.absent?'var(--red)':'var(--green)'};">${d.absent} วัน</b></div>
+    </div>`;
+  box.onclick = ()=> openMonthWork(emp);
+}
+function openMonthWork(emp){
+  const d = myMonthData(emp);
+  const leaveRows = Object.entries(d.m.byKind||{}).filter(([,n])=>n>0).map(([k,n])=> `<tr><td>${docEsc(leaveLabel(k))}</td><td>${n} วัน</td></tr>`)
+    .concat(Object.entries(d.m.hourKind||{}).filter(([,v])=>v.count>0).map(([k,v])=> `<tr><td>${docEsc(leaveLabel(k))}</td><td>${v.count} ครั้ง · ${v.hours} ชม.</td></tr>`));
+  const html = `<div class="hint" style="margin-bottom:10px;">รอบ ${homeThDate(d.cyc.from)} – ${homeThDate(d.cyc.to)} · ข้อมูลถึงวันนี้</div>
+    <div class="card" style="margin-bottom:10px;"><div class="sectitle" style="margin-bottom:6px;">มาสาย ${d.m.late} ครั้ง · รวม ${d.m.lateMinutes} นาที</div>
+      ${d.lates.length ? `<table class="htable">${d.lates.map(l=>`<tr><td>${homeThMonth(dateKey(new Date(l.time)))} เข้า ${homeHm(l.time)}</td><td>${l.lateMinutes} นาที</td></tr>`).join('')}</table>` : '<div class="hint">ไม่มาสายในรอบนี้</div>'}</div>
+    <div class="card" style="margin-bottom:10px;"><div class="sectitle" style="margin-bottom:6px;">ลืมสแกน / ขาดงาน</div>
+      <table class="htable">${d.forgot.map(l=>`<tr><td>${homeThMonth(dateKey(new Date(l.time)))} ลืมสแกน (หัวหน้าเพิ่มให้)</td><td>เข้า ${homeHm(l.time)}</td></tr>`).join('')}
+      <tr><td>ขาดงาน</td><td>${d.absent} วัน</td></tr></table></div>
+    <div class="card"><div class="sectitle" style="margin-bottom:6px;">ลา / OT รอบนี้</div>
+      <table class="htable">${leaveRows.join('') || '<tr><td>ลา</td><td>0 วัน</td></tr>'}<tr><td>OT อนุมัติแล้ว</td><td>${Math.round(d.otH*10)/10} ชม.</td></tr></table></div>`;
+  openInfoOverlay('การทำงานของฉัน', html, 'info');
+}
+// ---- ใบเตือนของฉัน: พนักงานเปิดอ่าน + เซ็นรับทราบในแอปของตัวเอง ----
+// ลายเซ็นเก็บที่ signatures.employee = {img,date} ช่องเดียวกับที่ HR ให้เซ็นใน ERP · เวลาเปิดอ่านครั้งแรก = signatures.employee_viewed_at (ใช้เป็นหลักฐานว่าแจ้งแล้ว)
+const noRepeatList = (s)=> String(s||'').split(/\n+/).map(x=>x.replace(/^[-•*\s]+/,'').trim()).filter(Boolean);
+function myWarnings(){
+  const emp = currentEmployee(); if(!emp) return [];
+  return (db.warningLetters||[]).filter(w=>w.employeeId===emp.id).sort((a,b)=> String(b.issuedDate).localeCompare(String(a.issuedDate)));
+}
+function renderWarnBanner(){
+  const ban = document.getElementById('warnBanner'); if(!ban) return;
+  const pend = myWarnings().filter(w=>!w.signatures?.employee);
+  ban.classList.toggle('hidden', !pend.length);
+  if(pend.length) ban.innerHTML = `<span>มีใบเตือนรอเซ็นรับทราบ ${pend.length} ใบ<br><small style="font-weight:500;">ออกเมื่อ ${ddmmyyyy(pend[0].issuedDate)} · ${docEsc(pend[0].subject||'-')}</small></span><span class="go">เปิดอ่าน</span>`;
+}
+function openMyWarnings(){
+  const list = myWarnings();
+  if(list.length === 1 && !list[0].signatures?.employee){ openMyWarning(list[0].id); return; }
+  const rows = list.map(w=>{
+    const st = w.signatures?.employee ? '<span class="st s">เซ็นแล้ว</span>' : '<span class="st p">รอเซ็น</span>';
+    return `<div class="docrow" data-warn="${docEsc(w.id)}"><div class="t">ใบเตือน ครั้งที่ ${w.warningNumber||1} · ${docEsc(w.subject||'-')}${st}</div><div class="m">ออกเมื่อ ${ddmmyyyy(w.issuedDate)}${w.signatures?.employee?` · เซ็นรับทราบ ${ddmmyyyy(w.signatures.employee.date)}`:''}</div></div>`;
+  }).join('');
+  openInfoOverlay('ใบเตือนของฉัน', rows || '<div class="empty">ไม่มีใบเตือน</div>', 'warn');
+  document.querySelectorAll('#docsBody [data-warn]').forEach(b=> b.onclick = ()=> openMyWarning(b.dataset.warn));
+}
+async function freshWarningSignatures(id){
+  const rows = await sbSelectAll('warning_letters', `id=eq.${encodeURIComponent(id)}`, 'signatures');
+  return rows && rows[0] ? (rows[0].signatures || {}) : null;
+}
+async function openMyWarning(id){
+  const w = (db.warningLetters||[]).find(x=>x.id===id); if(!w) return;
+  const signed = w.signatures?.employee;
+  const items = noRepeatList(w.noRepeat);
+  const punish = (w.punishments&&w.punishments.length?w.punishments:['verbal']).map(k=> WARNING_PUNISHMENT_LABELS[k]||k);
+  let html = `<div class="card" style="margin-bottom:10px;">
+      <div class="hint">หนังสือเตือน ครั้งที่ ${w.warningNumber||1} · ออกเมื่อ ${ddmmyyyy(w.issuedDate)}</div>
+      <div class="hint" style="margin-top:8px;">เรื่อง</div><div style="font-weight:700;">${docEsc(w.subject||'-')}</div>
+      <div class="hint" style="margin-top:8px;">รายละเอียด</div><div style="white-space:pre-wrap;line-height:1.6;">${docEsc(w.details||'-')}</div>
+      <div class="hint" style="margin-top:8px;">โทษ</div>${punish.map(p=>`<div class="wpun">${docEsc(p)}</div>`).join('')}
+      ${items.length ? `<div class="wnorep"><div class="h">เรื่องที่ห้ามทำผิดซ้ำ</div><ul>${items.map(x=>`<li>${docEsc(x)}</li>`).join('')}</ul><div class="f">ถ้าทำผิดซ้ำในเรื่องเดียวกันภายใน 1 ปี จะถูกพิจารณาโทษที่หนักขึ้น</div></div>` : ''}
+    </div>`;
+  if(signed){
+    html += `<div class="msg ok" style="display:block;">เซ็นรับทราบแล้วเมื่อ ${ddmmyyyy(signed.date)}</div>`;
+  } else {
+    html += `<div class="docsignbox"><div style="font-weight:700;">ลงชื่อรับทราบ</div>
+      <div class="hint" style="margin:2px 0 8px;">อ่านใบเตือนด้านบนให้ครบ แล้วเซ็นชื่อด้วยนิ้วในกรอบ</div>
+      <canvas id="warnSignCanvas" width="600" height="200"></canvas>
+      <button class="btn gray sm" type="button" id="warnSignClear" style="margin-top:6px;">ล้างลายเซ็น</button>
+      <label class="chk"><input type="checkbox" id="warnSignChk"><span>ข้าพเจ้าได้อ่านและรับทราบหนังสือเตือนนี้แล้ว</span></label>
+      <div class="msg err" id="warnSignMsg"></div>
+      <button class="btn block" type="button" id="warnSignBtn" disabled>เซ็นรับทราบ</button></div>`;
+  }
+  openInfoOverlay('หนังสือเตือน', html, 'warn-detail');
+  // บันทึกเวลาเปิดอ่านครั้งแรก (แก้เฉพาะ signatures · อ่านค่าล่าสุดจากฐานข้อมูลก่อน กันทับลายเซ็นที่ HR เพิ่งบันทึก)
+  if(!signed && !w.signatures?.employee_viewed_at){
+    const cur = await freshWarningSignatures(w.id);
+    if(cur && !cur.employee_viewed_at){
+      const sig = { ...cur, employee_viewed_at: new Date().toISOString() };
+      const r = await sbPatchRow('warning_letters', w.id, { signatures: sig });
+      if(r && r.ok !== false) w.signatures = sig;
+    } else if(cur) w.signatures = cur;
+  }
+  if(signed) return;
+  let inked = false;
+  const btn = document.getElementById('warnSignBtn'), chk = document.getElementById('warnSignChk'), msg = document.getElementById('warnSignMsg');
+  const upd = ()=>{ btn.disabled = !(inked && chk.checked); };
+  const clear = setupDocSignPad(document.getElementById('warnSignCanvas'), (v)=>{ inked = v; upd(); });
+  document.getElementById('warnSignClear').onclick = clear;
+  chk.onchange = upd;
+  btn.onclick = async ()=>{
+    btn.disabled = true; msg.textContent = '';
+    const img = docTrimSignature(document.getElementById('warnSignCanvas'));
+    const cur = await freshWarningSignatures(w.id);
+    if(!cur){ msg.textContent = 'โหลดใบเตือนไม่สำเร็จ ลองใหม่อีกครั้ง'; upd(); return; }
+    const sig = { ...cur, employee: { img, date: dateKey(new Date()) } };
+    const r = await sbPatchRow('warning_letters', w.id, { signatures: sig });
+    if(!r || r.ok === false){ msg.textContent = 'บันทึกไม่สำเร็จ: ' + ((r&&r.error)||'ลองใหม่อีกครั้ง'); upd(); return; }
+    w.signatures = sig;
+    try{ await logAudit('sign_warning', 'warning_letter', w.id, `พนักงานเซ็นรับทราบใบเตือน "${w.subject||'-'}" ในแอป ARANA Staff`); }catch(_){}
+    renderWarnBanner();
+    openMyWarning(w.id);
+  };
+}
+function renderHomeExtras(emp){
+  renderWarnBanner();
+  renderNextHolidayCard();
+  renderMonthWorkCard(emp);
+}
 function renderEmployeeHome(){
   const emp = currentEmployee(); if(!emp) return;
   updateScanButtonLabel();
+  try{ renderHomeExtras(emp); }catch(e){ console.error('renderHomeExtras', e); }
   const lastScan = db.logs.filter(l=>l.employeeId===emp.id && (l.type==='IN'||l.type==='OUT') && todayKey(new Date(l.time))===todayKey()).sort((a,b)=>new Date(b.time)-new Date(a.time))[0];
   const cancelBtn = document.getElementById('cancelLastScanBtn');
   const withinWindow = lastScan && (Date.now() - new Date(lastScan.time).getTime()) < 15*60*1000;
