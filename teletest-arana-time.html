@@ -241,6 +241,19 @@
   .hholi .ht{font-weight:700;font-size:14.5px;} .hholi .hsub{font-size:12.5px;color:var(--muted);margin-top:2px;}
   .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .hgrid div{background:var(--bg);border-radius:12px;padding:8px 11px;} .hgrid span{display:block;font-size:12px;color:var(--muted);} .hgrid b{font-family:'Prompt',sans-serif;font-size:17px;}
+  .hstrip{display:flex;text-align:center;} .hstrip div{flex:1;min-width:0;} .hstrip div+div{border-left:1px solid #F3E3EB;}
+  .hstrip b{display:block;font-family:'Prompt',sans-serif;font-size:21px;} .hstrip span{font-size:11.5px;color:var(--muted);}
+  .hpills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;} .hpills:empty{display:none;}
+  .hpill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:#F5F3FF;color:#6D28D9;}
+  .hweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
+  .hweek .wd{text-align:center;border-radius:12px;padding:7px 0 6px;background:var(--bg);font-size:11px;color:var(--muted);cursor:pointer;border:2px solid transparent;}
+  .hweek .wd b{display:block;font-family:'Prompt',sans-serif;font-size:15px;color:var(--text);margin:1px 0;}
+  .hweek .wd i{display:block;width:8px;height:8px;border-radius:50%;margin:3px auto 0;background:transparent;border:1.5px solid #E5D5DD;}
+  .hweek .wd.ok i{background:var(--green);border-color:var(--green);} .hweek .wd.lt i{background:var(--amber);border-color:var(--amber);}
+  .hweek .wd.bad i{background:var(--red);border-color:var(--red);} .hweek .wd.off i{background:#D1D5DB;border-color:#D1D5DB;}
+  .hweek .wd.on{border-color:var(--pink);background:#fff;}
+  .hleg{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:8px;} .hleg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;}
+  .hsel{display:flex;justify-content:space-between;gap:8px;background:#FFF7FB;border-radius:12px;padding:9px 12px;margin-top:8px;font-size:13px;} .hsel span{text-align:right;color:#4B3A44;}
   .htable{width:100%;border-collapse:collapse;font-size:13.5px;} .htable td{padding:7px 2px;border-top:1px solid #F7E8EF;} .htable td:last-child{text-align:right;font-weight:600;white-space:nowrap;}
   .wpun{display:inline-block;margin:4px 6px 0 0;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:20px;background:#FEF3C7;color:#B45309;}
   .wnorep{border-radius:12px;padding:11px 12px;margin-top:12px;background:#FEE2E2;border:1px solid #FCA5A5;color:#7F1D1D;}
@@ -800,11 +813,6 @@
           <button class="backlink hidden" id="cancelLastScanBtn" style="margin-top:8px;"></button>
         </div>
       </section>
-      <!-- วันหยุดถัดไป + เดือนนี้ของฉัน (ออม 14/12/2569) -->
-      <section id="homeInfoSec">
-        <div class="card hcard" id="nextHolidayCard"></div>
-        <div class="card hcard" id="monthWorkCard"></div>
-      </section>
       <section>
         <div class="qa-grid">
           <div class="qa" id="qaAc"><div class="ic">AC</div><div class="lbl">ปิดแอร์</div></div>
@@ -817,6 +825,12 @@
           <div class="qa" id="qaProfile"><div class="ic">☰</div><div class="lbl">โปรไฟล์</div></div>
         </div>
       </section>
+      <!-- ปุ่มลัดอยู่บนสุด แล้วตามด้วย วันหยุดถัดไป + เดือนนี้ของฉัน + สัปดาห์นี้ (แบบ C · ออม 14/12/2569) -->
+      <section id="homeInfoSec">
+        <div class="card hcard" id="nextHolidayCard"></div>
+        <div class="card hcard" id="monthWorkCard"></div>
+        <div class="card hcard" id="weekCard"></div>
+      </section>
       <section id="homeMoneySec">
         <div class="sectitle">เงินของฉัน</div>
         <div class="hmgrid">
@@ -825,6 +839,8 @@
           <div class="hm" id="hmSlip" data-mtab="salary"><div class="t">สลิปล่าสุด</div><div class="v">…</div><div class="s">&nbsp;</div></div>
         </div>
       </section>
+      <!-- สรุปภาพรวม + ประวัติแบบเดิม ซ่อนไว้ เปิดจาก "ดูทั้งหมด" ในกล่องสัปดาห์นี้ (ออม 14/12/2569 · หน้าแรกรกเกินไป) -->
+      <div id="homeHistoryWrap" class="hidden">
       <section>
         <div class="sectitle">สรุปภาพรวม</div>
         <select id="empFilterPreset_home" style="margin-bottom:10px;">
@@ -848,6 +864,7 @@
         <div class="sectitle">ประวัติ (ตามช่วงวันที่ด้านบน)<button class="btn ghost sm" style="margin-left:auto;" id="exportMyLogBtn">Report</button></div>
         <div class="card" id="myLogList" style="padding:0 16px;"></div>
       </section>
+      </div>
     </div>
 
     <!-- CALENDAR -->
@@ -3737,14 +3754,53 @@ function myMonthData(emp){
 function renderMonthWorkCard(emp){
   const box = document.getElementById('monthWorkCard'); if(!box) return;
   const d = myMonthData(emp);
+  const q = (k, l)=>{ const x = leaveQuotaFor(emp, k); return x && x.eligible && x.total > 0 ? `<span class="hpill">${l} ${x.used}/${x.total} · เหลือ ${x.remaining}</span>` : ''; };
+  const n = (v, c, l)=> `<div><b style="color:${c};">${v}</b><span>${l}</span></div>`;
   box.innerHTML = `<div class="sectitle" style="margin-bottom:8px;">เดือนนี้ของฉัน<span class="hlink">รอบ ${homeThMonth(d.cyc.from)} – ${homeThMonth(d.cyc.to)} ›</span></div>
-    <div class="hgrid">
-      <div><span>มาสาย</span><b style="color:var(--amber);">${d.m.late} ครั้ง</b></div>
-      <div><span>สายรวม</span><b style="color:var(--amber);">${d.m.lateMinutes} นาที</b></div>
-      <div><span>ลืมสแกน</span><b style="color:${d.forgot.length?'var(--red)':'var(--green)'};">${d.forgot.length} ครั้ง</b></div>
-      <div><span>ขาดงาน</span><b style="color:${d.absent?'var(--red)':'var(--green)'};">${d.absent} วัน</b></div>
-    </div>`;
+    <div class="hstrip">${n((d.m.onTime||0)+(d.m.late||0),'var(--green)','มาทำงาน')}${n(d.m.late,d.m.late?'var(--amber)':'var(--green)','มาสาย')}${n(d.forgot.length,d.forgot.length?'var(--red)':'var(--green)','ลืมสแกน')}${n(d.absent,d.absent?'var(--red)':'var(--green)','ขาดงาน')}</div>
+    <div class="hpills">${q('vacation','พักร้อน')}${q('traditional','ประเพณี')}</div>`;
   box.onclick = ()=> openMonthWork(emp);
+}
+// สัปดาห์นี้: 7 วันล่าสุดเป็นจุดสี · กดวันไหนเห็นเวลาเข้า-ออกของวันนั้น
+function weekDayInfo(emp, d){
+  const k = dateKey(d), today = dateKey(new Date());
+  const logs = db.logs.filter(l=>l.employeeId===emp.id && dateKey(new Date(l.time))===k);
+  const inL = logs.filter(l=>l.type==='IN').sort((a,b)=>new Date(a.time)-new Date(b.time))[0];
+  const outL = logs.filter(l=>l.type==='OUT').sort((a,b)=>new Date(b.time)-new Date(a.time))[0];
+  const times = inL ? `เข้า ${homeHm(inL.time)}${inL.lateMinutes>0?` (สาย ${inL.lateMinutes} นาที)`:''} · ออก ${outL?homeHm(outL.time):'-'}` : '';
+  if(inL && inL.manualEntry) return { cls:'bad', text: times + ' · ลืมสแกน (หัวหน้าเพิ่มให้)' };
+  if(inL) return { cls: inL.lateMinutes>0 ? 'lt' : 'ok', text: times };
+  const hol = (db.settings.holidays||[]).find(h=>h.date===k);
+  if(hol) return { cls:'off', text: hol.name || 'วันหยุดบริษัท' };
+  if((emp.weeklyOffDays||[]).includes(d.getDay())) return { cls:'off', text:'วันหยุดประจำสัปดาห์' };
+  const lv = db.leaves.find(l=>l.employeeId===emp.id && l.status==='approved' && l.from<=k && k<=l.to);
+  if(lv) return { cls:'off', text: leaveLabel(lv.kind) };
+  if(isApprovedTransferOnDate(emp.id, k)) return { cls:'off', text:'ไปช่วยสาขาอื่น' };
+  if(k===today) return { cls:'', text:'ยังไม่ได้เช็กอิน' };
+  if(emp.startDate && k < emp.startDate) return { cls:'', text:'ยังไม่เริ่มงาน' };
+  return { cls:'bad', text:'ไม่มีการเช็กอิน' };
+}
+function renderWeekCard(emp){
+  const box = document.getElementById('weekCard'); if(!box) return;
+  const days = []; for(let i=6;i>=0;i--){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-i); days.push(d); }
+  const dows = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+  const infos = days.map(d=> weekDayInfo(emp, d));
+  const sel = (i)=>{ const el = box.querySelector('.hsel'); if(el) el.innerHTML = `<b>${dows[days[i].getDay()]}. ${homeThMonth(dateKey(days[i]))}</b><span>${docEsc(infos[i].text)}</span>`;
+    box.querySelectorAll('.wd').forEach((w,j)=> w.classList.toggle('on', j===i)); };
+  box.innerHTML = `<div class="sectitle" style="margin-bottom:8px;">สัปดาห์นี้<span class="hlink" id="weekAllLink">ดูทั้งหมด ›</span></div>
+    <div class="hweek">${days.map((d,i)=>`<div class="wd ${infos[i].cls}" data-wi="${i}">${dows[d.getDay()]}<b>${d.getDate()}</b><i></i></div>`).join('')}</div>
+    <div class="hleg"><span><i style="background:var(--green)"></i>ตรงเวลา</span><span><i style="background:var(--amber)"></i>สาย</span><span><i style="background:var(--red)"></i>ขาด/ลืมสแกน</span><span><i style="background:#D1D5DB"></i>หยุด/ลา</span></div>
+    <div class="hsel"></div>
+    <button class="btn ghost sm" type="button" id="weekReportBtn" style="margin-top:10px;width:100%;">Report ดาวน์โหลดประวัติลงเวลา</button>`;
+  box.style.cursor = 'default';
+  box.querySelectorAll('[data-wi]').forEach(w=> w.onclick = ()=> sel(Number(w.dataset.wi)));
+  sel(6);
+  document.getElementById('weekAllLink').onclick = ()=>{
+    const wrap = document.getElementById('homeHistoryWrap'); const open = wrap.classList.toggle('hidden') === false;
+    document.getElementById('weekAllLink').textContent = open ? 'ซ่อน ‹' : 'ดูทั้งหมด ›';
+    if(open) wrap.scrollIntoView({ behavior:'smooth', block:'start' });
+  };
+  document.getElementById('weekReportBtn').onclick = ()=> document.getElementById('exportMyLogBtn').click();
 }
 function openMonthWork(emp){
   const d = myMonthData(emp);
@@ -3845,6 +3901,7 @@ function renderHomeExtras(emp){
   renderWarnBanner();
   renderNextHolidayCard();
   renderMonthWorkCard(emp);
+  renderWeekCard(emp);
 }
 function renderEmployeeHome(){
   const emp = currentEmployee(); if(!emp) return;
