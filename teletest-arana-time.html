@@ -315,6 +315,10 @@
   .menu-item{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 8px;text-align:center;cursor:pointer;}
   .menu-item .ic{width:40px;height:40px;border-radius:12px;background:var(--pink-pale);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;color:var(--pink-dark);font-size:17px;}
   .menu-item .lbl{font-size:11px;font-weight:600;}
+  .pinfo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px;}
+  .pinfo div{background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px 12px;min-width:0;}
+  .pinfo span{display:block;font-size:12px;color:var(--muted);} .pinfo b{display:block;font-family:'Prompt',sans-serif;font-weight:600;font-size:15px;margin-top:2px;overflow-wrap:anywhere;}
+  .pinfo .pk b{color:var(--pink-dark);font-size:17px;}
   .profilehead{display:flex;align-items:center;gap:14px;padding:6px 0 20px;}
   .profilehead .avatar{width:58px;height:58px;font-size:20px;}
   .profilehead .n{font-family:'Prompt',sans-serif;font-weight:700;font-size:16px;}
@@ -1045,6 +1049,8 @@
         <div class="avatar" id="profAvatar">-</div>
         <div><div class="n" id="profName">-</div><div class="r" id="profRole">พนักงาน</div></div>
       </div>
+      <!-- ข้อมูลการทำงานของฉัน 4 ช่อง (ออม 15/12/2569) — จากทะเบียนพนักงาน ไม่ต้องกรอกเพิ่ม -->
+      <div class="pinfo" id="profInfo"></div>
       <div class="menu-grid">
         <div class="menu-item" id="menuPin"><div class="ic">⚿</div><div class="lbl">เปลี่ยน PIN</div></div>
         <div class="menu-item" id="menuFace"><div class="ic">◎</div><div class="lbl">ลงทะเบียนหน้าใหม่</div></div>
@@ -3425,7 +3431,7 @@ function switchETab(tab){
   const emp = currentEmployee(); if(!emp) return;
   const br = currentBranch(emp);
   const titles = {Home:`สวัสดี, ${emp.name.split(' ')[0]}`, Cal:'ปฏิทินการทำงาน', Leave:'ใบลาของฉัน', Ac:'จุดปิดแอร์', Clean:'ตรวจความสะอาด', Ot:'ขอ OT', Noti:'แจ้งเตือน', Comm:'เงินของฉัน', Profile:'โปรไฟล์'};
-  const metas = {Home:`${br?.name||'-'}${isOnBranchTransferToday(emp)?' (ชั่วคราว)':''} · กะ ${emp.shiftStart||'-'}–${emp.shiftEnd||'-'} น.`, Cal:br?.name||'-', Leave:'ยื่นและติดตามใบลาของคุณ', Ac:br?.name||'-', Clean:br?.name||'-', Ot:'ยื่นและติดตามคำขอ OT', Noti:'ประวัติการแจ้งเตือนของคุณ', Comm:'เห็นเฉพาะของคุณ', Profile:'จัดการบัญชีของคุณ'};
+  const metas = {Home:`${br?.name||'-'}${isOnBranchTransferToday(emp)?' (ชั่วคราว)':''} · กะ ${emp.shiftStart||'-'}–${emp.shiftEnd||'-'} น.${emp.startDate&&tenureText(emp.startDate)!=='-'?` · ทำงานมาแล้ว ${tenureText(emp.startDate)}`:''}`, Cal:br?.name||'-', Leave:'ยื่นและติดตามใบลาของคุณ', Ac:br?.name||'-', Clean:br?.name||'-', Ot:'ยื่นและติดตามคำขอ OT', Noti:'ประวัติการแจ้งเตือนของคุณ', Comm:'เห็นเฉพาะของคุณ', Profile:'จัดการบัญชีของคุณ'};
   document.getElementById('empPageTitle').textContent = titles[tab];
   document.getElementById('empPageMeta').textContent = metas[tab];
   document.getElementById('empDropdownName').textContent = emp.name;
@@ -5998,6 +6004,16 @@ function renderProfileTab(){
   document.getElementById('profAvatar').textContent = emp.name.trim()[0]||'?';
   document.getElementById('profName').textContent = emp.name;
   document.getElementById('profRole').textContent = `${br?.name||'-'} · พนักงาน`;
+  const pi = document.getElementById('profInfo');
+  if(pi){
+    const start = emp.startDate ? new Date(emp.startDate+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'}) : '-';
+    const job = [emp.jobTitle, emp.department].filter(Boolean).join(' · ') || '-';
+    const esc = (s)=> String(s??'').replace(/[&<>"']/g, c=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    pi.innerHTML = `<div class="pk"><span>ทำงานมาแล้ว</span><b>${esc(tenureText(emp.startDate))}</b></div>
+      <div><span>วันที่เริ่มงาน</span><b>${esc(start)}</b></div>
+      <div><span>ตำแหน่ง / แผนก</span><b>${esc(job)}</b></div>
+      <div><span>สาขา · รหัสพนักงาน</span><b>${esc(br?.name||'-')} · ${esc(emp.employeeCode||'-')}</b></div>`;
+  }
   const hasHome = emp.homeLat!=null && emp.homeLng!=null;
   document.getElementById('menuHomeLbl').textContent = hasHome ? 'แก้ไขพิกัดบ้าน' : 'ตั้งพิกัดบ้าน';
 }
