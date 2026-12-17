@@ -825,6 +825,7 @@
           <div class="qa hidden" id="qaGroom"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8 15c1 1.3 2.5 2 4 2s3-.7 4-2"/></svg></div><div class="lbl">ความเรียบร้อย</div></div>
           <div class="qa" id="qaCal"><div class="ic">▦</div><div class="lbl">ปฏิทิน</div></div>
           <div class="qa" id="qaDebt"><div class="ic">฿</div><div class="lbl">ค้างชำระบริษัท</div></div>
+          <div class="qa" id="qaWelfare"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-3-6-3-6 0 0 1.5 2 2 6 0zM12 8c2-3 6-3 6 0 0 1.5-2 2-6 0z"/></svg></div><div class="lbl">สวัสดิการ</div></div>
           <div class="qa" id="qaDocs"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><div class="lbl">เอกสารบริษัท</div></div>
           <div class="qa" id="qaProfile"><div class="ic">☰</div><div class="lbl">โปรไฟล์</div></div>
         </div>
@@ -1214,6 +1215,10 @@
       <section>
         <div class="sectitle">คำขอเปลี่ยนใบหน้าที่ลงทะเบียนรออนุมัติ</div>
         <div class="card" id="pendingFaceList" style="padding:0 16px;"></div>
+      </section>
+      <section>
+        <div class="sectitle">คำขอใช้สิทธิ์ทรีทเม้นต์ฟรีรออนุมัติ</div>
+        <div class="card" id="pendingWelfareList" style="padding:0 16px;"></div>
       </section>
     </div>
 
@@ -2566,10 +2571,11 @@ async function loadEmployeeScopedData(employeeId){
   const logsFilter = emp?.branchId
     ? `or=(employee_id.eq.${employeeId},and(branch_id.eq.${emp.branchId},type.in.(AC,CLEAN)))`
     : ownFilter;
-  const [logRows, leaveRows, otRows, notiRows, warningRows] = await Promise.all([
+  const [logRows, leaveRows, otRows, notiRows, warningRows, welfareRows] = await Promise.all([
     sbSelectAll('logs', logsFilter), sbSelectAll('leaves', ownFilter), sbSelectAll('ot_requests', ownFilter), sbSelectAll('notifications', ownFilter),
-    sbSelectAll('warning_letters', ownFilter)
+    sbSelectAll('warning_letters', ownFilter), sbSelectAll('welfare_requests', ownFilter)
   ]);
+  db.welfareRequests = (welfareRows||[]).map(rowToWelfare);
   db.logs = logRows.map(rowToLog);
   db.leaves = leaveRows.map(rowToLeave);
   db.otRequests = otRows.map(rowToOt);
@@ -2651,10 +2657,12 @@ async function loadAdminLogRows(){
 }
 async function loadAdminScopedData(){
   // ไม่โหลด notifications: ใช้เฉพาะฝั่งพนักงานดูของตัวเอง แอดมินไม่เคยอ่านตารางนี้ (pushNotification แค่เพิ่มเข้า array ในเครื่อง)
-  const [logRows, leaveRows, otRows, warningRows, companyRows] = await Promise.all([
+  const welfareSince = new Date(Date.now() - 62*86400000).toISOString().slice(0,10);
+  const [logRows, leaveRows, otRows, warningRows, companyRows, welfareRows] = await Promise.all([
     loadAdminLogRows(), sbSelectAll('leaves'), sbSelectAll('ot_requests'),
-    sbSelectAll('warning_letters'), sbSelectAll('companies')
+    sbSelectAll('warning_letters'), sbSelectAll('companies'), sbSelectAll('welfare_requests', `or=(status.eq.pending,use_date.gte.${welfareSince})`)
   ]);
+  db.welfareRequests = (welfareRows||[]).map(rowToWelfare);
   db.logs = logRows.map(rowToLog);
   db.leaves = leaveRows.map(rowToLeave);
   db.otRequests = otRows.map(rowToOt);
@@ -2690,6 +2698,10 @@ async function saveCompanyRow(row){ await sbUpsertRow('companies', companyToRow(
 async function markLeaveForResync(id){ await sbUpsertRow('leaves', {id, synced_at:null}); }
 async function markOtForResync(id){ await sbUpsertRow('ot_requests', {id, synced_at:null}); }
 async function saveBranchTransferRow(row){ return await sbUpsertRow('branch_transfers', branchTransferToRow(row)); }
+// สวัสดิการ: ขอใช้สิทธิ์ทรีทเม้นต์ฟรี (sql/staff-welfare-requests.sql · ออม 16/12/2569)
+const rowToWelfare = r => ({ id:r.id, employeeId:r.employee_id, kind:r.kind||'treatment', service:r.service||'', useDate:r.use_date, monthKey:r.month_key||'', note:r.note||'', status:r.status||'pending', requestedAt:r.requested_at, decidedAt:r.decided_at||null, decidedBy:r.decided_by||'', rejectReason:r.reject_reason||'' });
+const welfareToRow = w => ({ id:w.id, employee_id:w.employeeId, kind:w.kind||'treatment', service:w.service, use_date:w.useDate, month_key:(w.useDate||'').slice(0,7), note:w.note||null, status:w.status, requested_at:w.requestedAt, decided_at:w.decidedAt||null, decided_by:w.decidedBy||null, reject_reason:w.rejectReason||null });
+async function saveWelfareRow(row){ return await sbUpsertRow('welfare_requests', welfareToRow(row)); }
 async function saveNotificationRow(row){ await sbUpsertRow('notifications', notiToRow(row)); }
 
 async function logAudit(action, targetType, targetId, details){
@@ -3682,6 +3694,7 @@ async function downloadDocPdf(){
   btn.disabled = false; btn.textContent = 'ดาวน์โหลด PDF';
 }
 document.getElementById('qaDocs').onclick = openDocsList;
+document.getElementById('qaWelfare').onclick = ()=> openMyWelfare();
 document.getElementById('docsBanner').onclick = openDocsList;
 document.getElementById('docsCloseBtn').onclick = ()=>{ document.getElementById('docsOverlay').classList.remove('show'); docsState.doc = null; };
 document.getElementById('docsBackBtn').onclick = ()=> docsMode === 'warn-detail' ? openMyWarnings() : renderDocsList();
@@ -5058,6 +5071,156 @@ document.getElementById('submitOtBtn').onclick = async ()=>{
   await Promise.all(selectedIds.map(empId => pushNotification(empId, 'ส่งคำขอ OT แล้ว', `${date} เวลา ${hourStart}-${hourEnd} กำลังรอการอนุมัติ`)));
   setTimeout(()=>{ document.getElementById('otOverlay').classList.remove('show'); }, 900);
 };
+// ===== สวัสดิการของฉัน (ออม 16/12/2569) =====
+// ทรีทเม้นต์ฟรีเดือนละ 2 ครั้ง (นับ 1–สิ้นเดือนตามวันที่ใช้บริการ · ไม่ยกยอด) · พนักงานขอ → หัวหน้าอนุมัติ (สิทธิ์เดียวกับใบลา)
+// วันลาพักร้อน (leaveQuotaFor) · เงินประกันการทำงาน (portal_my_bond — สูตรเดียวกับ ERP)
+const WELFARE_SERVICES = ['ทรีทเม้นหน้า', 'เลเซอร์ขนหน้าใส', 'Pico'];
+const WELFARE_TREAT_PER_MONTH = 2;
+const welfareMonthKey = (d)=> { d = d || new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; };
+const welfareMonthLabel = (mk)=> { const [y,m] = String(mk||'').split('-').map(Number); return y ? `${TH_MONTHS_SHORT[m-1]} ${y+543}` : '-'; };
+const WELFARE_ST = { pending:['รออนุมัติ','p'], approved:['อนุมัติแล้ว','s'], rejected:['ไม่อนุมัติ','r'], cancelled:['ยกเลิกแล้ว','r'] };
+function welfareUsed(empId, mk){
+  return (db.welfareRequests||[]).filter(w=> w.employeeId===empId && w.kind==='treatment' && w.monthKey===mk && (w.status==='pending' || w.status==='approved'));
+}
+function openMyWelfare(){
+  const emp = currentEmployee(); if(!emp) return;
+  const mk = welfareMonthKey();
+  const used = welfareUsed(emp.id, mk);
+  const left = Math.max(0, WELFARE_TREAT_PER_MONTH - used.length);
+  const vac = leaveQuotaFor(emp, 'vacation');
+  const recent = (db.welfareRequests||[]).filter(w=> w.employeeId===emp.id).sort((a,b)=> String(b.useDate).localeCompare(String(a.useDate)) || String(b.requestedAt).localeCompare(String(a.requestedAt))).slice(0, 8);
+  const rows = recent.map(w=>{
+    const st = WELFARE_ST[w.status] || [w.status,'r'];
+    const extra = w.status==='rejected' && w.rejectReason ? ` · เหตุผล: ${docEsc(w.rejectReason)}` : (w.status==='approved' && w.decidedBy ? ` · อนุมัติโดย ${docEsc(w.decidedBy)}` : '');
+    return `<div class="docrow" style="cursor:default;"><div class="t">${docEsc(w.service)}<span class="st ${st[1]}">${st[0]}</span></div>
+      <div class="m">วันที่ใช้บริการ ${ddmmyyyy(w.useDate)}${w.note?` · ${docEsc(w.note)}`:''}${extra}</div>
+      ${w.status==='pending' ? `<button class="btn ghost sm" style="margin-top:6px;" data-welfarecancel="${docEsc(w.id)}">ยกเลิกคำขอ</button>` : ''}</div>`;
+  }).join('');
+  const form = left > 0 ? `
+      <label style="margin-top:10px;">บริการ</label>
+      <select id="welfareService">${WELFARE_SERVICES.map(s=>`<option value="${s}">${s}</option>`).join('')}</select>
+      <label>วันที่ใช้บริการ</label>
+      <div id="welfareDate_holder">${dateSelectHTML('welfareDate', 0, 1)}</div>
+      <label>หมายเหตุ (ถ้ามี)</label>
+      <input type="text" id="welfareNote" maxlength="200" placeholder="เช่น สาขาที่จะทำ / เวลาที่สะดวก">
+      <button class="btn" id="welfareSubmitBtn" style="margin-top:12px;">ส่งคำขอใช้สิทธิ์</button>
+      <div class="msg" id="welfareMsg"></div>`
+    : `<div class="hint" style="margin-top:8px;color:var(--amber);font-weight:600;">ใช้สิทธิ์เดือนนี้ครบ ${WELFARE_TREAT_PER_MONTH} ครั้งแล้ว — เดือนหน้าได้สิทธิ์ใหม่</div>`;
+  const html = `
+    <div class="card" style="margin-bottom:10px;">
+      <div style="font-weight:700;">ทรีทเม้นต์ฟรี (เดือนละ ${WELFARE_TREAT_PER_MONTH} ครั้ง)</div>
+      <div style="font-size:26px;font-weight:800;color:var(--pink-dark);margin-top:4px;">เหลือ ${left} ครั้ง</div>
+      <div class="hint">เดือน ${welfareMonthLabel(mk)} · ขอ/ใช้แล้ว ${used.length}/${WELFARE_TREAT_PER_MONTH} ครั้ง · ใช้ไม่ครบไม่ยกไปเดือนหน้า</div>
+      <div class="hint">บริการที่ใช้สิทธิ์ได้: ${WELFARE_SERVICES.join(' / ')}</div>
+      ${form}
+    </div>
+    ${rows ? `<div class="hint" style="margin:4px 0 6px;">คำขอล่าสุด</div>${rows}` : ''}
+    <div class="card" style="margin:10px 0;">
+      <div style="font-weight:700;">วันลาพักร้อน</div>
+      ${vac.eligible
+        ? `<div style="font-size:26px;font-weight:800;color:var(--green);margin-top:4px;">เหลือ ${vac.remaining} วัน</div><div class="hint">ปีนี้ได้ ${vac.total} วัน · ใช้แล้ว ${vac.used} วัน</div>`
+        : `<div class="hint" style="margin-top:4px;">ได้สิทธิ์ลาพักร้อนเมื่อทำงานครบ ${vac.monthsNeeded} เดือน (ปีละ ${vac.total} วัน)</div>`}
+    </div>
+    <div class="card" style="margin-bottom:10px;">
+      <div style="font-weight:700;">เงินประกันการทำงาน (อยู่กับบริษัท)</div>
+      <div id="welfareBond" class="hint" style="margin-top:6px;">กำลังโหลด…</div>
+    </div>`;
+  openInfoOverlay('สวัสดิการของฉัน', html, 'welfare');
+  if(left > 0){
+    setDateVal('welfareDate', dateKey(new Date()));
+    document.getElementById('welfareSubmitBtn').onclick = ()=> submitWelfare(emp);
+  }
+  document.querySelectorAll('#docsBody [data-welfarecancel]').forEach(b=> b.onclick = ()=> cancelWelfare(b.dataset.welfarecancel));
+  renderMyBond();
+}
+let welfareBondSeq = 0;
+async function renderMyBond(){
+  const seq = ++welfareBondSeq;
+  const d = await portalRpc('portal_my_bond', { p_token: getStaffToken() });
+  if(seq !== welfareBondSeq) return;
+  const box = document.getElementById('welfareBond'); if(!box) return;
+  if(!d || d.ok === false){ box.innerHTML = `<span style="color:var(--red);">${portalErrText(d)}</span>`; return; }
+  const items = d.items || [];
+  const money = (n)=> Number(n||0).toLocaleString('th-TH', { maximumFractionDigits:2 });
+  let html = items.length ? items.map(it=>{
+    const pct = Number(it.target) > 0 ? Math.min(100, Math.round(Number(it.collected||0) / Number(it.target) * 100)) : 0;
+    return `<div style="margin-bottom:8px;">
+      <div style="font-size:22px;font-weight:800;color:var(--text);">${money(it.collected)} <span style="font-size:13px;font-weight:600;color:var(--muted);">/ ${money(it.target)} บาท</span></div>
+      <div style="height:8px;border-radius:99px;background:var(--pink-pale);overflow:hidden;margin:6px 0;"><div style="height:100%;width:${pct}%;background:var(--pink);"></div></div>
+      <div>${docEsc(it.category||'ประกันการทำงาน')} · หักเดือนละ ${money(it.monthly)} บาท${Number(it.collected) >= Number(it.target) ? ' · สะสมครบแล้ว' : ` · อีก ${money(Number(it.target)-Number(it.collected))} บาทครบ`}</div>
+    </div>`;
+  }).join('') : 'ยังไม่มีข้อมูลเงินประกันในระบบ — สอบถาม HR';
+  if(Number(d.refunded) > 0) html += `<div style="margin-top:4px;">คืนเงินประกันแล้ว ${money(d.refunded)} บาท</div>`;
+  box.innerHTML = html;
+}
+async function submitWelfare(emp){
+  const btn = document.getElementById('welfareSubmitBtn');
+  const msg = document.getElementById('welfareMsg');
+  const service = document.getElementById('welfareService').value;
+  const useDate = getDateVal('welfareDate');
+  const note = (document.getElementById('welfareNote').value || '').trim();
+  const show = (t, ok)=> { msg.textContent = t; msg.style.color = ok ? 'var(--green)' : 'var(--red)'; };
+  if(!WELFARE_SERVICES.includes(service)) return show('เลือกบริการ');
+  if(!useDate) return show('เลือกวันที่ใช้บริการ');
+  const mk = useDate.slice(0, 7);
+  if(welfareUsed(emp.id, mk).length >= WELFARE_TREAT_PER_MONTH) return show(`เดือน ${welfareMonthLabel(mk)} ใช้สิทธิ์ครบ ${WELFARE_TREAT_PER_MONTH} ครั้งแล้ว`);
+  btn.disabled = true; show('กำลังส่ง…', true);
+  const row = { id:uid(), employeeId:emp.id, kind:'treatment', service, useDate, monthKey:mk, note, status:'pending', requestedAt:new Date().toISOString() };
+  const res = await saveWelfareRow(row);
+  if(!res || res.ok === false){
+    btn.disabled = false;
+    const full = /ครบ 2 ครั้ง/.test(res?.error || '');
+    return show(full ? `เดือน ${welfareMonthLabel(mk)} ใช้สิทธิ์ครบ ${WELFARE_TREAT_PER_MONTH} ครั้งแล้ว` : 'ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง' + (res?.error ? ` (${res.error})` : ''));
+  }
+  (db.welfareRequests ||= []).push(row);
+  openMyWelfare();
+  const m2 = document.getElementById('welfareMsg');
+  if(m2){ m2.textContent = 'ส่งคำขอแล้ว — รอหัวหน้าอนุมัติ'; m2.style.color = 'var(--green)'; }
+}
+async function cancelWelfare(id){
+  const w = (db.welfareRequests||[]).find(x=> x.id===id); if(!w || w.status!=='pending') return;
+  if(!confirm('ยกเลิกคำขอใช้สิทธิ์นี้?')) return;
+  const prev = w.status;
+  w.status = 'cancelled'; w.decidedAt = new Date().toISOString();
+  const res = await saveWelfareRow(w);
+  if(!res || res.ok === false){ w.status = prev; w.decidedAt = null; alert('ยกเลิกไม่สำเร็จ ลองใหม่อีกครั้ง' + (res?.error ? `\n(${res.error})` : '')); return; }
+  openMyWelfare();
+}
+function renderWelfareList(){
+  const el = document.getElementById('pendingWelfareList'); if(!el) return;
+  const pending = (db.welfareRequests||[]).filter(w=> w.status==='pending').sort((a,b)=> new Date(a.requestedAt) - new Date(b.requestedAt));
+  el.innerHTML = pending.length ? pending.map(w=>{
+    const emp = db.employees.find(e=> e.id===w.employeeId);
+    const br = db.branches.find(b=> b.id===emp?.branchId);
+    const approvedN = (db.welfareRequests||[]).filter(x=> x.employeeId===w.employeeId && x.monthKey===w.monthKey && x.status==='approved').length;
+    return `<div class="listrow" style="flex-direction:column;align-items:stretch;gap:6px;">
+      <div style="display:flex;align-items:center;gap:12px;"><div class="avatar">${docEsc(emp?.name?.trim()[0]||'?')}</div><div class="info"><div class="name">${docEsc(emp?.name||'-')} (${docEsc(br?.name||'-')})</div>
+        <div class="meta">${docEsc(w.service)} · วันที่ ${ddmmyyyy(w.useDate)} · เดือนนี้อนุมัติแล้ว ${approvedN}/${WELFARE_TREAT_PER_MONTH}${w.note?` · ${docEsc(w.note)}`:''}</div></div></div>
+      ${canApproveLeave() ? `<div class="actionrow"><button class="btn-mini approve" data-welfareapprove="${docEsc(w.id)}">อนุมัติ</button><button class="btn-mini reject" data-welfarereject="${docEsc(w.id)}">ไม่อนุมัติ</button></div>` : ''}
+    </div>`;
+  }).join('') : '<div class="empty">ไม่มีคำขอใช้สิทธิ์ทรีทเม้นต์ที่รออนุมัติ</div>';
+  el.querySelectorAll('[data-welfareapprove]').forEach(b=> b.onclick = ()=> decideWelfare(b.dataset.welfareapprove, 'approved'));
+  el.querySelectorAll('[data-welfarereject]').forEach(b=> b.onclick = ()=> decideWelfare(b.dataset.welfarereject, 'rejected'));
+}
+async function decideWelfare(id, status){
+  if(!canApproveLeave()){ alert('ไม่มีสิทธิ์อนุมัติ ต้องเป็นเจ้าของ/HR/ผู้จัดการ'); return; }
+  const w = (db.welfareRequests||[]).find(x=> x.id===id); if(!w || w.status!=='pending') return;
+  let reason = '';
+  if(status==='rejected'){ reason = prompt('เหตุผลที่ไม่อนุมัติ (เว้นว่างได้)', ''); if(reason === null) return; reason = reason.trim(); }
+  const prev = { status:w.status, decidedAt:w.decidedAt, decidedBy:w.decidedBy, rejectReason:w.rejectReason };
+  const approverName = session.role==='admin' ? 'เจ้าของ/HR' : (currentApprover()?.name || 'ผู้บริหาร');
+  Object.assign(w, { status, decidedAt:new Date().toISOString(), decidedBy:approverName, rejectReason:reason });
+  const res = await saveWelfareRow(w);
+  if(!res || res.ok === false){
+    Object.assign(w, prev);
+    alert('บันทึกผลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง' + (res?.error ? `\n(${res.error})` : ''));
+    renderWelfareList(); return;
+  }
+  const emp = db.employees.find(e=> e.id===w.employeeId);
+  await logAudit(status==='approved' ? 'approve' : 'reject', 'welfare_request', w.id, `${status==='approved'?'อนุมัติ':'ไม่อนุมัติ'}ใช้สิทธิ์ ${w.service} ของ ${emp?.name||'-'} วันที่ ${w.useDate}${reason?` (${reason})`:''}`);
+  if(emp) await pushNotification(emp.id, status==='approved' ? 'อนุมัติใช้สิทธิ์ทรีทเม้นต์แล้ว' : 'คำขอใช้สิทธิ์ทรีทเม้นต์ไม่อนุมัติ', `${w.service} วันที่ ${ddmmyyyy(w.useDate)}${reason?` · ${reason}`:''}`);
+  renderWelfareList();
+}
 function renderTransferList(){
   const pending = db.branchTransfers.filter(t=>t.status==='pending').sort((a,b)=>new Date(a.requestedAt)-new Date(b.requestedAt));
   const el = document.getElementById('pendingTransferList');
@@ -6186,7 +6349,7 @@ function switchATab(tab){
   updateAdminHeaderMeta();
   if(tab==='Overview'){ renderBranchFilter(); renderOverviewStats(); renderEmpSummary(); }
   if(tab==='Employees') renderEmployeesView();
-  if(tab==='Leaves'){ renderApprovalBranchFilter(); renderLeaveLists(); renderOtLists(); renderTransferList(); renderFaceReenrollList(); }
+  if(tab==='Leaves'){ renderApprovalBranchFilter(); renderLeaveLists(); renderOtLists(); renderTransferList(); renderFaceReenrollList(); renderWelfareList(); }
   if(tab==='Inspect'){ initInspectTab(); renderInspectTab(); }
   if(tab==='Reports'){ initReportsTab(); renderReportsTab(); }
   // เข้าหน้าตั้งค่าแล้วเริ่มที่หน้ารวมเสมอ และเรนเดอร์เฉพาะตอนกดเข้าหน้าย่อยจริง (ดู openSetPane)
