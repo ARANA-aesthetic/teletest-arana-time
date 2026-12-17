@@ -1,4 +1,5 @@
--- สวัสดิการพนักงาน: ขอใช้สิทธิ์ทรีทเม้นต์ฟรี (ออม 16/12/2569)
+-- สวัสดิการพนักงาน: ขอใช้สิทธิ์ทรีทเม้นต์ฟรี + ยืมกล้อง (ออม 16–17/12/2569)
+-- ยืมกล้อง: คนละ 2 ครั้งต่อปี (ปีปฏิทิน ม.ค.–ธ.ค. ตามวันที่ยืม) · ขอในแอป → หัวหน้าอนุมัติ เหมือนทรีทเม้นต์
 -- กติกา: เดือนละ 2 ครั้ง · นับวันที่ 1–สิ้นเดือน (ตามวันที่ใช้บริการ) · ไม่ยกยอด
 --        บริการ: ทรีทเม้นหน้า / เลเซอร์ขนหน้าใส / Pico · พนักงานขอในแอป → หัวหน้าอนุมัติ (หน้าอนุมัติเดียวกับใบลา)
 -- ฐานข้อมูลกันเกินโควต้าเอง (นับคำขอที่รออนุมัติ + อนุมัติแล้ว) ไม่ใช่แค่หน้าจอ
@@ -10,7 +11,8 @@ create table if not exists welfare_requests (
   employee_id text references employees(id) on delete set null,  -- ลบพนักงานถาวรแล้วประวัติยังอยู่ (เหมือนตารางอื่น)
   kind text not null default 'treatment',
   service text not null,
-  use_date date not null,
+  use_date date not null,                 -- ทรีทเม้นต์ = วันที่ใช้บริการ · กล้อง = วันที่ยืม
+  end_date date,                           -- กล้อง = วันที่คืน
   month_key text not null,                 -- YYYY-MM ของ use_date (ระบบตั้งให้)
   note text,
   status text not null default 'pending',  -- pending / approved / rejected / cancelled
@@ -19,7 +21,9 @@ create table if not exists welfare_requests (
   decided_by text,
   reject_reason text,
   constraint welfare_requests_status_chk check (status in ('pending', 'approved', 'rejected', 'cancelled')),
-  constraint welfare_requests_service_chk check (kind <> 'treatment' or service in ('ทรีทเม้นหน้า', 'เลเซอร์ขนหน้าใส', 'Pico'))
+  constraint welfare_requests_kind_chk check (kind in ('treatment', 'camera')),
+  constraint welfare_requests_service_chk check (kind <> 'treatment' or service in ('ทรีทเม้นหน้า', 'เลเซอร์ขนหน้าใส', 'Pico')),
+  constraint welfare_requests_end_chk check (end_date is null or end_date >= use_date)
 );
 create index if not exists welfare_requests_emp_month_idx on welfare_requests (employee_id, kind, month_key);
 create index if not exists welfare_requests_status_idx on welfare_requests (status) where status = 'pending';
@@ -43,6 +47,14 @@ begin
        and status in ('pending', 'approved') and id <> new.id;
     if n >= 2 then
       raise exception 'ใช้สิทธิ์ทรีทเม้นต์ฟรีเดือน % ครบ 2 ครั้งแล้ว', new.month_key;
+    end if;
+  end if;
+  if new.kind = 'camera' and new.status in ('pending', 'approved') then
+    select count(*) into n from welfare_requests
+     where employee_id = new.employee_id and kind = 'camera' and left(month_key, 4) = left(new.month_key, 4)
+       and status in ('pending', 'approved') and id <> new.id;
+    if n >= 2 then
+      raise exception 'ใช้สิทธิ์ยืมกล้องปี % ครบ 2 ครั้งแล้ว', left(new.month_key, 4);
     end if;
   end if;
   return new;
