@@ -1069,7 +1069,7 @@
     <button class="navbtn" data-etab="Leave" onclick="switchETab('Leave')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span class="lbl">ใบลา</span></button>
     <button class="navbtn" id="commNavBtn" data-etab="Comm" onclick="switchETab('Comm')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 10h.01M18 15h.01"/></svg><span class="lbl">เงินของฉัน</span></button>
     <button class="navbtn" data-etab="Noti" onclick="switchETab('Noti')" style="position:relative;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="lbl">แจ้งเตือน</span><span class="navbadge hidden" id="notiNavBadge">0</span></button>
-    <button class="navbtn" data-etab="Profile" onclick="switchETab('Profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span class="lbl">โปรไฟล์</span></button>
+    <button class="navbtn" id="csNavBtn" onclick="openCsApp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h3.5a1.75 1.75 0 0 1 0 3.5h-2a1.75 1.75 0 0 0 0 3.5H14.5"/></svg><span class="lbl">ค่ามือ/ค่าคอม</span></button>
   </div>
 </div>
 
@@ -3434,7 +3434,31 @@ setupAccountMenu('empAccountBtn','empDropdown');
 setupAccountMenu('adminAccountBtn','adminDropdown');
 
 // ================= EMPLOYEE VIEW =================
-function enterEmployeeView(){ showView('employee'); switchETab('Home'); }
+// ===== เข้า ARANA Commission & Stock แบบแตะครั้งเดียว (คุณออม 18/12) =====
+// กดปุ่ม "ค่ามือ/ค่าคอม" → ไป C&S ?from_staff=1 → C&S ส่งกลับมา ?cs_login=<state> → ขอรหัสใช้ครั้งเดียว (portal_ext_login_code) → กลับไป C&S
+// ?open=<หน้า> = กดแถบล่างในหน้า C&S เพื่อกลับมาแอปนี้
+const CS_APP_URL = 'https://nattakorn-mns.github.io/ARANA-Commission-Stock/';
+let csLoginState = '', csOpenTab = '';
+try{
+  const q = new URLSearchParams(location.search);
+  csLoginState = q.get('cs_login') || ''; csOpenTab = q.get('open') || '';
+  if(csLoginState || csOpenTab) history.replaceState(null, '', location.pathname);
+}catch(e){}
+function openCsApp(){ location.href = CS_APP_URL + '?from_staff=1'; }
+async function csContinueLogin(){
+  if(!csLoginState) return;
+  const st = csLoginState; csLoginState = '';
+  const r = await portalRpc('portal_ext_login_code', { p_token: getStaffToken(), p_state: st });
+  if(r && r.ok && typeof r.url === 'string' && r.url.indexOf(CS_APP_URL) === 0){ location.replace(r.url); return; }
+  console.error('cs login', r);
+  alert('เปิดหน้าค่ามือ/ค่าคอมไม่สำเร็จ ลองกดใหม่อีกครั้ง หรือแจ้งผู้ดูแลระบบ');
+}
+function enterEmployeeView(){
+  showView('employee');
+  const t = ({ money:'Comm', noti:'Noti', leave:'Leave' })[csOpenTab] || 'Home'; csOpenTab = '';
+  switchETab(t);
+  csContinueLogin();
+}
 function switchETab(tab){
   ['Home','Cal','Leave','Ac','Clean','Ot','Noti','Comm','Profile'].forEach(t=>{
     const el = document.getElementById('etab'+t); if(el) el.classList.toggle('hidden', t!==tab);
