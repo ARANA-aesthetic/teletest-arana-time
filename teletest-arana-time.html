@@ -3958,7 +3958,7 @@ async function openMyWarning(id){
   const w = (db.warningLetters||[]).find(x=>x.id===id); if(!w) return;
   const signed = w.signatures?.employee;
   const items = noRepeatList(w.noRepeat);
-  const punish = (w.punishments&&w.punishments.length?w.punishments:['verbal']).map(k=> WARNING_PUNISHMENT_LABELS[k]||k);
+  const punish = (w.punishments&&w.punishments.length?w.punishments:['verbal']).map(warningPunishLabel);
   let html = `<div class="card" style="margin-bottom:10px;">
       <div class="hint">หนังสือเตือน ครั้งที่ ${w.warningNumber||1} · ออกเมื่อ ${ddmmyyyy(w.issuedDate)}</div>
       <div class="hint" style="margin-top:8px;">เรื่อง</div><div style="font-weight:700;">${docEsc(w.subject||'-')}</div>
@@ -7839,7 +7839,7 @@ const WARNING_PUNISHMENT_LABELS = {
   verbal: 'เตือนด้วยวาจาโดยบันทึกเป็นลายลักษณ์อักษรไว้เป็นหลักฐาน',
   written1: 'เตือนด้วยลายลักษณ์อักษรครั้งที่ 1',
   written2: 'เตือนด้วยลายลักษณ์อักษรครั้งที่ 2',
-  written3: 'เตือนด้วยลายลักษณ์อักษรครั้งที่ 3',
+  final: 'เตือนด้วยลายลักษณ์อักษรครั้งสุดท้าย',
   commission50: 'หักเงินค่าคอมมิชชั่น 50%',
   suspend: 'พักงานโดยไม่รับค่าจ้าง',
   terminate: 'เลิกจ้าง'
@@ -7935,6 +7935,9 @@ function renderWarningLetterList(){
 
 // ===== สร้างหน้าฟอร์มใบเตือนสำหรับปริ้น/บันทึกเป็น PDF (ใช้ print ของเบราว์เซอร์เอง ฟอนต์ไทยถูกต้องแน่นอน) =====
 // ย่อหน้าปิดท้าย (บริษัทฯ พิจารณาแล้ว.../จึงเรียนมาเพื่อทราบ...) เป็นข้อความตายตัวเหมือนกันทุกใบ ตามที่ user ยืนยันไว้
+// ใบเก่าที่เคยเลือก "ครั้งที่ 3" ยังแสดงข้อความเดิม · ตัวเลือกนี้ถูกแทนด้วย "ครั้งสุดท้าย" (ออม 18/12/2569)
+const WARNING_LEGACY_LABELS = { written3: 'เตือนด้วยลายลักษณ์อักษรครั้งที่ 3' };
+const warningPunishLabel = k => WARNING_PUNISHMENT_LABELS[k] || WARNING_LEGACY_LABELS[k] || k;
 const WARNING_FIXED_CLOSING = [
   'บริษัทฯ พิจารณาแล้วเห็นว่า การกระทำของพนักงานถือเป็นการละเลยต่อหน้าที่และไม่ปฏิบัติตามคำสั่งของนายจ้าง จึงขอออกหนังสือเตือนฉบับนี้ เพื่อให้พนักงานปรับปรุงพฤติกรรมการทำงานให้ถูกต้องตามขั้นตอนอย่างเคร่งครัด หากพบว่าพนักงานยังคงละเลย เพิกเฉย หรือกระทำผิดซ้ำในลักษณะเดิมอีก บริษัทฯ จะพิจารณาดำเนินการลงโทษทางวินัยในขั้นที่สูงขึ้นต่อไป ซึ่งอาจรวมถึงการพักงาน หรือการเลิกจ้างโดยไม่จ่ายค่าชดเชย ตามกฎระเบียบและข้อบังคับการทำงานของบริษัทฯ',
   'จึงเรียนมาเพื่อทราบและปรับปรุงการปฏิบัติงานโดยทันที'
@@ -7946,7 +7949,7 @@ function printWarningLetter(id){
   const company = db.companies.find(c=>c.id===w.companyId) || db.companies[0] || null;
   const bodyParas = (w.details||'').split(/\n{2,}/).filter(p=>p.trim()).map(p=>`<p>${p.trim().replace(/\n/g,'<br>')}</p>`).join('');
   const punishSet = new Set(w.punishments && w.punishments.length ? w.punishments : ['verbal']);
-  const punishHtml = Object.entries(WARNING_PUNISHMENT_LABELS).map(([k,label])=>
+  const punishHtml = [...Object.entries(WARNING_PUNISHMENT_LABELS), ...Object.entries(WARNING_LEGACY_LABELS).filter(([k])=> punishSet.has(k))].map(([k,label])=>
     `<label>${punishSet.has(k)?'☑':'☐'} ${label}</label>`
   ).join('');
   document.getElementById('warningPrintArea').innerHTML = `
@@ -7963,12 +7966,12 @@ function printWarningLetter(id){
       <div class="wp-field"><b>วันที่ออกหนังสือเตือน</b> ${ddmmyyyy(w.issuedDate)}</div>
       <div class="wp-sectiontitle">รายละเอียดเกี่ยวกับเหตุการณ์ เช่น วัน เวลา สถานที่ เรื่องราว พยานหลักฐาน และอื่นๆ ดังนี้</div>
       <div class="wp-body">${bodyParas || '<p>-</p>'}</div>
-      <div class="wp-body"><p>${WARNING_FIXED_CLOSING[0]}</p></div>
-      <div style="margin:10px 0;">${WARNING_FIXED_CLOSING[1]}</div>
+      ${punishSet.has('final') ? '' : `<div class="wp-body"><p>${WARNING_FIXED_CLOSING[0]}</p></div>
+      <div style="margin:10px 0;">${WARNING_FIXED_CLOSING[1]}</div>`}
       <div class="wp-sectiontitle">สำหรับปัญหาที่เกิดขึ้นในครั้งนี้ จึงพิจารณาลงโทษความผิด ดังนี้</div>
       <div class="wp-punish">${punishHtml}</div>
       <table class="wp-sigtable">
-        <tr><th>พนักงานรับทราบ</th><th>ผู้จัดการ</th><th>ผู้บริหาร</th></tr>
+        <tr><th>พนักงานรับทราบ</th><th>หัวหน้างาน</th><th>ฝ่ายบุคคล (ผู้รับมอบอำนาจ)</th></tr>
         <tr>${['employee','manager','owner'].map(r=> `<td>${w.signatures && w.signatures[r] ? `<img src="${w.signatures[r].img}">` : ''}</td>`).join('')}</tr>
         <tr>${['employee','manager','owner'].map(r=> `<td>วันที่ ${w.signatures && w.signatures[r] ? ddmmyyyy(w.signatures[r].date) : '......../......../........'}</td>`).join('')}</tr>
       </table>
@@ -7980,7 +7983,7 @@ function printWarningLetter(id){
 
 // ===== เซ็นใบเตือนออนไลน์ — ส่งต่อแท็บเล็ตเครื่องเดียวให้เซ็นทีละคน ไม่ต้องล็อกอินแยกแต่ละคน
 // (เหมือนกับการปริ้นแล้วส่งกระดาษให้เซ็นมือทีละคนที่ใช้อยู่เดิม แค่เปลี่ยนมาเซ็นบนหน้าจอแทน) =====
-const WARNING_SIGN_ROLE_LABELS = { employee:'พนักงานรับทราบ', manager:'ผู้จัดการ', owner:'ผู้บริหาร' };
+const WARNING_SIGN_ROLE_LABELS = { employee:'พนักงานรับทราบ', manager:'หัวหน้างาน', owner:'ฝ่ายบุคคล (ผู้รับมอบอำนาจ)' };
 let warningSignTarget = null;
 let warningSignRole = 'employee';
 let sigCtx = null;
