@@ -2555,7 +2555,7 @@ const approverToRow = a => ({ id:a.id, name:a.name, pin:a.pin||null, role:a.role
 // อ่านมาใช้อย่างเดียว ไม่ต้องส่งกลับตอนบันทึก จะได้ไม่เผลอเขียนทับชื่อเดิมด้วยค่าว่าง
 const rowToLog = r => ({ id:r.id, employeeId:r.employee_id, employeeName:r.employee_name||'', type:r.type, time:r.time, branchId:r.branch_id, lateMinutes:r.late_minutes||0, sent:r.sent, acPointId:r.ac_point_id||null, cleanPointId:r.clean_point_id||null, leaveConflict:!!r.leave_conflict, corrected:!!r.corrected, manualEntry:!!r.manual_entry, manualBy:r.manual_by||null, manualReason:r.manual_reason||null, confidence:r.confidence??null });
 const logToRow = l => ({ id:l.id, employee_id:l.employeeId, type:l.type, time:l.time, branch_id:l.branchId||null, late_minutes:l.lateMinutes||0, sent:l.sent, ac_point_id:l.acPointId||null, clean_point_id:l.cleanPointId||null, leave_conflict:!!l.leaveConflict, corrected:!!l.corrected, manual_entry:!!l.manualEntry, manual_by:l.manualBy||null, manual_reason:l.manualReason||null, confidence:l.confidence??null });
-const rowToWarningLetter = r => ({ id:r.id, noRepeat:r.no_repeat||'', employeeId:r.employee_id, companyId:r.company_id||null, subject:r.subject||'', issuedDate:r.issued_date, details:r.details||'', punishments:r.punishments||(r.punishment?[r.punishment]:['verbal']), warningNumber:r.warning_number||1, evidenceFileId:r.evidence_file_id||null, issuedBy:r.issued_by||'-', createdAt:r.created_at, signatures:r.signatures||{} });
+const rowToWarningLetter = r => ({ id:r.id, noRepeat:r.no_repeat||'', employeeId:r.employee_id, companyId:r.company_id||null, subject:r.subject||'', issuedDate:r.issued_date, details:r.details||'', punishments:r.punishments||(r.punishment?[r.punishment]:['verbal']), warningNumber:r.warning_number||1, evidenceFileId:r.evidence_file_id||null, issuedBy:r.issued_by||'-', createdAt:r.created_at, signatures:r.signatures||{}, paperSigned:!!r.signed_file_path });
 const warningLetterToRow = w => ({ id:w.id, employee_id:w.employeeId, company_id:w.companyId||null, subject:w.subject||null, issued_date:w.issuedDate, details:w.details||null, punishments:w.punishments&&w.punishments.length?w.punishments:['verbal'], warning_number:w.warningNumber||1, evidence_file_id:w.evidenceFileId||null, issued_by:w.issuedBy||null, created_at:w.createdAt, signatures:w.signatures||{} });
 const rowToCompany = r => ({ id:r.id, name:r.name||'', logoBase64:r.logo_base64||null, createdAt:r.created_at });
 const companyToRow = c => ({ id:c.id, name:c.name||null, logo_base64:c.logoBase64||null, created_at:c.createdAt });
@@ -3936,15 +3936,15 @@ function myWarnings(){
 }
 function renderWarnBanner(){
   const ban = document.getElementById('warnBanner'); if(!ban) return;
-  const pend = myWarnings().filter(w=>!w.signatures?.employee);
+  const pend = myWarnings().filter(w=>!w.signatures?.employee && !w.paperSigned); // เซ็นบนกระดาษแล้ว (HR แนบไฟล์) = ไม่ต้องเซ็นซ้ำ
   ban.classList.toggle('hidden', !pend.length);
   if(pend.length) ban.innerHTML = `<span>มีใบเตือนรอเซ็นรับทราบ ${pend.length} ใบ<br><small style="font-weight:500;">ออกเมื่อ ${ddmmyyyy(pend[0].issuedDate)} · ${docEsc(pend[0].subject||'-')}</small></span><span class="go">เปิดอ่าน</span>`;
 }
 function openMyWarnings(){
   const list = myWarnings();
-  if(list.length === 1 && !list[0].signatures?.employee){ openMyWarning(list[0].id); return; }
+  if(list.length === 1 && !list[0].signatures?.employee && !list[0].paperSigned){ openMyWarning(list[0].id); return; }
   const rows = list.map(w=>{
-    const st = w.signatures?.employee ? '<span class="st s">เซ็นแล้ว</span>' : '<span class="st p">รอเซ็น</span>';
+    const st = w.signatures?.employee ? '<span class="st s">เซ็นแล้ว</span>' : w.paperSigned ? '<span class="st s">เซ็นบนกระดาษแล้ว</span>' : '<span class="st p">รอเซ็น</span>';
     return `<div class="docrow" data-warn="${docEsc(w.id)}"><div class="t">ใบเตือน ครั้งที่ ${w.warningNumber||1} · ${docEsc(w.subject||'-')}${st}</div><div class="m">ออกเมื่อ ${ddmmyyyy(w.issuedDate)}${w.signatures?.employee?` · เซ็นรับทราบ ${ddmmyyyy(w.signatures.employee.date)}`:''}</div></div>`;
   }).join('');
   openInfoOverlay('ใบเตือนของฉัน', rows || '<div class="empty">ไม่มีใบเตือน</div>', 'warn');
@@ -3968,6 +3968,8 @@ async function openMyWarning(id){
     </div>`;
   if(signed){
     html += `<div class="msg ok" style="display:block;">เซ็นรับทราบแล้วเมื่อ ${ddmmyyyy(signed.date)}</div>`;
+  } else if(w.paperSigned){
+    html += `<div class="msg ok" style="display:block;">เซ็นรับทราบบนเอกสารกระดาษแล้ว ฝ่ายบุคคลเก็บฉบับที่เซ็นไว้ในระบบ ไม่ต้องเซ็นซ้ำ</div>`;
   } else {
     html += `<div class="docsignbox"><div style="font-weight:700;">ลงชื่อรับทราบ</div>
       <div class="hint" style="margin:2px 0 8px;">อ่านใบเตือนด้านบนให้ครบ แล้วเซ็นชื่อด้วยนิ้วในกรอบ</div>
@@ -3987,7 +3989,7 @@ async function openMyWarning(id){
       if(r && r.ok !== false) w.signatures = sig;
     } else if(cur) w.signatures = cur;
   }
-  if(signed) return;
+  if(signed || w.paperSigned) return;
   let inked = false;
   const btn = document.getElementById('warnSignBtn'), chk = document.getElementById('warnSignChk'), msg = document.getElementById('warnSignMsg');
   const upd = ()=>{ btn.disabled = !(inked && chk.checked); };
