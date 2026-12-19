@@ -71,6 +71,11 @@
   /* ฟอร์ม login ไม่ใช้กรอบ/เงาของ .card อีกต่อไป ให้กลืนเป็นพื้นผิวเดียวกับกล่องลอยด้านนอก
      ไม่งั้นจะดูเหมือนมีกล่องซ้อนอยู่ข้างในอีกกล่อง (ปัญหาที่ user แจ้ง) */
   #loginView .card{background:none;border:none;box-shadow:none;padding:0;}
+  /* มือถือ: บรรทัดแรกของฟอร์ม (ป้าย "รหัสพนักงาน" / ปุ่ม "‹ กลับ") ทับขอบล่างของแถบชมพู → ใช้ตัวขาวให้อ่านออก (คุณออม 19/12) */
+  @media (max-width:1023px){
+    #loginView .card > label:first-child,
+    #loginView .card > .backlink:first-child{color:#fff;font-weight:600;text-shadow:0 1px 2px rgba(150,30,90,.45);}
+  }
   #loginView .pinpad{max-width:270px;margin:14px auto 0;justify-items:center;}
   #loginView .pinkey{
     width:100%;aspect-ratio:1;padding:0;border-radius:16px;
@@ -3463,7 +3468,23 @@ try{
   csLoginState = q.get('cs_login') || ''; csOpenTab = q.get('open') || '';
   if(csLoginState || csOpenTab) history.replaceState(null, '', location.pathname);
 }catch(e){}
-function openCsApp(){ location.href = CS_APP_URL + '?from_staff=1'; }
+// 19/12: ทอดเดียว — ขอรหัสใช้ครั้งเดียวจากแอปนี้เลยแล้วค่อยไป C&S (ไม่เด้งกลับมา: เปิดจากไอคอนบนมือถือแล้วเด้งกลับจะเจอหน้าใส่รหัสใหม่)
+let csOpening = false;
+async function openCsApp(){
+  if(csOpening) return;
+  csOpening = true;
+  try{
+    const b = new Uint8Array(24); crypto.getRandomValues(b);
+    const st = 'staff-' + Array.from(b, x => x.toString(16).padStart(2,'0')).join('');
+    const r = await portalRpc('portal_ext_login_code', { p_token: getStaffToken(), p_state: st });
+    if(r && r.ok && typeof r.url === 'string' && r.url.indexOf(CS_APP_URL) === 0){ location.href = r.url; return; }
+    console.error('cs login', r);
+    alert('เปิดหน้าค่ามือ/ค่าคอมไม่สำเร็จ ลองกดใหม่อีกครั้ง หรือแจ้งผู้ดูแลระบบ');
+  }catch(e){
+    console.error('cs login', e);
+    alert('เปิดหน้าค่ามือ/ค่าคอมไม่สำเร็จ ลองกดใหม่อีกครั้ง หรือแจ้งผู้ดูแลระบบ');
+  }finally{ csOpening = false; }
+}
 async function csContinueLogin(){
   if(!csLoginState) return;
   const st = csLoginState; csLoginState = '';
