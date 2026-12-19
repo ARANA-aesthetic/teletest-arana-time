@@ -3473,14 +3473,39 @@ try{
 }catch(e){}
 // 19/12: ทอดเดียว — ขอรหัสใช้ครั้งเดียวจากแอปนี้เลยแล้วค่อยไป C&S (ไม่เด้งกลับมา: เปิดจากไอคอนบนมือถือแล้วเด้งกลับจะเจอหน้าใส่รหัสใหม่)
 let csOpening = false;
-async function openCsApp(){
+// (คุณออม 20/12) เปิดหน้าค่ามือ/ค่าคอม "ในกรอบ" ของแอปนี้ — แถบด้านบนของมือถือจะไม่โชว์ชื่อ/ที่อยู่เว็บของอีกหน้า
+// หน้านั้นส่งข้อความ arana-cs-ready เมื่อโหลดขึ้น · ถ้าเงียบเกิน 12 วินาที (เครื่องไม่ยอมให้เปิดในกรอบ) → เปิดแบบเดิม (ไปทั้งหน้า) ด้วยรหัสใหม่
+let csFrameTimer = null;
+function csCloseFrame(){ clearTimeout(csFrameTimer); const f = document.getElementById('csFrame'); if(f) f.remove(); }
+function csShowFrame(url){
+  csCloseFrame();
+  const f = document.createElement('iframe');
+  f.id = 'csFrame'; f.title = 'ค่ามือ/ค่าคอม'; f.allow = 'camera; clipboard-write';
+  f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#FFF5FA;';
+  f.src = url;
+  document.body.appendChild(f);
+  csFrameTimer = setTimeout(() => { csCloseFrame(); openCsApp(true); }, 12000);
+}
+window.addEventListener('message', (e) => {
+  let ok = false;
+  try{ ok = e.origin === new URL(CS_APP_URL).origin || (location.hostname === 'localhost' && /^http:\/\/localhost(:\d+)?$/.test(e.origin)); }catch(err){}
+  const d = e.data || {};
+  if(!ok || !document.getElementById('csFrame')) return;
+  if(d.type === 'arana-cs-ready'){ clearTimeout(csFrameTimer); return; }
+  if(d.type === 'arana-cs-open'){
+    csCloseFrame();
+    switchETab(({ money:'Comm', noti:'Noti', leave:'Leave', hr:'Hr' })[d.tab] || 'Home');
+  }
+});
+async function openCsApp(direct){
+  direct = direct === true;
   if(csOpening) return;
   csOpening = true;
   try{
     const b = new Uint8Array(24); crypto.getRandomValues(b);
     const st = 'staff-' + Array.from(b, x => x.toString(16).padStart(2,'0')).join('');
     const r = await portalRpc('portal_ext_login_code', { p_token: getStaffToken(), p_state: st });
-    if(r && r.ok && typeof r.url === 'string' && r.url.indexOf(CS_APP_URL) === 0){ location.href = r.url; return; }
+    if(r && r.ok && typeof r.url === 'string' && r.url.indexOf(CS_APP_URL) === 0){ if(direct) location.href = r.url; else csShowFrame(r.url); return; }
     console.error('cs login', r);
     alert('เปิดหน้าค่ามือ/ค่าคอมไม่สำเร็จ ลองกดใหม่อีกครั้ง หรือแจ้งผู้ดูแลระบบ');
   }catch(e){
