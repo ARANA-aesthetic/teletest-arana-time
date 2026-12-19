@@ -803,6 +803,7 @@
         </div>
       </div>
     </div>
+    <button type="button" id="empBackBtn2" class="hidden" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer;margin-bottom:8px;font-family:inherit;"></button>
     <h1 id="empPageTitle">สวัสดี</h1>
     <div class="meta" id="empPageMeta">—</div>
   </div>
@@ -831,7 +832,7 @@
           <div class="qa hidden" id="qaOt"><div class="ic">◷</div><div class="lbl">ขอ OT</div></div>
           <div class="qa hidden" id="qaGroom"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8 15c1 1.3 2.5 2 4 2s3-.7 4-2"/></svg></div><div class="lbl">ความเรียบร้อย</div></div>
           <div class="qa hidden" id="qaCal"><div class="ic">▦</div><div class="lbl">ปฏิทิน</div></div>
-          <div class="qa" id="qaDebt"><div class="ic">฿</div><div class="lbl">ค้างชำระบริษัท</div></div>
+          <div class="qa hidden" id="qaDebt"><div class="ic">฿</div><div class="lbl">ค้างชำระบริษัท</div></div>
           <div class="qa hidden" id="qaWelfare"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-3-6-3-6 0 0 1.5 2 2 6 0zM12 8c2-3 6-3 6 0 0 1.5-2 2-6 0z"/></svg></div><div class="lbl">สวัสดิการ</div></div>
           <div class="qa hidden" id="qaDocs"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><div class="lbl">เอกสารบริษัท</div></div>
           <div class="qa" id="qaProfile"><div class="ic">☰</div><div class="lbl">โปรไฟล์</div></div>
@@ -3499,11 +3500,19 @@ function enterEmployeeView(){
   switchETab(t);
   csContinueLogin();
 }
+// ปุ่มย้อนกลับของหน้าย่อย (คุณออม 19/12): ใบลา/OT/ปฏิทิน → ฝ่ายบุคคล · โปรไฟล์ → หน้าที่กดเข้ามา (หน้าแรก หรือ ฝ่ายบุคคล)
+let etabCurrent = 'Home', profileFrom = 'Home';
 function switchETab(tab){
+  if(tab==='Profile' && (etabCurrent==='Home' || etabCurrent==='Hr')) profileFrom = etabCurrent;
+  etabCurrent = tab;
+  { const bb = document.getElementById('empBackBtn2');
+    const backTo = ['Leave','Ot','Cal'].includes(tab) ? 'Hr' : (tab==='Profile' ? profileFrom : '');
+    bb.classList.toggle('hidden', !backTo);
+    if(backTo){ bb.textContent = backTo==='Hr' ? '‹ ฝ่ายบุคคล' : '‹ หน้าแรก'; bb.onclick = ()=> switchETab(backTo); } }
   ['Home','Hr','Cal','Leave','Ac','Clean','Ot','Noti','Comm','Profile'].forEach(t=>{
     const el = document.getElementById('etab'+t); if(el) el.classList.toggle('hidden', t!==tab);
   });
-  const navTab = ['Leave','Ot','Cal','Profile'].includes(tab) ? 'Hr' : tab; // หน้าย่อยของฝ่ายบุคคล → ไฮไลต์แท็บฝ่ายบุคคล
+  const navTab = ['Leave','Ot','Cal'].includes(tab) ? 'Hr' : (tab==='Profile' ? profileFrom : tab); // หน้าย่อยของฝ่ายบุคคล → ไฮไลต์แท็บฝ่ายบุคคล
   document.querySelectorAll('#employeeView .navbtn').forEach(b=> b.classList.toggle('active', b.dataset.etab===navTab));
   const emp = currentEmployee(); if(!emp) return;
   const br = currentBranch(emp);
@@ -3875,7 +3884,7 @@ function renderWeekCard(emp){
     <div class="hweek">${days.map((d,i)=>`<div class="wd ${infos[i].cls}" data-wi="${i}">${dows[d.getDay()]}<b>${d.getDate()}</b><i></i></div>`).join('')}</div>
     <div class="hleg"><span><i style="background:var(--green)"></i>ตรงเวลา</span><span><i style="background:var(--amber)"></i>สาย</span><span><i style="background:var(--red)"></i>ขาด/ลืมสแกน</span><span><i style="background:#D1D5DB"></i>หยุด/ลา</span></div>
     <div class="hsel"></div>
-    <button class="btn ghost sm" type="button" id="weekReportBtn" style="margin-top:10px;width:100%;">Report ดาวน์โหลดประวัติลงเวลา</button>`;
+    <button class="btn ghost sm hidden" type="button" id="weekReportBtn" style="margin-top:10px;width:100%;">Report ดาวน์โหลดประวัติลงเวลา</button>`;
   box.style.cursor = 'default';
   box.querySelectorAll('[data-wi]').forEach(w=> w.onclick = ()=> sel(Number(w.dataset.wi)));
   sel(6);
@@ -5948,7 +5957,7 @@ async function renderDebts(){
   fillDebtBank(box);
 }
 // บัญชีบริษัทสำหรับชำระหนี้พนักงาน (ผู้บริหาร 08/11/2569)
-const DEBT_BANK = { name: 'บริษัท เอ็มเอ็นเอส เมดิคอล กรุ๊ป จำกัด', bank: 'กสิกรไทย', no: '1843742382' };
+const DEBT_BANK = { name: 'บริษัท เอรานา เอสเธติค จำกัด', bank: 'กสิกรไทย', no: '1843742382' };
 function fillDebtBank(root){
   (root || document).querySelectorAll('.debtBankBox').forEach(el=>{
     el.innerHTML = `<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--border, #e5e5e5);border-radius:10px;font-size:13px;line-height:1.7;">`
