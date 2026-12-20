@@ -239,6 +239,15 @@
   /* ---------- เอกสารบริษัท (18/11/2569) ---------- */
   .docsbanner{background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:600;font-size:13.5px;cursor:pointer;display:flex;align-items:center;gap:10px;}
   .hcard{cursor:pointer;margin-bottom:10px;}
+  .stbar{display:flex;justify-content:space-between;align-items:center;border:1px solid;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:13px;font-weight:700;cursor:pointer;user-select:none;}
+  .stbar .tg{font-weight:600;font-size:12px;}
+  .sttbl{width:100%;border-collapse:collapse;background:#fff;font-size:12.5px;border:1px solid #F1E4EA;border-top:none;border-radius:0 0 10px 10px;overflow:hidden;}
+  .sttbl th{color:#fff;font-weight:700;text-align:left;padding:5px 10px;font-size:12px;}
+  .sttbl td{padding:5px 10px;border-top:1px solid #F3E8EE;}
+  .sttbl tr:nth-child(odd) td{background:#FCF8FA;}
+  .sttbl .r{text-align:right;white-space:nowrap;}
+  .sttbl tr[data-stockbr]{cursor:pointer;}
+  .stsub{font-weight:700;font-size:13px;margin:12px 0 2px;}
   .schip{display:inline-block;border:1px solid var(--border);background:#fff;border-radius:99px;padding:2px 9px;font-size:12px;margin:2px 4px 2px 0;}
   .hcard .sectitle .hlink{margin-left:auto;font-family:'Sarabun',sans-serif;font-weight:500;font-size:12.5px;color:var(--muted);}
   .hholi{display:flex;gap:12px;align-items:center;}
@@ -840,8 +849,14 @@
           <button class="backlink hidden" id="cancelLastScanBtn" style="margin-top:8px;"></button>
         </div>
       </section>
+      <!-- สต็อกวันนี้ อยู่ใต้ปุ่มสแกน เปิดง่าย (ออม 20/12/2569) -->
+      <section id="stockSec">
+        <div class="card hcard hidden" id="stockHomeCard" style="cursor:default;"></div>
+      </section>
       <section>
         <div class="qa-grid">
+          <div class="qa hidden" id="qaStock"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div><div class="lbl">เช็กสต็อก</div></div>
+          <div class="qa hidden" id="qaRecv"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5L12 16l2.5-2.5"/></svg></div><div class="lbl">รับของเข้า</div></div>
           <div class="qa" id="qaAc"><div class="ic">AC</div><div class="lbl">ปิดแอร์</div></div>
           <div class="qa" id="qaClean"><div class="ic">◫</div><div class="lbl">ความสะอาด</div></div>
           <div class="qa hidden" id="qaOt"><div class="ic">◷</div><div class="lbl">ขอ OT</div></div>
@@ -849,8 +864,6 @@
           <div class="qa hidden" id="qaCal"><div class="ic">▦</div><div class="lbl">ปฏิทิน</div></div>
           <div class="qa hidden" id="qaDebt"><div class="ic">฿</div><div class="lbl">ค้างชำระบริษัท</div></div>
           <div class="qa" id="qaWelfare"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-3-6-3-6 0 0 1.5 2 2 6 0zM12 8c2-3 6-3 6 0 0 1.5-2 2-6 0z"/></svg></div><div class="lbl">สวัสดิการ</div></div>
-          <div class="qa hidden" id="qaStock"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div><div class="lbl">เช็กสต็อก</div></div>
-          <div class="qa hidden" id="qaRecv"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5L12 16l2.5-2.5"/></svg></div><div class="lbl">รับของเข้า</div></div>
           <div class="qa hidden" id="qaDocs"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><div class="lbl">เอกสารบริษัท</div></div>
           <div class="qa" id="qaAnn"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg></div><div class="lbl">ประกาศ</div></div>
           <div class="qa" id="qaManual"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h7"/></svg></div><div class="lbl">คู่มือ</div></div>
@@ -860,7 +873,6 @@
       <!-- ปุ่มลัดอยู่บนสุด แล้วตามด้วย วันหยุดถัดไป + เดือนนี้ของฉัน + สัปดาห์นี้ (แบบ C · ออม 14/12/2569) -->
       <section id="homeInfoSec">
         <div class="card hcard hidden" id="execOverviewCard"></div>
-        <div class="card hcard hidden" id="stockHomeCard"></div>
         <div class="card hcard" id="nextHolidayCard"></div>
         <div class="card hcard" id="monthWorkCard"></div>
         <div class="card hcard" id="weekCard"></div>
@@ -5252,69 +5264,145 @@ async function loadExecOverview(emp){
   card.innerHTML = `<div class="sectitle" style="margin-bottom:6px;">ภาพรวมงานวันนี้ · ${docEsc(r.name||'')}</div>
     <div class="hint" style="margin-bottom:6px;">รออนุมัติทั้งบริษัท: ใบลา ${pd.leaves||0} · OT ${pd.ot||0} · สวัสดิการ ${pd.welfare||0}</div>${audits}${rows}`;
 }
+// ---- สต็อก: ตารางแถวเตี้ย แยกกล่อง ย่อได้ (ออม 20/12/2569) ----
+const STK_COL = { out:['#B91C1C','#FEF2F2'], low:['#B45309','#FFFBEB'], exp:['#6D28D9','#F5F3FF'], exp30:['#C2410C','#FFF7ED'], ok:['#15803D','#F0FDF4'] };
+const STK_OPEN = {};
+function stockTblHTML(color, hdr, rows){
+  const th = hdr.map((h,i)=> `<th${i?' class="r"':''}>${h}</th>`).join('');
+  const tr = rows.map(r=> `<tr${r.attr||''}>` + r.cells.map((c,i)=> `<td${i?' class="r"':''}>${c}</td>`).join('') + '</tr>').join('');
+  return `<table class="sttbl"><tr style="background:${color};">${th}</tr>${tr}</table>`;
+}
+// boxes: [{id, title, col:'out'|..., hdr:[...], rows:[{cells:[...], attr}]}] · ว่าง = ไม่แสดงกล่อง (ยกเว้น showEmpty)
+function stockBarsHTML(key, boxes, alwaysOpen){
+  return boxes.filter(b=> b.rows.length || b.showEmpty).map(b=>{
+    const [fg, bg] = STK_COL[b.col] || STK_COL.ok;
+    const k = key + ':' + b.id, open = alwaysOpen || !!STK_OPEN[k];
+    const tbl = b.rows.length ? stockTblHTML(fg, b.hdr, b.rows) : '<div class="hint" style="padding:6px 10px;">-</div>';
+    if(alwaysOpen) return `<div class="stbar" style="color:${fg};background:${bg};border-color:${fg}33;border-radius:10px 10px 0 0;cursor:default;">${b.title} (${b.rows.length})</div>${tbl}`;
+    return `<div class="stbar" data-stbar="${k}" style="color:${fg};background:${bg};border-color:${fg}33;${open?'border-radius:10px 10px 0 0;':''}">${b.title} (${b.rows.length})<span class="tg">${open?'ย่อ ▲':'ดู ▼'}</span></div><div data-stbody="${k}"${open?'':' class="hidden"'}>${tbl}</div>`;
+  }).join('');
+}
+function wireStockBars(root){
+  root.querySelectorAll('[data-stbar]').forEach(el=> el.onclick = (ev)=>{
+    ev.stopPropagation();
+    const k = el.dataset.stbar, open = !STK_OPEN[k]; STK_OPEN[k] = open;
+    const body = root.querySelector(`[data-stbody="${CSS.escape(k)}"]`); if(body) body.classList.toggle('hidden', !open);
+    el.style.borderRadius = open ? '10px 10px 0 0' : '10px';
+    const tg = el.querySelector('.tg'); if(tg) tg.textContent = open ? 'ย่อ ▲' : 'ดู ▼';
+  });
+}
+function stockQtyTxt(q, unit){ return stockNum(Number(q||0)) + (unit ? ' ' + docEsc(unit) : ''); }
+function stockSplit(items, pend){
+  const out = [], low = [], ok = [];
+  (items||[]).forEach(i=>{
+    const q = Number(i.qty||0), mn = Number(i.min_qty||0);
+    const row = { cells: [docEsc(i.name) + (pend && pend.has(i.id) ? ' <span style="color:#B45309;font-weight:700;">(รอตรวจ)</span>' : ''), stockQtyTxt(q, i.unit)] };
+    if(q <= 0) out.push(row); else if(mn > 0 && q <= mn) low.push(row); else ok.push(row);
+  });
+  return { out, low, ok };
+}
+function stockExpTxt(e){
+  const d = Number(e.days);
+  if(d < 0) return `<span style="color:#B91C1C;font-weight:700;">หมดแล้ว ${new Date(e.expiry+'T00:00:00').toLocaleDateString('th-TH',{day:'2-digit',month:'short'})}</span>`;
+  return d === 0 ? '<span style="color:#B91C1C;font-weight:700;">วันนี้</span>' : `อีก ${d} วัน`;
+}
+// ใกล้หมดอายุ: ทุกสาขา = 3 กล่อง (หมดแล้ว / 30 วัน / 31–60 วัน) · สาขาเดียว = 1 กล่อง
+function stockExpiryBoxes(list, withBranch){
+  const lot = e => e.lot ? ` <span style="color:var(--muted);font-size:11px;">Lot ${docEsc(e.lot)}</span>` : '';
+  const row = e => ({ cells: [(withBranch ? docEsc(e.branch) + ' · ' : '') + docEsc(e.name) + lot(e), stockQtyTxt(e.qty, e.unit), stockExpTxt(e)] });
+  const hdr = [withBranch ? 'สาขา · รายการ' : 'รายการ', 'จำนวน', 'หมดอายุ'];
+  if(!withBranch) return [{ id:'exp', title:'ใกล้หมดอายุ · ใช้ตัวนี้ก่อน', col:'exp', hdr, rows: (list||[]).map(row) }];
+  return [
+    { id:'exp0', title:'หมดอายุแล้ว · ห้ามใช้', col:'out', hdr, rows: (list||[]).filter(e=> e.days < 0).map(row) },
+    { id:'exp30', title:'ภายใน 30 วัน · รีบใช้', col:'exp30', hdr, rows: (list||[]).filter(e=> e.days >= 0 && e.days <= 30).map(row) },
+    { id:'exp60', title:'31–60 วัน · ใช้ก่อน', col:'exp', hdr, rows: (list||[]).filter(e=> e.days > 30).map(row) },
+  ];
+}
+function stockReorderBoxes(list){
+  const nm = r => docEsc(r.branch) + ' · ' + docEsc(r.name);
+  return [
+    { id:'ro0', title:'หมดแล้ว', col:'out', hdr:['สาขา · รายการ','ใช้/วัน'], rows: (list||[]).filter(r=> Number(r.qty) <= 0).map(r=> ({ cells:[nm(r), '~' + stockNum(Number(r.per_day))] })) },
+    { id:'ro1', title:'ใกล้หมด · ควรสั่ง', col:'low', hdr:['สาขา · รายการ','เหลือ','พอ'], rows: (list||[]).filter(r=> Number(r.qty) > 0).map(r=> ({ cells:[nm(r), stockQtyTxt(r.qty, r.unit), `~${r.days_left} วัน`] })) },
+  ];
+}
 async function loadStockHome(){
   const card = document.getElementById('stockHomeCard'), qa = document.getElementById('qaStock');
   const tok = getStaffToken();
   if(!card || !qa) return;
   if(!tok){ card.classList.add('hidden'); qa.classList.add('hidden'); return; }
-  const r = await portalRpc('portal_stock_daily', { p_token: tok, p_branch: null, p_group: 'med' });
+  const [r, al] = await Promise.all([
+    portalRpc('portal_stock_daily', { p_token: tok, p_branch: null, p_group: null }),
+    portalRpc('portal_stock_alerts', { p_token: tok }).catch(()=> null)
+  ]);
   if(!r || !r.ok || r.role === 'none'){ card.classList.add('hidden'); qa.classList.add('hidden'); return; }
   qa.classList.remove('hidden');
-  if(!r.branch && r.role === 'all'){ return renderStockOverview(card, tok, r.branches || []); }
+  const alerts = (al && al.ok) ? al : { expiry: [], reorder: [], can_reorder: false };
+  if(!r.branch && r.role === 'all'){ return renderStockOverview(card, tok, r.branches || [], alerts); }
   if(!r.branch){ card.classList.add('hidden'); return; }
   const st = r.status || {};
   const pend = new Set(((r.check && r.check.lines) || []).filter(l=> l.review_status === 'pending').map(l=> l.stock_item_id));
-  const items = r.items || [];
-  const sell = [], low = [], out = [];
-  items.forEach(i=>{
-    const q = Number(i.qty||0), mn = Number(i.min_qty||0);
-    const tag = pend.has(i.id) ? ' <span style="color:#B45309;font-weight:700;">รอตรวจ</span>' : '';
-    const t = `<span class="schip">${docEsc(i.name)} ${stockNum(q)}${tag}</span>`;
-    if(q <= 0) out.push(t); else if(mn > 0 && q <= mn) low.push(t); else sell.push(t);
-  });
-  const box = (title, arr, bg, fg) => arr.length ? `<div style="background:${bg};border-radius:12px;padding:8px 10px;margin-top:8px;"><div style="font-weight:700;color:${fg};font-size:13px;">${title} (${arr.length})</div><div style="margin-top:4px;">${arr.slice(0,8).join('')}${arr.length>8?`<span class="schip">+${arr.length-8}</span>`:''}</div></div>` : '';
-  const stTxt = (label, v) => v ? `<span style="color:#15803D;">${label} เช็กแล้ว ${docEsc(v)}</span>` : `<span style="color:${stockLate()?'#B91C1C':'#B45309'};font-weight:700;">${label} ยังไม่เช็ก${stockLate()?' (เลย 11:30)':''}</span>`;
+  const sp = stockSplit(r.items, pend);
+  const stTxt = (label, v) => v ? `<span style="color:#15803D;">${label} เช็กแล้ว ${docEsc(v)}</span>` : `<span style="color:${stockLate()?'#B91C1C':'#B45309'};font-weight:700;">${label} ยังไม่เช็ก${stockLate()?' (เลย 11:30)':' (ก่อน 11:30 น.)'}</span>`;
+  const hdr = ['รายการ','เหลือ'];
   card.classList.remove('hidden');
-  card.innerHTML = `<div class="sectitle" style="margin-bottom:4px;">สต็อกวันนี้ · สาขา${docEsc(r.branch)}<span class="hlink">เช็กสต็อก ›</span></div>
-    <div class="hint">${stTxt('ยา', st.med)} · ${stTxt('ทรีตเมนต์', st.treatment)}${Number(st.pending||0)>0?` · <span style="color:#B45309;">รอบัญชีตรวจ ${st.pending} รายการ</span>`:''}</div>
-    ${box('ขายได้วันนี้', sell, '#F0FDF4', '#15803D')}${box('ใกล้หมด', low, '#FFFBEB', '#B45309')}${box('หมด · ห้ามขาย', out, '#FEF2F2', '#B91C1C')}`;
-  card.onclick = ()=> openStockCheck();
-}
-// ผู้บริหาร / ผู้จัดการ / บัญชี (ไม่มีสาขาประจำ): ภาพรวมทุกสาขา — เช็กแล้วหรือยัง · ใกล้หมด · หมด · รอบัญชีตรวจ
-async function renderStockOverview(card, tok, branches){
-  const res = await Promise.all(branches.map(b=> portalRpc('portal_stock_daily', { p_token: tok, p_branch: b, p_group: 'med' }).catch(()=> null)));
-  const t = (v)=> v ? `<span style="color:#15803D;">เช็กแล้ว ${docEsc(v)}</span>` : `<span style="color:${stockLate()?'#B91C1C':'#B45309'};font-weight:700;">ยังไม่เช็ก</span>`;
-  const rows = branches.map((b, k)=>{
-    const r = res[k]; if(!r || !r.ok) return `<div class="docrow" style="cursor:default;"><div class="t">สาขา${docEsc(b)}</div><div class="m">โหลดไม่สำเร็จ</div></div>`;
-    const st = r.status || {}, items = r.items || [];
-    const low = items.filter(i=> Number(i.min_qty||0) > 0 && Number(i.qty||0) > 0 && Number(i.qty) <= Number(i.min_qty)).length;
-    const out = items.filter(i=> Number(i.qty||0) <= 0).length;
-    return `<div class="docrow" data-stockbr="${docEsc(b)}"><div class="t">สาขา${docEsc(b)}${Number(st.pending||0)>0?`<span class="st p">รอบัญชีตรวจ ${st.pending}</span>`:''}</div>
-      <div class="m">ยา ${t(st.med)} · ทรีตเมนต์ ${t(st.treatment)}</div>
-      <div class="m">ใกล้หมด ${low} · หมด ${out} รายการ</div></div>`;
-  }).join('');
-  card.classList.remove('hidden');
-  card.innerHTML = `<div class="sectitle" style="margin-bottom:6px;">สต็อกวันนี้ · ทุกสาขา</div>${rows}<div class="hint">แตะสาขาเพื่อดูรายการ ขายได้ / ใกล้หมด / หมด</div>`;
   card.onclick = null;
+  card.innerHTML = `<div class="sectitle" style="margin-bottom:4px;">สต็อกวันนี้ · สาขา${docEsc(r.branch)}<span class="hlink" id="stkGoCheck" style="cursor:pointer;">เช็กสต็อก ›</span></div>
+    <div class="hint">${stTxt('ยา', st.med)} · ${stTxt('ทรีตเมนต์', st.treatment)}${Number(st.pending||0)>0?` · <span style="color:#B45309;">รอบัญชีตรวจ ${st.pending} รายการ</span>`:''}</div>
+    ${stockBarsHTML('home', [
+      { id:'out', title:'หมด · ห้ามขาย', col:'out', hdr, rows: sp.out },
+      { id:'low', title:'ใกล้หมด', col:'low', hdr, rows: sp.low },
+      ...stockExpiryBoxes(alerts.expiry, false),
+      { id:'ok', title:'ขายได้', col:'ok', hdr, rows: sp.ok },
+    ])}`;
+  wireStockBars(card);
+  document.getElementById('stkGoCheck').onclick = ()=> openStockCheck();
+}
+// ผู้บริหาร / ผู้จัดการ / บัญชี (ไม่มีสาขาประจำ): ตารางทุกสาขา + ควรสั่งของ (ผู้บริหาร/ผู้จัดการ) + ใกล้หมดอายุ
+async function renderStockOverview(card, tok, branches, alerts){
+  alerts = alerts || { expiry: [], reorder: [], can_reorder: false };
+  const res = await Promise.all(branches.map(b=> portalRpc('portal_stock_daily', { p_token: tok, p_branch: b, p_group: 'all' }).catch(()=> null)));
+  const t = (label, v)=> v ? `<span style="color:#15803D;">${label} ${docEsc(v)}</span>` : `<span style="color:${stockLate()?'#B91C1C':'#B45309'};font-weight:700;">${label} ยังไม่เช็ก</span>`;
+  const rows = branches.map((b, k)=>{
+    const r = res[k];
+    if(!r || !r.ok) return { attr: ` data-stockbr="${docEsc(b)}"`, cells: [docEsc(b), '-', '-', 'โหลดไม่สำเร็จ'] };
+    const st = r.status || {}, sp = stockSplit(r.items);
+    return { attr: ` data-stockbr="${docEsc(b)}"`, cells: [docEsc(b) + (Number(st.pending||0)>0 ? ` <span style="color:#B45309;font-size:11px;">รอตรวจ ${st.pending}</span>` : ''),
+      `<b style="color:#B91C1C;">${sp.out.length}</b>`, `<b style="color:#B45309;">${sp.low.length}</b>`, `${t('ยา', st.med)}<br>${t('ทรีต', st.treatment)}`] };
+  });
+  const reorder = alerts.can_reorder ? `<div class="stsub" style="color:#B91C1C;">ควรสั่งของ (${(alerts.reorder||[]).length})</div>
+    <div class="hint" style="margin:0;">ของที่ใช้บ่อย และเหลือใช้ไม่ถึง 14 วัน (คิดจากที่ใช้จริง 30 วันล่าสุด)</div>
+    ${(alerts.reorder||[]).length ? stockBarsHTML('ro', stockReorderBoxes(alerts.reorder)) : '<div class="hint">ไม่มีรายการที่ต้องสั่งด่วน</div>'}` : '';
+  const exp = `<div class="stsub" style="color:#6D28D9;">ใกล้หมดอายุ (${(alerts.expiry||[]).length})</div>
+    ${(alerts.expiry||[]).length ? stockBarsHTML('ex', stockExpiryBoxes(alerts.expiry, true)) : '<div class="hint">ไม่มีของหมดอายุภายใน 60 วัน</div>'}`;
+  card.classList.remove('hidden');
+  card.onclick = null;
+  card.innerHTML = `<div class="sectitle" style="margin-bottom:6px;">สต็อกวันนี้ · ทุกสาขา</div>
+    ${stockTblHTML('#DB2777', ['สาขา','หมด','ใกล้หมด','เช็กวันนี้'], rows)}
+    <div class="hint" style="margin-top:4px;">แตะสาขาเพื่อดูรายการ หมด / ใกล้หมด / ขายได้</div>${reorder}${exp}`;
   card.querySelectorAll('[data-stockbr]').forEach(el=> el.onclick = ()=> openStockBranchView(el.dataset.stockbr, 'med'));
+  wireStockBars(card);
 }
 async function openStockBranchView(branch, group){
   openInfoOverlay(`สต็อก · สาขา${branch}`, '<div class="hint">กำลังโหลด…</div>');
-  const r = await portalRpc('portal_stock_daily', { p_token: getStaffToken(), p_branch: branch, p_group: group });
+  const [r, al] = await Promise.all([
+    portalRpc('portal_stock_daily', { p_token: getStaffToken(), p_branch: branch, p_group: group }),
+    portalRpc('portal_stock_alerts', { p_token: getStaffToken() }).catch(()=> null)
+  ]);
   const body = document.getElementById('docsBody'); if(!body) return;
   if(!r || !r.ok){ body.innerHTML = '<div class="hint">โหลดไม่สำเร็จ</div>'; return; }
   const pend = new Set(((r.check && r.check.lines) || []).filter(l=> l.review_status === 'pending').map(l=> l.stock_item_id));
-  const sell = [], low = [], out = [];
-  (r.items||[]).forEach(i=>{
-    const q = Number(i.qty||0), mn = Number(i.min_qty||0);
-    const tx = `<span class="schip">${docEsc(i.name)} ${stockNum(q)}${i.unit?' '+docEsc(i.unit):''}${pend.has(i.id)?' <span style="color:#B45309;font-weight:700;">รอตรวจ</span>':''}</span>`;
-    if(q <= 0) out.push(tx); else if(mn > 0 && q <= mn) low.push(tx); else sell.push(tx);
-  });
-  const box = (title, arr, bg, fg) => `<div style="background:${bg};border-radius:12px;padding:8px 10px;margin-top:8px;"><div style="font-weight:700;color:${fg};font-size:13px;">${title} (${arr.length})</div><div style="margin-top:4px;">${arr.join('') || '<span class="hint">-</span>'}</div></div>`;
+  const sp = stockSplit(r.items, pend);
+  const exp = ((al && al.ok && al.expiry) || []).filter(e=> e.branch === branch);
   const tabs = ['med','treatment','supplies'].map(g=> `<button class="btn ${g===group?'':'ghost'} sm" data-svg="${g}">${STOCK_GROUP_TXT[g]}</button>`).join('');
   const chk = r.check ? `<div class="hint">เช็กแล้วโดย ${docEsc(r.check.by||'-')} ${new Date(r.check.submitted_at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น. · ไม่ตรง ${r.check.mismatch_count||0}</div>` : `<div class="hint" style="color:#B45309;">${group==='supplies'?'เดือนนี้':'วันนี้'}ยังไม่ได้เช็ก</div>`;
+  const hdr = ['รายการ','เหลือ'];
   body.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">${tabs}</div>${chk}`
-    + box('ขายได้', sell, '#F0FDF4', '#15803D') + box('ใกล้หมด', low, '#FFFBEB', '#B45309') + box('หมด · ห้ามขาย', out, '#FEF2F2', '#B91C1C');
+    + stockBarsHTML('bv', [
+      { id:'out', title:'หมด · ห้ามขาย', col:'out', hdr, rows: sp.out, showEmpty: true },
+      { id:'low', title:'ใกล้หมด', col:'low', hdr, rows: sp.low, showEmpty: true },
+      ...stockExpiryBoxes(exp, false),
+      { id:'ok', title:'ขายได้', col:'ok', hdr, rows: sp.ok, showEmpty: true },
+    ], true).replace(/<div class="stbar"/g, '<div style="height:8px;"></div><div class="stbar"');
   body.querySelectorAll('[data-svg]').forEach(b=> b.onclick = ()=> openStockBranchView(branch, b.dataset.svg));
 }
 async function openStockCheck(opts){
@@ -5622,7 +5710,7 @@ function openAnnouncement(id){
 const MANUAL_ALL = 'ทุกตำแหน่ง';
 const MANUAL_EXEC = ['ผู้จัดการเขต','หัวหน้าฝ่ายปฏิบัติการ','บัญชี','การเงินและบัญชี'];
 const STAFF_MANUAL = [
-  { t:'เข้างาน: สแกนหน้า', for:[MANUAL_ALL], steps:[
+  { t:'เข้างาน: สแกนหน้า', img:[['scan-1.png','กดปุ่มสแกนใบหน้า']], for:[MANUAL_ALL], steps:[
     'หน้าแรกกด "สแกนใบหน้าเพื่อเช็กอิน" ต้องอยู่ในพื้นที่สาขาของตัวเอง',
     'ออกงานกดสแกนอีกครั้งเพื่อเช็กเอาท์ · กดผิดภายใน 15 นาที กด "ยกเลิกรายการล่าสุด" ได้',
     'ผู้บริหาร (MVP1 / MVP2) ไม่ต้องสแกน'] },
@@ -5658,12 +5746,12 @@ const STAFF_MANUAL = [
   { t:'โปรไฟล์ / เปลี่ยน PIN / ใบหน้า', for:[MANUAL_ALL], steps:[
     'แท็บ "ฝ่ายบุคคล" > "โปรไฟล์": ดูข้อมูลของตัวเอง และเปลี่ยน PIN (อย่าใช้ PIN ที่เดาง่าย)',
     'สแกนหน้าไม่ผ่านบ่อย ขอ "ลงทะเบียนหน้าใหม่" ได้ หัวหน้า/HR อนุมัติก่อนใช้'] },
-  { t:'เช็กสต็อกยา / หัตถการ (ทุกเช้า)', for:['ผู้ช่วยแพทย์'], steps:[
+  { t:'เช็กสต็อกยา / หัตถการ (ทุกเช้า)', img:[['stock-staff-1-home.png','หน้าแรก: ① กดเช็กสต็อก ② แตะแถบสีเพื่อดูรายการ'],['stock-staff-2-check.png','หน้าเช็กสต็อก: ① ถ่ายรูป ② ตรง / ไม่ตรง ③ ส่งผล']], for:['ผู้ช่วยแพทย์'], steps:[
     'หน้าแรกกด "เช็กสต็อก" แท็บ "ยา/หัตถการ" · ยอดมาจากระบบ แก้ไม่ได้',
     'ทุกตัวที่มีของ กด "ถ่ายรูป" (เปิดกล้อง ถ่ายตอนนั้นเท่านั้น เลือกรูปเก่าไม่ได้)',
     'กด "ตรง" หรือ "ไม่ตรง" · ไม่ตรงใส่จำนวนที่นับได้ + เหตุผล',
     'เช็กครบทุกตัวแล้วกด "ส่งผลเช็กสต็อก" ก่อน 11:30 น. · ยอดสต็อกไม่เปลี่ยน บัญชีตรวจเอง'] },
-  { t:'เช็กสต็อกวิตามิน / ทรีตเมนต์ (ทุกเช้า)', for:['ทรีทเม้นท์'], steps:[
+  { t:'เช็กสต็อกวิตามิน / ทรีตเมนต์ (ทุกเช้า)', img:[['stock-staff-1-home.png','หน้าแรก: ① กดเช็กสต็อก ② แตะแถบสีเพื่อดูรายการ'],['stock-staff-2-check.png','หน้าเช็กสต็อก: ① ถ่ายรูป ② ตรง / ไม่ตรง ③ ส่งผล']], for:['ทรีทเม้นท์'], steps:[
     'หน้าแรกกด "เช็กสต็อก" แท็บ "วิตามิน/ทรีตเมนต์"',
     'ถ่ายรูปทุกตัวที่มีของ กด ตรง / ไม่ตรง แล้วส่งก่อน 11:30 น.',
     'ไม่ตรงใส่จำนวนที่นับได้ + เหตุผล · บัญชีเป็นคนปรับยอด'] },
@@ -5671,13 +5759,19 @@ const STAFF_MANUAL = [
     'เช็กสต็อก แท็บ "ของใช้ในร้าน" (สเปรย์ น้ำยา ของทำความสะอาด)',
     'สาขาละครั้งต่อเดือน ใครทำก่อนก็ได้ · ถ่ายรูปทุกตัวเหมือนกัน',
     'ตั้งแต่วันที่ 25 ถ้ายังไม่ทำ จะมีเตือนในกลุ่มสาขา'] },
-  { t:'ดูสต็อกวันนี้ก่อนขาย', for:['Beauty Consult','ทรีทเม้นท์','ผู้ช่วยแพทย์'], steps:[
-    'การ์ด "สต็อกวันนี้" หน้าแรก: ขายได้ / ใกล้หมด / หมด · ห้ามขาย',
+  { t:'ดูสต็อกวันนี้ก่อนขาย', img:[['stock-bc-1-home.png','① แตะแถบ "หมด" ดูว่าตัวไหนห้ามขาย ② แตะ "ขายได้" ดูของที่มี']], for:['Beauty Consult','ทรีทเม้นท์','ผู้ช่วยแพทย์'], steps:[
+    'การ์ด "สต็อกวันนี้" อยู่ใต้ปุ่มสแกน: แถบ หมด · ห้ามขาย (แดง) / ใกล้หมด (เหลือง) / ใกล้หมดอายุ (ม่วง) / ขายได้ (เขียว) · แตะแถบเพื่อเปิดตาราง แตะอีกครั้งเพื่อย่อ',
+    'ใกล้หมดอายุ: หยิบตัวที่ใกล้หมดอายุไปใช้ก่อน · ตัวที่ "หมดแล้ว" ห้ามใช้ แจ้งบัญชี',
     'ตัวที่มีป้าย "รอตรวจ" = บัญชียังตรวจส่วนต่างไม่เสร็จ ถามผู้ช่วยแพทย์ก่อนขาย'] },
-  { t:'รับของเข้าด้วยรูป', for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
+  { t:'รับของเข้าด้วยรูป', img:[['recv-1.png','① ถ่ายรูปด้านหน้า / ด้านหลัง ② ส่งรายการรับของ']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
     'ปุ่ม "รับของเข้า" ขึ้นเฉพาะคนที่ได้รับมอบหมาย',
     'ทีละรายการ: ถ่ายรูปด้านหน้า (ชื่อ ยี่ห้อ จำนวน) + ด้านหลัง (วันหมดอายุ / Lot)',
     'AI กรอกให้ ตรวจให้ถูก แล้วกด "ส่งรายการรับของ" · ของยังไม่เข้าสต็อกจนกว่าบัญชียืนยัน'] },
+  { t:'สต็อกทุกสาขา · ควรสั่งของ · ใกล้หมดอายุ', for:['กรรมการบริษัท','ผู้จัดการเขต','หัวหน้าฝ่ายปฏิบัติการ'], img:[['stock-boss-1-home.png','① แตะสาขาเพื่อดูรายการ ② ควรสั่งของ ③ ใกล้หมดอายุ']], steps:[
+    'การ์ด "สต็อกวันนี้ · ทุกสาขา": ตาราง 1 แถว = 1 สาขา บอกจำนวน หมด / ใกล้หมด และเช็กแล้วหรือยัง · แตะแถวเพื่อดูรายการของสาขานั้น',
+    'ควรสั่งของ: ของที่ใช้บ่อย และเหลือใช้ไม่ถึง 14 วัน (คิดจากที่ใช้จริง 30 วันล่าสุด) · บอกเหลือเท่าไหร่ และพออีกกี่วัน',
+    'ใกล้หมดอายุ: หมดอายุแล้ว (ห้ามใช้) / ภายใน 30 วัน (รีบใช้) / 31–60 วัน (ใช้ก่อน) · แตะแถบเพื่อเปิด',
+    'เห็นเฉพาะ กรรมการ · ผู้จัดการเขต · หัวหน้าฝ่ายปฏิบัติการ (บัญชีเห็นตารางทุกสาขาและใกล้หมดอายุ แต่ไม่เห็นควรสั่งของ)'] },
   { t:'ตรวจสต็อกประจำเดือน', for:MANUAL_EXEC, steps:[
     'ผู้จัดการเขต เดือนละ 2 ครั้ง · บัญชี เดือนละ 1 ครั้ง · พี่เจนหรือพี่ออม เดือนละ 1 ครั้ง',
     'เช็กสต็อก แท็บ "ตรวจประจำเดือน" เลือกสาขาที่ไปตรวจ ถ่ายรูปทุกตัว แล้วส่ง',
@@ -5696,7 +5790,7 @@ function openStaffManual(showAll){
   const mine = s=> s.for.includes(MANUAL_ALL) || s.for.includes(job);
   const list = showAll ? STAFF_MANUAL : STAFF_MANUAL.filter(mine);
   const html = `<div class="hint">${showAll ? 'ทุกหัวข้อ' : `หัวข้อสำหรับตำแหน่ง ${docEsc(job||'-')}`} · มีอะไรเปลี่ยน ดูที่ "ประกาศ"</div>`
-    + list.map(s=> `<div class="card" style="margin-top:10px;"><div style="font-weight:700;">${docEsc(s.t)}</div><ol style="margin:6px 0 0;padding-left:1.2em;font-size:14px;">${s.steps.map(x=>`<li style="margin:3px 0;">${docEsc(x)}</li>`).join('')}</ol>${showAll && !mine(s) ? `<div class="hint">สำหรับ: ${docEsc(s.for.join(', '))}</div>` : ''}</div>`).join('')
+    + list.map(s=> `<div class="card" style="margin-top:10px;"><div style="font-weight:700;">${docEsc(s.t)}</div><ol style="margin:6px 0 0;padding-left:1.2em;font-size:14px;">${s.steps.map(x=>`<li style="margin:3px 0;">${docEsc(x)}</li>`).join('')}</ol>${(s.img||[]).map(([f,c])=> `<figure style="margin:10px 0 0;"><img src="manual/${f}" alt="" loading="lazy" style="width:100%;max-width:390px;display:block;margin:0 auto;border:1px solid var(--border);border-radius:12px;"><figcaption class="hint" style="text-align:center;margin-top:4px;">${docEsc(c)}</figcaption></figure>`).join('')}${showAll && !mine(s) ? `<div class="hint">สำหรับ: ${docEsc(s.for.join(', '))}</div>` : ''}</div>`).join('')
     + `<button class="btn ghost sm" id="manualToggle" style="margin-top:12px;">${showAll ? 'ดูเฉพาะตำแหน่งฉัน' : 'ดูทุกหัวข้อ'}</button>`;
   openInfoOverlay('คู่มือการใช้งาน', html);
   document.getElementById('manualToggle').onclick = ()=> openStaffManual(!showAll);
