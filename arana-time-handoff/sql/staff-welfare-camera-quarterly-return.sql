@@ -1,13 +1,13 @@
 -- ยืมกล้อง: เปลี่ยนเป็นปีละ 4 ครั้ง ไตรมาสละ 1 ครั้ง + คืนกล้องต้องถ่ายรูป (ออม 20/12/2569)
 -- เดิม (staff-welfare-requests.sql): คนละ 2 ครั้งต่อปี
 -- ใหม่: นับตามวันที่ยืม · ไตรมาส ม.ค.–มี.ค. / เม.ย.–มิ.ย. / ก.ค.–ก.ย. / ต.ค.–ธ.ค. ไตรมาสละ 1 ครั้ง (รออนุมัติ + อนุมัติแล้ว)
--- คืนกล้อง: พนักงานถ่ายรูปสภาพกล้อง (อย่างน้อย 1) + รูปที่ถ่ายด้วยกล้อง 3 รูป (ทำรีวิว) → ส่งเข้ากลุ่ม Telegram อนุมัติของสาขา
+-- คืนกล้อง: พนักงานถ่ายรูปกล้องด้านหน้า + ด้านหลัง (เห็นจอ/ฟิล์มกันรอยว่าไม่แตก) + รูปที่ถ่ายด้วยกล้อง 3 รูป (ทำรีวิว) → ส่งเข้ากลุ่ม Telegram อนุมัติของสาขา
 --           เก็บ file_id ของ Telegram ไว้ใน return_photos → หัวหน้ากดยืนยันการคืน (return_status pending → approved / rejected)
 -- ไม่ลบ/เปลี่ยนคอลัมน์เดิม
 set search_path to arana_time;
 
 alter table welfare_requests add column if not exists returned_at timestamptz;
-alter table welfare_requests add column if not exists return_photos jsonb;          -- {"camera":[file_id..], "review":[file_id x3]}
+alter table welfare_requests add column if not exists return_photos jsonb;          -- {"camera":[หน้า, หลัง], "review":[file_id x3]}
 alter table welfare_requests add column if not exists return_status text;           -- null / pending / approved / rejected
 alter table welfare_requests add column if not exists return_decided_at timestamptz;
 alter table welfare_requests add column if not exists return_decided_by text;
@@ -46,11 +46,11 @@ begin
       raise exception 'ใช้สิทธิ์ยืมกล้องไตรมาส % ปี % แล้ว', extract(quarter from new.use_date), extract(year from new.use_date);
     end if;
   end if;
-  -- คืนกล้อง: ต้องมีรูปสภาพกล้องอย่างน้อย 1 + รูปรีวิว 3 รูป
+  -- คืนกล้อง: ต้องมีรูปกล้องหน้า + หลัง (2 รูป) + รูปรีวิว 3 รูป
   if new.kind = 'camera' and new.return_status = 'pending' and (tg_op = 'INSERT' or old.return_status is distinct from 'pending') then
-    if jsonb_array_length(coalesce(new.return_photos->'camera', '[]'::jsonb)) < 1
+    if jsonb_array_length(coalesce(new.return_photos->'camera', '[]'::jsonb)) < 2
        or jsonb_array_length(coalesce(new.return_photos->'review', '[]'::jsonb)) < 3 then
-      raise exception 'คืนกล้องต้องแนบรูปกล้อง 1 รูป และรูปรีวิว 3 รูป';
+      raise exception 'คืนกล้องต้องแนบรูปกล้องด้านหน้า + ด้านหลัง และรูปรีวิว 3 รูป';
     end if;
   end if;
   return new;

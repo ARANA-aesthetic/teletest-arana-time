@@ -5210,7 +5210,7 @@ function openMyWelfare(){
     return `<div class="docrow" style="cursor:default;"><div class="t">${docEsc(welfareLabel(w))}<span class="st ${st[1]}">${st[0]}</span>${ret?`<span class="st ${ret[1]}">${ret[0]}</span>`:''}</div>
       <div class="m">${welfareDateText(w)}${w.note?` · ${docEsc(w.note)}`:''}${extra}${w.returnStatus==='rejected' && w.returnNote ? ` · เหตุผล: ${docEsc(w.returnNote)}` : ''}</div>
       ${w.status==='pending' ? `<button class="btn ghost sm" style="margin-top:6px;" data-welfarecancel="${docEsc(w.id)}">ยกเลิกคำขอ</button>` : ''}
-      ${canReturn ? `<button class="btn sm" style="margin-top:6px;" data-camreturn="${docEsc(w.id)}">คืนกล้อง (ถ่ายรูปกล้อง + แนบรูปรีวิว 3 รูป)</button>` : ''}</div>`;
+      ${canReturn ? `<button class="btn sm" style="margin-top:6px;" data-camreturn="${docEsc(w.id)}">คืนกล้อง (รูปกล้องหน้า-หลัง + รูปรีวิว 3 รูป)</button>` : ''}</div>`;
   }).join('');
   const form = left > 0 ? `
       <label style="margin-top:10px;">บริการ</label>
@@ -5234,7 +5234,7 @@ function openMyWelfare(){
       <div style="font-weight:700;">ยืมกล้อง (ไตรมาสละ 1 ครั้ง · ปีละ ${WELFARE_CAMERA_PER_YEAR} ครั้ง)</div>
       <div style="font-size:26px;font-weight:800;color:var(--pink-dark);margin-top:4px;">เหลือ ${camLeft} ครั้ง</div>
       <div class="hint">ปี ${yr+543} · ขอ/ใช้แล้ว ${camUsed.length}/${WELFARE_CAMERA_PER_YEAR} ครั้ง · ไตรมาสนี้ (${camQuarterLabel(camQuarter(todayKey))}) ${camThisQ ? '<b style="color:var(--amber);">ใช้แล้ว</b> — ขอล่วงหน้าสำหรับไตรมาสถัดไปได้' : 'ยังไม่ได้ใช้'}</div>
-      <div class="hint">ตอนคืนกล้องต้องถ่ายรูปกล้องให้เห็นสภาพ + แนบรูปที่ถ่ายด้วยกล้อง 3 รูป (ใช้ทำรีวิว) แล้วหัวหน้ายืนยัน</div>
+      <div class="hint">ตอนคืนกล้องต้องถ่ายรูปกล้องด้านหน้า + ด้านหลัง (เห็นจอ/ฟิล์มกันรอย) และแนบรูปที่ถ่ายด้วยกล้อง 3 รูป (ใช้ทำรีวิว) แล้วหัวหน้ายืนยัน</div>
       ${camCanAsk ? `
       <label style="margin-top:10px;">วันที่ยืม</label>
       <div id="cameraFrom_holder">${dateSelectHTML('cameraFrom', 0, 1)}</div>
@@ -5348,14 +5348,16 @@ async function cancelWelfare(id){
   openMyWelfare();
 }
 // ===== คืนกล้อง (ออม 20/12/2569 · sql/staff-welfare-camera-quarterly-return.sql) =====
-// ต้องแนบ: รูปกล้อง (เห็นสภาพ) อย่างน้อย 1 รูป + รูปที่ถ่ายด้วยกล้อง 3 รูป (ทำรีวิว) → ส่งเข้ากลุ่ม Telegram อนุมัติของสาขา → หัวหน้ายืนยัน
+// ต้องแนบ: รูปกล้องด้านหน้า + ด้านหลัง (เห็นจอ/ฟิล์มกันรอยว่าไม่แตก · ออม 20/12) + รูปที่ถ่ายด้วยกล้อง 3 รูป (ทำรีวิว) → ส่งเข้ากลุ่ม Telegram อนุมัติของสาขา → หัวหน้ายืนยัน
 function openCameraReturn(id){
   const w = (db.welfareRequests||[]).find(x=> x.id===id); if(!w) return;
   const html = `<div class="card" style="margin-bottom:10px;">
       <div style="font-weight:700;">คืนกล้อง · ${welfareDateText(w)}</div>
-      <label style="margin-top:10px;">1) รูปกล้อง ให้เห็นสภาพว่าเรียบร้อย (อย่างน้อย 1 รูป)</label>
-      <input type="file" id="camRetBody" accept="image/*" multiple>
-      <label style="margin-top:10px;">2) รูปที่ถ่ายด้วยกล้อง สำหรับทำรีวิว (3 รูป)</label>
+      <label style="margin-top:10px;">1) รูปกล้องด้านหน้า (เห็นเลนส์ / ตัวกล้อง)</label>
+      <input type="file" id="camRetFront" accept="image/*" capture="environment">
+      <label style="margin-top:10px;">2) รูปกล้องด้านหลัง (เห็นจอ / ฟิล์มกันรอย ว่าไม่แตก)</label>
+      <input type="file" id="camRetBack" accept="image/*" capture="environment">
+      <label style="margin-top:10px;">3) รูปที่ถ่ายด้วยกล้อง สำหรับทำรีวิว (3 รูป)</label>
       <input type="file" id="camRetReview" accept="image/*" multiple>
       <div class="hint" style="margin-top:6px;">รูปจะส่งเข้ากลุ่มอนุมัติของสาขา แล้วหัวหน้ากดยืนยันการคืนกล้อง</div>
       <button class="btn" id="camRetBtn" style="margin-top:12px;">ส่งคืนกล้อง</button>
@@ -5370,9 +5372,11 @@ async function submitCameraReturn(w){
   const emp = currentEmployee(); if(!emp) return;
   const btn = document.getElementById('camRetBtn'), msg = document.getElementById('camRetMsg');
   const show = (t, ok)=> { msg.textContent = t; msg.style.color = ok ? 'var(--green)' : 'var(--red)'; };
-  const body = [...(document.getElementById('camRetBody').files||[])];
+  const front = document.getElementById('camRetFront').files?.[0];
+  const back = document.getElementById('camRetBack').files?.[0];
   const review = [...(document.getElementById('camRetReview').files||[])];
-  if(body.length < 1) return show('แนบรูปกล้องอย่างน้อย 1 รูป');
+  if(!front) return show('แนบรูปกล้องด้านหน้า');
+  if(!back) return show('แนบรูปกล้องด้านหลัง (เห็นจอ / ฟิล์มกันรอย)');
   if(review.length < 3) return show(`แนบรูปรีวิวให้ครบ 3 รูป (ตอนนี้ ${review.length} รูป)`);
   const br = db.branches.find(b=> b.id===emp.branchId);
   const chat = br?.chatIdLeaveApproval || db.settings.centralChatId;
@@ -5380,12 +5384,12 @@ async function submitCameraReturn(w){
   if(!token || !chat) return show('ยังไม่ได้ตั้งค่ากลุ่ม Telegram ของสาขา แจ้ง HR');
   btn.disabled = true;
   const ids = { camera:[], review:[] };
-  const all = [...body.slice(0, 3).map(f=>['camera', f]), ...review.slice(0, 3).map(f=>['review', f])];
+  const all = [['camera', front, 'ด้านหน้า'], ['camera', back, 'ด้านหลัง'], ...review.slice(0, 3).map(f=>['review', f, ''])];
   for(let i = 0; i < all.length; i++){
-    const [kind, f] = all[i];
+    const [kind, f, side] = all[i];
     show(`กำลังส่งรูป ${i+1}/${all.length}…`, true);
     const blob = await shrinkImage(f);
-    const cap = `${kind==='camera' ? 'คืนกล้อง · รูปสภาพกล้อง' : 'คืนกล้อง · รูปรีวิว'} · ${docEsc(emp.name)} (${docEsc(br?.name||'-')})\n${welfareDateText(w)}`;
+    const cap = `${kind==='camera' ? `คืนกล้อง · รูปกล้อง${side}` : 'คืนกล้อง · รูปรีวิว'} · ${docEsc(emp.name)} (${docEsc(br?.name||'-')})\n${welfareDateText(w)}`;
     const r = await tgSendPhoto(token, chat, blob, cap);
     if(!r.ok || !r.fileId){ btn.disabled = false; return show(`ส่งรูปที่ ${i+1} ไม่สำเร็จ (${r.reason||'ลองใหม่'}) — ยังไม่ได้บันทึกการคืน`); }
     ids[kind].push(r.fileId);
@@ -5440,7 +5444,7 @@ function renderWelfareList(){
       return `<div class="listrow" style="flex-direction:column;align-items:stretch;gap:6px;">
         <div style="display:flex;align-items:center;gap:12px;"><div class="avatar">${docEsc(emp?.name?.trim()[0]||'?')}</div><div class="info"><div class="name">${docEsc(emp?.name||'-')} (${docEsc(br?.name||'-')})</div>
           <div class="meta">คืนกล้อง · ${welfareDateText(w)} · ส่งคืน ${w.returnedAt ? new Date(w.returnedAt).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'}) : '-'}</div></div></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">${ph(w.returnPhotos?.camera, 'รูปกล้อง')} ${ph(w.returnPhotos?.review, 'รูปรีวิว')}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">${(w.returnPhotos?.camera||[]).map((fid, i)=> `<button class="btn-mini" data-tgphoto="${docEsc(fid)}">กล้อง${i===0?'ด้านหน้า':i===1?'ด้านหลัง':' '+(i+1)}</button>`).join(' ')} ${ph(w.returnPhotos?.review, 'รูปรีวิว')}</div>
         ${canApproveLeave() ? `<div class="actionrow"><button class="btn-mini approve" data-camretok="${docEsc(w.id)}">ยืนยันคืนกล้อง</button><button class="btn-mini reject" data-camretno="${docEsc(w.id)}">ให้คืนใหม่</button></div>` : ''}
       </div>`;
     }).join(''));
