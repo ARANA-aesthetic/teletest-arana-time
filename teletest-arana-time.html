@@ -829,7 +829,7 @@
       <div id="pendingSaveBanner" class="hidden"></div>
       <div id="docsBanner" class="docsbanner hidden"></div>
       <div id="warnBanner" class="docsbanner hidden"></div>
-      <section>
+      <section id="empScanSec">
         <div class="card scancard">
           <div class="scanring">◎</div>
           <h3 id="empScanTitle">สแกนใบหน้าเพื่อเช็กอิน</h3>
@@ -2160,6 +2160,7 @@
     <label>ตั้งรหัส PIN ให้พนักงาน (4 หลัก)</label>
     <input type="text" id="editEmpPin" maxlength="4" inputmode="numeric" placeholder="เว้นว่างได้ถ้าให้พนักงานตั้งเอง">
     <label style="display:flex;align-items:center;gap:8px;margin-top:14px;"><input type="checkbox" id="editEmpSkipLocation"> สแกนนอกพื้นที่ได้ (ทำงานที่บ้าน)</label>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:8px;"><input type="checkbox" id="editEmpSkipScan"> ไม่ต้องสแกนหน้า (ผู้บริหาร · ใช้แอปดูรายงาน/สต็อก · ไม่เตือนลืมสแกน)</label>
     <div style="color:var(--muted);font-size:11.5px;margin:2px 0 8px;">ข้ามการเช็กพิกัด/GPS เฉพาะพนักงานคนนี้ ยังต้องยืนยันใบหน้า และนับสายตามปกติ</div>
     <label>พิกัดบ้าน (สำหรับสุ่มตรวจวันลาป่วย)</label>
     <div class="settingsrow" style="padding:8px 0;" id="empHomeLocationRow">
@@ -2431,7 +2432,7 @@ function setDatePreset(prefix, value, onChange){
 // ตั้งแต่ 03/11/2569 ข้อมูลย้ายไปอยู่ในฐาน ERP ห้อง arana_time — ทุกคำสั่งต้องบอกชื่อห้องผ่าน 2 header นี้
 // ARANA Staff (06/11/2569): PIN / ใบหน้า / พิกัดบ้าน ไม่ส่งมาที่เครื่องอีก — อ่านได้เฉพาะคอลัมน์ทั่วไป
 // ล็อกอินและข้อมูลของตัวเองผ่านฟังก์ชันในฐานข้อมูล (portal_*) ที่ตรวจ token ทุกครั้ง
-const EMP_PUBLIC_COLS = 'id,name,branch_id,shift_start,shift_end,created_at,nickname,department,job_title,start_date,email,active,pending_descriptor_at,weekly_off_days,employee_code,resign_date,probation_passed_date,skip_location_check';
+const EMP_PUBLIC_COLS = 'id,name,branch_id,shift_start,shift_end,created_at,nickname,department,job_title,start_date,email,active,pending_descriptor_at,weekly_off_days,employee_code,resign_date,probation_passed_date,skip_location_check,skip_scan';
 const STAFF_TOKEN_KEY = 'aranaStaffToken';
 function getStaffToken(){ try{ return localStorage.getItem(STAFF_TOKEN_KEY)||''; }catch(e){ return ''; } }
 function setStaffToken(t){ try{ if(t) localStorage.setItem(STAFF_TOKEN_KEY, t); else localStorage.removeItem(STAFF_TOKEN_KEY); }catch(e){} }
@@ -2548,7 +2549,7 @@ async function sbPatchRow(table, id, patch){
 const rowToBranch = r => ({ id:r.id, name:r.name, lat:r.lat, lng:r.lng, radius:r.radius, chatIdCheckinout:r.chat_id_checkinout||'', chatIdFacility:r.chat_id_facility||'', chatIdLeaveApproval:r.chat_id_leave_approval||'', weeklyOffDays:r.weekly_off_days||[], acPoints:r.ac_points||[], cleaningPoints:r.cleaning_points||[] });
 const branchToRow = b => ({ id:b.id, name:b.name, lat:b.lat, lng:b.lng, radius:b.radius, chat_id_checkinout:b.chatIdCheckinout||'', chat_id_facility:b.chatIdFacility||'', chat_id_leave_approval:b.chatIdLeaveApproval||'', weekly_off_days:b.weeklyOffDays||[], ac_points:b.acPoints||[], cleaning_points:b.cleaningPoints||[] });
 
-const rowToEmployee = r => ({ id:r.id, name:r.name, employeeCode:r.employee_code||'', resignDate:r.resign_date||'', nickname:r.nickname||'', department:r.department||'', jobTitle:r.job_title||'', branchId:r.branch_id||'', startDate:r.start_date||'', probationPassedDate:r.probation_passed_date||'', shiftStart:r.shift_start||'', shiftEnd:r.shift_end||'', email:r.email||'', pin:r.pin||null, descriptor:r.descriptor||null, homeLat:r.home_lat??null, homeLng:r.home_lng??null, active:r.active!==false, pendingDescriptor:r.pending_descriptor||null, pendingDescriptorPhotoId:r.pending_descriptor_photo_id||null, pendingDescriptorAt:r.pending_descriptor_at||null, weeklyOffDays:r.weekly_off_days||[], skipLocationCheck:!!r.skip_location_check });
+const rowToEmployee = r => ({ id:r.id, name:r.name, employeeCode:r.employee_code||'', resignDate:r.resign_date||'', nickname:r.nickname||'', department:r.department||'', jobTitle:r.job_title||'', branchId:r.branch_id||'', startDate:r.start_date||'', probationPassedDate:r.probation_passed_date||'', shiftStart:r.shift_start||'', shiftEnd:r.shift_end||'', email:r.email||'', pin:r.pin||null, descriptor:r.descriptor||null, homeLat:r.home_lat??null, homeLng:r.home_lng??null, active:r.active!==false, pendingDescriptor:r.pending_descriptor||null, pendingDescriptorPhotoId:r.pending_descriptor_photo_id||null, pendingDescriptorAt:r.pending_descriptor_at||null, weeklyOffDays:r.weekly_off_days||[], skipLocationCheck:!!r.skip_location_check, skipScan:!!r.skip_scan });
 // ไม่ส่ง PIN / ใบหน้า / พิกัดบ้าน กลับไปเขียนทับ (เครื่องไม่มีค่าจริงของคนอื่นแล้ว) — ของตัวเองบันทึกผ่าน portal_*
 const employeeToRow = e => ({ id:e.id, name:e.name, employee_code:e.employeeCode||null, resign_date:e.resignDate||null, nickname:e.nickname||null, department:e.department||null, job_title:e.jobTitle||null, branch_id:e.branchId||null, start_date:e.startDate||null, probation_passed_date:e.probationPassedDate||null, shift_start:e.shiftStart||null, shift_end:e.shiftEnd||null, email:e.email||null, active:e.active!==false, weekly_off_days:e.weeklyOffDays||[] });
 
@@ -4026,6 +4027,9 @@ function renderHomeExtras(emp){
 }
 function renderEmployeeHome(){
   const emp = currentEmployee(); if(!emp) return;
+  // ผู้บริหาร (ไม่ต้องสแกนหน้า · ออม 20/12/2569): ซ่อนส่วนสแกน/เข้างาน · ใช้แอปดูรายงานและสต็อก
+  const exec = !!emp.skipScan;
+  ['empScanSec','monthWorkCard','weekCard'].forEach(id=>{ const el = document.getElementById(id); if(el) el.classList.toggle('hidden', exec); });
   updateScanButtonLabel();
   try{ renderHomeExtras(emp); }catch(e){ console.error('renderHomeExtras', e); }
   const lastScan = db.logs.filter(l=>l.employeeId===emp.id && (l.type==='IN'||l.type==='OUT') && todayKey(new Date(l.time))===todayKey()).sort((a,b)=>new Date(b.time)-new Date(a.time))[0];
@@ -4094,8 +4098,9 @@ function renderEmployeeHome(){
   const br = currentBranch(emp);
   document.getElementById('qaGroom').classList.toggle('hidden', (emp.department||'').trim() !== 'หน้าร้าน');
   const onTransfer = isOnBranchTransferToday(emp);
-  document.getElementById('qaAc').classList.toggle('hidden', onTransfer);
-  document.getElementById('qaClean').classList.toggle('hidden', onTransfer);
+  document.getElementById('qaAc').classList.toggle('hidden', onTransfer || !!emp.skipScan);
+  document.getElementById('qaClean').classList.toggle('hidden', onTransfer || !!emp.skipScan);
+  if(emp.skipScan) document.getElementById('qaOt').classList.add('hidden');
   if(br){
     const todayAcLogs = db.logs.filter(l=>l.type==='AC' && l.branchId===br.id && todayKey(new Date(l.time))===todayKey());
     const doneAcIds = new Set(todayAcLogs.map(l=>l.acPointId));
@@ -5214,6 +5219,7 @@ async function loadStockHome(){
   const r = await portalRpc('portal_stock_daily', { p_token: tok, p_branch: null, p_group: 'med' });
   if(!r || !r.ok || r.role === 'none'){ card.classList.add('hidden'); qa.classList.add('hidden'); return; }
   qa.classList.remove('hidden');
+  if(!r.branch && r.role === 'all'){ return renderStockOverview(card, tok, r.branches || []); }
   if(!r.branch){ card.classList.add('hidden'); return; }
   const st = r.status || {};
   const pend = new Set(((r.check && r.check.lines) || []).filter(l=> l.review_status === 'pending').map(l=> l.stock_item_id));
@@ -5232,6 +5238,43 @@ async function loadStockHome(){
     <div class="hint">${stTxt('ยา', st.med)} · ${stTxt('ทรีตเมนต์', st.treatment)}${Number(st.pending||0)>0?` · <span style="color:#B45309;">รอบัญชีตรวจ ${st.pending} รายการ</span>`:''}</div>
     ${box('ขายได้วันนี้', sell, '#F0FDF4', '#15803D')}${box('ใกล้หมด', low, '#FFFBEB', '#B45309')}${box('หมด · ห้ามขาย', out, '#FEF2F2', '#B91C1C')}`;
   card.onclick = ()=> openStockCheck();
+}
+// ผู้บริหาร / ผู้จัดการ / บัญชี (ไม่มีสาขาประจำ): ภาพรวมทุกสาขา — เช็กแล้วหรือยัง · ใกล้หมด · หมด · รอบัญชีตรวจ
+async function renderStockOverview(card, tok, branches){
+  const res = await Promise.all(branches.map(b=> portalRpc('portal_stock_daily', { p_token: tok, p_branch: b, p_group: 'med' }).catch(()=> null)));
+  const t = (v)=> v ? `<span style="color:#15803D;">เช็กแล้ว ${docEsc(v)}</span>` : `<span style="color:${stockLate()?'#B91C1C':'#B45309'};font-weight:700;">ยังไม่เช็ก</span>`;
+  const rows = branches.map((b, k)=>{
+    const r = res[k]; if(!r || !r.ok) return `<div class="docrow" style="cursor:default;"><div class="t">สาขา${docEsc(b)}</div><div class="m">โหลดไม่สำเร็จ</div></div>`;
+    const st = r.status || {}, items = r.items || [];
+    const low = items.filter(i=> Number(i.min_qty||0) > 0 && Number(i.qty||0) > 0 && Number(i.qty) <= Number(i.min_qty)).length;
+    const out = items.filter(i=> Number(i.qty||0) <= 0).length;
+    return `<div class="docrow" data-stockbr="${docEsc(b)}"><div class="t">สาขา${docEsc(b)}${Number(st.pending||0)>0?`<span class="st p">รอบัญชีตรวจ ${st.pending}</span>`:''}</div>
+      <div class="m">ยา ${t(st.med)} · ทรีตเมนต์ ${t(st.treatment)}</div>
+      <div class="m">ใกล้หมด ${low} · หมด ${out} รายการ</div></div>`;
+  }).join('');
+  card.classList.remove('hidden');
+  card.innerHTML = `<div class="sectitle" style="margin-bottom:6px;">สต็อกวันนี้ · ทุกสาขา</div>${rows}<div class="hint">แตะสาขาเพื่อดูรายการ ขายได้ / ใกล้หมด / หมด</div>`;
+  card.onclick = null;
+  card.querySelectorAll('[data-stockbr]').forEach(el=> el.onclick = ()=> openStockBranchView(el.dataset.stockbr, 'med'));
+}
+async function openStockBranchView(branch, group){
+  openInfoOverlay(`สต็อก · สาขา${branch}`, '<div class="hint">กำลังโหลด…</div>');
+  const r = await portalRpc('portal_stock_daily', { p_token: getStaffToken(), p_branch: branch, p_group: group });
+  const body = document.getElementById('docsBody'); if(!body) return;
+  if(!r || !r.ok){ body.innerHTML = '<div class="hint">โหลดไม่สำเร็จ</div>'; return; }
+  const pend = new Set(((r.check && r.check.lines) || []).filter(l=> l.review_status === 'pending').map(l=> l.stock_item_id));
+  const sell = [], low = [], out = [];
+  (r.items||[]).forEach(i=>{
+    const q = Number(i.qty||0), mn = Number(i.min_qty||0);
+    const tx = `<span class="schip">${docEsc(i.name)} ${stockNum(q)}${i.unit?' '+docEsc(i.unit):''}${pend.has(i.id)?' <span style="color:#B45309;font-weight:700;">รอตรวจ</span>':''}</span>`;
+    if(q <= 0) out.push(tx); else if(mn > 0 && q <= mn) low.push(tx); else sell.push(tx);
+  });
+  const box = (title, arr, bg, fg) => `<div style="background:${bg};border-radius:12px;padding:8px 10px;margin-top:8px;"><div style="font-weight:700;color:${fg};font-size:13px;">${title} (${arr.length})</div><div style="margin-top:4px;">${arr.join('') || '<span class="hint">-</span>'}</div></div>`;
+  const tabs = ['med','treatment','supplies'].map(g=> `<button class="btn ${g===group?'':'ghost'} sm" data-svg="${g}">${STOCK_GROUP_TXT[g]}</button>`).join('');
+  const chk = r.check ? `<div class="hint">เช็กแล้วโดย ${docEsc(r.check.by||'-')} ${new Date(r.check.submitted_at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น. · ไม่ตรง ${r.check.mismatch_count||0}</div>` : `<div class="hint" style="color:#B45309;">${group==='supplies'?'เดือนนี้':'วันนี้'}ยังไม่ได้เช็ก</div>`;
+  body.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">${tabs}</div>${chk}`
+    + box('ขายได้', sell, '#F0FDF4', '#15803D') + box('ใกล้หมด', low, '#FFFBEB', '#B45309') + box('หมด · ห้ามขาย', out, '#FEF2F2', '#B91C1C');
+  body.querySelectorAll('[data-svg]').forEach(b=> b.onclick = ()=> openStockBranchView(branch, b.dataset.svg));
 }
 async function openStockCheck(opts){
   opts = opts || {};
@@ -5258,8 +5301,8 @@ function renderStockCheck(){
   let head = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${tabs.join('')}</div>`;
   if(s.kind === 'audit'){
     const need = STOCK_AUDIT_NEED[r.audit_group] || 1;
-    head += `<div class="hint">เดือนนี้ตรวจแล้ว ${r.audit_done_month||0}/${need} ครั้ง${r.audit_group==='exec'?' (พี่เจนหรือพี่ออม คนใดคนหนึ่ง)':r.audit_group==='accounting'?' (ทีมบัญชี)':''}</div>
-      <label>สาขาที่ตรวจ</label><select id="stockBranchSel"><option value="">— เลือกสาขา —</option>${(r.branches||[]).map(b=>`<option value="${docEsc(b)}" ${b===s.branch?'selected':''}>${docEsc(b)}</option>`).join('')}</select>`;
+    if(r.audit_group) head += `<div class="hint">เดือนนี้ตรวจแล้ว ${r.audit_done_month||0}/${need} ครั้ง${r.audit_group==='exec'?' (พี่เจนหรือพี่ออม คนใดคนหนึ่ง)':r.audit_group==='accounting'?' (ทีมบัญชี)':''}</div>`;
+    head += `<label>สาขา${r.audit_group?'ที่ตรวจ':''}</label><select id="stockBranchSel"><option value="">— เลือกสาขา —</option>${(r.branches||[]).map(b=>`<option value="${docEsc(b)}" ${b===s.branch?'selected':''}>${docEsc(b)}</option>`).join('')}</select>`;
   }
   if(!r.branch){ body.innerHTML = head + `<div class="hint" style="margin-top:10px;">${s.kind==='audit'?'เลือกสาขาก่อน':'ไม่พบสาขาของคุณ'}</div>`; bindStockCheck(); return; }
   const done = s.kind !== 'audit' && r.check;
@@ -8870,6 +8913,7 @@ function openEmpEditor(empId){
     document.getElementById('editEmpPin').value = '';
     document.getElementById('editEmpPin').placeholder = e.pin ? `ปัจจุบัน: ${e.pin} (เว้นว่าง = ไม่เปลี่ยน)` : 'เว้นว่างได้ถ้าให้พนักงานตั้งเอง';
     document.getElementById('editEmpSkipLocation').checked = !!e.skipLocationCheck;
+    document.getElementById('editEmpSkipScan').checked = !!e.skipScan;
     const link = document.getElementById('empHomeLocationLink');
     if(e.homeLat!=null && e.homeLng!=null){
       document.getElementById('empHomeLocationStatus').textContent = 'ตั้งพิกัดบ้านแล้ว';
@@ -8896,6 +8940,7 @@ function openEmpEditor(empId){
   } else {
     document.getElementById('empEditTitle').textContent = 'เพิ่มพนักงาน';
     document.getElementById('editEmpSkipLocation').checked = false;
+    document.getElementById('editEmpSkipScan').checked = false;
     document.getElementById('editEmpCode').value = nextEmployeeCode();
     setDateVal('editEmpResignDate', '');
     setDateVal('editEmpProbationDate', '');
@@ -9018,12 +9063,16 @@ document.getElementById('saveEmpEditBtn').onclick = async ()=>{
     const skipLoc = document.getElementById('editEmpSkipLocation').checked;
     const skipLocChanged = skipLoc !== !!e.skipLocationCheck;
     if(skipLocChanged) patch.skip_location_check = skipLoc;
+    // ไม่ต้องสแกนหน้า (ผู้บริหาร · ออม 20/12/2569) — คอลัมน์ skip_scan มีอยู่แล้ว (ใช้กับการเตือนลืมสแกน)
+    const skipScan = document.getElementById('editEmpSkipScan').checked;
+    if(skipScan !== !!e.skipScan) patch.skip_scan = skipScan;
     const patchRes = await sbPatchRow('employees', e.id, patch);
     if(!patchRes || patchRes.ok===false){
       msg.className='msg err'; msg.textContent = 'บันทึกไม่สำเร็จ: ' + (patchRes?.error || 'ไม่ทราบสาเหตุ') + (skipLocChanged ? ' (ถ้าเพิ่งเพิ่มตัวเลือก "สแกนนอกพื้นที่" ต้องรัน SQL เพิ่มคอลัมน์ก่อน)' : '');
       return;
     }
     e.skipLocationCheck = skipLoc;
+    e.skipScan = skipScan;
   } else {
     const empToSave = {id:uid(), name, nickname, department, jobTitle, branchId, startDate, probationPassedDate, shiftStart, shiftEnd, email, employeeCode, resignDate, weeklyOffDays: editEmpWeeklyOffDays.slice(), pin: pinInput||null, descriptor:null, homeLat:null, homeLng:null};
     db.employees.push(empToSave);

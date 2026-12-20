@@ -113,7 +113,7 @@ create or replace function private.stock_daily_role(p_job text)
 returns text language sql immutable set search_path to '' as $$
   select case
     when btrim(coalesce(p_job, '')) in ('ผู้ช่วยแพทย์', 'ทรีทเม้นท์') then 'submit'
-    when btrim(coalesce(p_job, '')) in ('ผู้จัดการเขต', 'หัวหน้าฝ่ายปฏิบัติการ', 'กรรมการบริษัท', 'บัญชี', 'การเงินและบัญชี') then 'all'
+    when btrim(coalesce(p_job, '')) in ('ผู้จัดการเขต', 'หัวหน้าฝ่ายปฏิบัติการ', 'กรรมการบริษัท', 'ที่ปรึกษาธุรกิจ', 'บัญชี', 'การเงินและบัญชี') then 'all'
     when btrim(coalesce(p_job, '')) in ('Beauty Consult', 'พี่เลี้ยง') then 'view'
     else 'none' end;
 $$;
