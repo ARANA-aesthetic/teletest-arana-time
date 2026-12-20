@@ -846,7 +846,7 @@
           <div class="qa hidden" id="qaGroom"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8 15c1 1.3 2.5 2 4 2s3-.7 4-2"/></svg></div><div class="lbl">ความเรียบร้อย</div></div>
           <div class="qa hidden" id="qaCal"><div class="ic">▦</div><div class="lbl">ปฏิทิน</div></div>
           <div class="qa hidden" id="qaDebt"><div class="ic">฿</div><div class="lbl">ค้างชำระบริษัท</div></div>
-          <div class="qa hidden" id="qaWelfare"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-3-6-3-6 0 0 1.5 2 2 6 0zM12 8c2-3 6-3 6 0 0 1.5-2 2-6 0z"/></svg></div><div class="lbl">สวัสดิการ</div></div>
+          <div class="qa" id="qaWelfare"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-3-6-3-6 0 0 1.5 2 2 6 0zM12 8c2-3 6-3 6 0 0 1.5-2 2-6 0z"/></svg></div><div class="lbl">สวัสดิการ</div></div>
           <div class="qa hidden" id="qaDocs"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><div class="lbl">เอกสารบริษัท</div></div>
           <div class="qa" id="qaProfile"><div class="ic">☰</div><div class="lbl">โปรไฟล์</div></div>
         </div>
@@ -2700,7 +2700,7 @@ async function loadAdminScopedData(){
   const welfareSince = new Date(Date.now() - 62*86400000).toISOString().slice(0,10);
   const [logRows, leaveRows, otRows, warningRows, companyRows, welfareRows] = await Promise.all([
     loadAdminLogRows(), sbSelectAll('leaves'), sbSelectAll('ot_requests'),
-    sbSelectAll('warning_letters'), sbSelectAll('companies'), sbSelectAll('welfare_requests', `or=(status.eq.pending,use_date.gte.${welfareSince})`)
+    sbSelectAll('warning_letters'), sbSelectAll('companies'), sbSelectAll('welfare_requests', `or=(status.eq.pending,return_status.eq.pending,use_date.gte.${welfareSince})`)
   ]);
   db.welfareRequests = (welfareRows||[]).map(rowToWelfare);
   db.logs = logRows.map(rowToLog);
@@ -2739,8 +2739,8 @@ async function markLeaveForResync(id){ await sbUpsertRow('leaves', {id, synced_a
 async function markOtForResync(id){ await sbUpsertRow('ot_requests', {id, synced_at:null}); }
 async function saveBranchTransferRow(row){ return await sbUpsertRow('branch_transfers', branchTransferToRow(row)); }
 // สวัสดิการ: ขอใช้สิทธิ์ทรีทเม้นต์ฟรี (sql/staff-welfare-requests.sql · ออม 16/12/2569)
-const rowToWelfare = r => ({ id:r.id, employeeId:r.employee_id, kind:r.kind||'treatment', service:r.service||'', useDate:r.use_date, endDate:r.end_date||null, monthKey:r.month_key||'', note:r.note||'', status:r.status||'pending', requestedAt:r.requested_at, decidedAt:r.decided_at||null, decidedBy:r.decided_by||'', rejectReason:r.reject_reason||'' });
-const welfareToRow = w => ({ id:w.id, employee_id:w.employeeId, kind:w.kind||'treatment', service:w.service, use_date:w.useDate, end_date:w.endDate||null, month_key:(w.useDate||'').slice(0,7), note:w.note||null, status:w.status, requested_at:w.requestedAt, decided_at:w.decidedAt||null, decided_by:w.decidedBy||null, reject_reason:w.rejectReason||null });
+const rowToWelfare = r => ({ id:r.id, employeeId:r.employee_id, kind:r.kind||'treatment', service:r.service||'', useDate:r.use_date, endDate:r.end_date||null, monthKey:r.month_key||'', note:r.note||'', status:r.status||'pending', requestedAt:r.requested_at, decidedAt:r.decided_at||null, decidedBy:r.decided_by||'', rejectReason:r.reject_reason||'', returnedAt:r.returned_at||null, returnPhotos:r.return_photos||null, returnStatus:r.return_status||null, returnDecidedAt:r.return_decided_at||null, returnDecidedBy:r.return_decided_by||'', returnNote:r.return_note||'' });
+const welfareToRow = w => ({ id:w.id, employee_id:w.employeeId, kind:w.kind||'treatment', service:w.service, use_date:w.useDate, end_date:w.endDate||null, month_key:(w.useDate||'').slice(0,7), note:w.note||null, status:w.status, requested_at:w.requestedAt, decided_at:w.decidedAt||null, decided_by:w.decidedBy||null, reject_reason:w.rejectReason||null, returned_at:w.returnedAt||null, return_photos:w.returnPhotos||null, return_status:w.returnStatus||null, return_decided_at:w.returnDecidedAt||null, return_decided_by:w.returnDecidedBy||null, return_note:w.returnNote||null });
 async function saveWelfareRow(row){ return await sbUpsertRow('welfare_requests', welfareToRow(row)); }
 async function saveNotificationRow(row){ await sbUpsertRow('notifications', notiToRow(row)); }
 
@@ -5164,11 +5164,18 @@ document.getElementById('submitOtBtn').onclick = async ()=>{
   setTimeout(()=>{ document.getElementById('otOverlay').classList.remove('show'); }, 900);
 };
 // ===== สวัสดิการของฉัน (ออม 16/12/2569) =====
+// ยืมกล้อง: ไตรมาสละ 1 ครั้ง (ปีละ 4) + คืนกล้องต้องแนบรูป → หัวหน้ายืนยัน (ออม 20/12/2569)
 // ทรีทเม้นต์ฟรีเดือนละ 2 ครั้ง (นับ 1–สิ้นเดือนตามวันที่ใช้บริการ · ไม่ยกยอด) · ยืมกล้องปีละ 2 ครั้ง · พนักงานขอ → หัวหน้าอนุมัติ (สิทธิ์เดียวกับใบลา)
 // วันลาพักร้อน (leaveQuotaFor) · เงินประกันการทำงาน (portal_my_bond — สูตรเดียวกับ ERP)
 const WELFARE_SERVICES = ['ทรีทเม้นหน้า', 'เลเซอร์ขนหน้าใส', 'Pico'];
 const WELFARE_TREAT_PER_MONTH = 2;
-const WELFARE_CAMERA_PER_YEAR = 2; // ยืมกล้องคนละ 2 ครั้งต่อปี (ปีปฏิทิน · ออม 17/12/2569)
+const WELFARE_CAMERA_PER_YEAR = 4; // ยืมกล้องปีละ 4 ครั้ง ไตรมาสละ 1 ครั้ง (ออม 20/12/2569 · sql/staff-welfare-camera-quarterly-return.sql)
+const camQuarter = (d)=> Math.floor(((Number(String(d||'').slice(5,7))||1) - 1) / 3);
+const camQuarterLabel = (q)=> ['ม.ค.–มี.ค.','เม.ย.–มิ.ย.','ก.ค.–ก.ย.','ต.ค.–ธ.ค.'][q] || '-';
+function welfareCameraInQuarter(empId, d){
+  const y = String(d).slice(0,4), q = camQuarter(d);
+  return (db.welfareRequests||[]).filter(w=> w.employeeId===empId && w.kind==='camera' && String(w.useDate).slice(0,4)===y && camQuarter(w.useDate)===q && (w.status==='pending' || w.status==='approved'));
+}
 function welfareCameraUsed(empId, year){
   return (db.welfareRequests||[]).filter(w=> w.employeeId===empId && w.kind==='camera' && String(w.monthKey).slice(0,4)===String(year) && (w.status==='pending' || w.status==='approved'));
 }
@@ -5189,13 +5196,21 @@ function openMyWelfare(){
   const yr = new Date().getFullYear();
   const camUsed = welfareCameraUsed(emp.id, yr);
   const camLeft = Math.max(0, WELFARE_CAMERA_PER_YEAR - camUsed.length);
+  const todayKey = dateKey(new Date());
+  const camThisQ = welfareCameraInQuarter(emp.id, todayKey).length > 0; // ไตรมาสนี้ใช้แล้ว → ขอได้อีกทีไตรมาสหน้า
+  const camCanAsk = camLeft > 0;
   const recent = (db.welfareRequests||[]).filter(w=> w.employeeId===emp.id).sort((a,b)=> String(b.useDate).localeCompare(String(a.useDate)) || String(b.requestedAt).localeCompare(String(a.requestedAt))).slice(0, 8);
   const rows = recent.map(w=>{
     const st = WELFARE_ST[w.status] || [w.status,'r'];
     const extra = w.status==='rejected' && w.rejectReason ? ` · เหตุผล: ${docEsc(w.rejectReason)}` : (w.status==='approved' && w.decidedBy ? ` · อนุมัติโดย ${docEsc(w.decidedBy)}` : '');
-    return `<div class="docrow" style="cursor:default;"><div class="t">${docEsc(welfareLabel(w))}<span class="st ${st[1]}">${st[0]}</span></div>
-      <div class="m">${welfareDateText(w)}${w.note?` · ${docEsc(w.note)}`:''}${extra}</div>
-      ${w.status==='pending' ? `<button class="btn ghost sm" style="margin-top:6px;" data-welfarecancel="${docEsc(w.id)}">ยกเลิกคำขอ</button>` : ''}</div>`;
+    // คืนกล้อง (ออม 20/12/2569): อนุมัติแล้ว → ปุ่มคืนกล้อง (แนบรูปกล้อง + รูปรีวิว 3 รูป) → หัวหน้ายืนยัน
+    const RET = { pending:['คืนกล้องแล้ว · รอหัวหน้ายืนยัน','p'], approved:['คืนกล้องเรียบร้อย','s'], rejected:['หัวหน้าให้คืนใหม่','r'] };
+    const ret = w.kind==='camera' && w.returnStatus ? RET[w.returnStatus] : null;
+    const canReturn = w.kind==='camera' && w.status==='approved' && (!w.returnStatus || w.returnStatus==='rejected');
+    return `<div class="docrow" style="cursor:default;"><div class="t">${docEsc(welfareLabel(w))}<span class="st ${st[1]}">${st[0]}</span>${ret?`<span class="st ${ret[1]}">${ret[0]}</span>`:''}</div>
+      <div class="m">${welfareDateText(w)}${w.note?` · ${docEsc(w.note)}`:''}${extra}${w.returnStatus==='rejected' && w.returnNote ? ` · เหตุผล: ${docEsc(w.returnNote)}` : ''}</div>
+      ${w.status==='pending' ? `<button class="btn ghost sm" style="margin-top:6px;" data-welfarecancel="${docEsc(w.id)}">ยกเลิกคำขอ</button>` : ''}
+      ${canReturn ? `<button class="btn sm" style="margin-top:6px;" data-camreturn="${docEsc(w.id)}">คืนกล้อง (ถ่ายรูปกล้อง + แนบรูปรีวิว 3 รูป)</button>` : ''}</div>`;
   }).join('');
   const form = left > 0 ? `
       <label style="margin-top:10px;">บริการ</label>
@@ -5216,10 +5231,11 @@ function openMyWelfare(){
       ${form}
     </div>
     <div class="card" style="margin-bottom:10px;">
-      <div style="font-weight:700;">ยืมกล้อง (ปีละ ${WELFARE_CAMERA_PER_YEAR} ครั้ง)</div>
+      <div style="font-weight:700;">ยืมกล้อง (ไตรมาสละ 1 ครั้ง · ปีละ ${WELFARE_CAMERA_PER_YEAR} ครั้ง)</div>
       <div style="font-size:26px;font-weight:800;color:var(--pink-dark);margin-top:4px;">เหลือ ${camLeft} ครั้ง</div>
-      <div class="hint">ปี ${yr+543} · ขอ/ใช้แล้ว ${camUsed.length}/${WELFARE_CAMERA_PER_YEAR} ครั้ง</div>
-      ${camLeft > 0 ? `
+      <div class="hint">ปี ${yr+543} · ขอ/ใช้แล้ว ${camUsed.length}/${WELFARE_CAMERA_PER_YEAR} ครั้ง · ไตรมาสนี้ (${camQuarterLabel(camQuarter(todayKey))}) ${camThisQ ? '<b style="color:var(--amber);">ใช้แล้ว</b> — ขอล่วงหน้าสำหรับไตรมาสถัดไปได้' : 'ยังไม่ได้ใช้'}</div>
+      <div class="hint">ตอนคืนกล้องต้องถ่ายรูปกล้องให้เห็นสภาพ + แนบรูปที่ถ่ายด้วยกล้อง 3 รูป (ใช้ทำรีวิว) แล้วหัวหน้ายืนยัน</div>
+      ${camCanAsk ? `
       <label style="margin-top:10px;">วันที่ยืม</label>
       <div id="cameraFrom_holder">${dateSelectHTML('cameraFrom', 0, 1)}</div>
       <label>วันที่คืน</label>
@@ -5245,7 +5261,8 @@ function openMyWelfare(){
     setDateVal('welfareDate', dateKey(new Date()));
     document.getElementById('welfareSubmitBtn').onclick = ()=> submitWelfare(emp);
   }
-  if(camLeft > 0){
+  document.querySelectorAll('#docsBody [data-camreturn]').forEach(b=> b.onclick = ()=> openCameraReturn(b.dataset.camreturn));
+  if(camCanAsk){
     setDateVal('cameraFrom', dateKey(new Date()));
     document.getElementById('cameraSubmitBtn').onclick = ()=> submitCamera(emp);
   }
@@ -5306,14 +5323,15 @@ async function submitCamera(emp){
   if(!to) return show('เลือกวันที่คืน');
   if(to < from) return show('วันที่คืนต้องไม่ก่อนวันที่ยืม');
   const y = from.slice(0, 4);
+  if(welfareCameraInQuarter(emp.id, from).length) return show(`ไตรมาส ${camQuarterLabel(camQuarter(from))} ${Number(y)+543} ใช้สิทธิ์ยืมกล้องแล้ว (ไตรมาสละ 1 ครั้ง) — เลือกวันยืมในไตรมาสอื่น`);
   if(welfareCameraUsed(emp.id, y).length >= WELFARE_CAMERA_PER_YEAR) return show(`ปี ${Number(y)+543} ใช้สิทธิ์ยืมกล้องครบ ${WELFARE_CAMERA_PER_YEAR} ครั้งแล้ว`);
   btn.disabled = true; show('กำลังส่ง…', true);
   const row = { id:uid(), employeeId:emp.id, kind:'camera', service:'ยืมกล้อง', useDate:from, endDate:to, monthKey:from.slice(0,7), note, status:'pending', requestedAt:new Date().toISOString() };
   const res = await saveWelfareRow(row);
   if(!res || res.ok === false){
     btn.disabled = false;
-    const full = /ครบ 2 ครั้ง/.test(res?.error || '');
-    return show(full ? `ปี ${Number(y)+543} ใช้สิทธิ์ยืมกล้องครบ ${WELFARE_CAMERA_PER_YEAR} ครั้งแล้ว` : 'ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง' + (res?.error ? ` (${res.error})` : ''));
+    const full = /ไตรมาส|ครบ/.test(res?.error || '');
+    return show(full ? `ไตรมาส ${camQuarterLabel(camQuarter(from))} ${Number(y)+543} ใช้สิทธิ์ยืมกล้องแล้ว (ไตรมาสละ 1 ครั้ง)` : 'ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง' + (res?.error ? ` (${res.error})` : ''));
   }
   (db.welfareRequests ||= []).push(row);
   openMyWelfare();
@@ -5328,6 +5346,73 @@ async function cancelWelfare(id){
   const res = await saveWelfareRow(w);
   if(!res || res.ok === false){ w.status = prev; w.decidedAt = null; alert('ยกเลิกไม่สำเร็จ ลองใหม่อีกครั้ง' + (res?.error ? `\n(${res.error})` : '')); return; }
   openMyWelfare();
+}
+// ===== คืนกล้อง (ออม 20/12/2569 · sql/staff-welfare-camera-quarterly-return.sql) =====
+// ต้องแนบ: รูปกล้อง (เห็นสภาพ) อย่างน้อย 1 รูป + รูปที่ถ่ายด้วยกล้อง 3 รูป (ทำรีวิว) → ส่งเข้ากลุ่ม Telegram อนุมัติของสาขา → หัวหน้ายืนยัน
+function openCameraReturn(id){
+  const w = (db.welfareRequests||[]).find(x=> x.id===id); if(!w) return;
+  const html = `<div class="card" style="margin-bottom:10px;">
+      <div style="font-weight:700;">คืนกล้อง · ${welfareDateText(w)}</div>
+      <label style="margin-top:10px;">1) รูปกล้อง ให้เห็นสภาพว่าเรียบร้อย (อย่างน้อย 1 รูป)</label>
+      <input type="file" id="camRetBody" accept="image/*" multiple>
+      <label style="margin-top:10px;">2) รูปที่ถ่ายด้วยกล้อง สำหรับทำรีวิว (3 รูป)</label>
+      <input type="file" id="camRetReview" accept="image/*" multiple>
+      <div class="hint" style="margin-top:6px;">รูปจะส่งเข้ากลุ่มอนุมัติของสาขา แล้วหัวหน้ากดยืนยันการคืนกล้อง</div>
+      <button class="btn" id="camRetBtn" style="margin-top:12px;">ส่งคืนกล้อง</button>
+      <div class="msg" id="camRetMsg"></div>
+      <button class="btn ghost sm" id="camRetBack" style="margin-top:8px;">ย้อนกลับ</button>
+    </div>`;
+  openInfoOverlay('คืนกล้อง', html, 'welfare');
+  document.getElementById('camRetBack').onclick = ()=> openMyWelfare();
+  document.getElementById('camRetBtn').onclick = ()=> submitCameraReturn(w);
+}
+async function submitCameraReturn(w){
+  const emp = currentEmployee(); if(!emp) return;
+  const btn = document.getElementById('camRetBtn'), msg = document.getElementById('camRetMsg');
+  const show = (t, ok)=> { msg.textContent = t; msg.style.color = ok ? 'var(--green)' : 'var(--red)'; };
+  const body = [...(document.getElementById('camRetBody').files||[])];
+  const review = [...(document.getElementById('camRetReview').files||[])];
+  if(body.length < 1) return show('แนบรูปกล้องอย่างน้อย 1 รูป');
+  if(review.length < 3) return show(`แนบรูปรีวิวให้ครบ 3 รูป (ตอนนี้ ${review.length} รูป)`);
+  const br = db.branches.find(b=> b.id===emp.branchId);
+  const chat = br?.chatIdLeaveApproval || db.settings.centralChatId;
+  const token = db.settings.centralToken;
+  if(!token || !chat) return show('ยังไม่ได้ตั้งค่ากลุ่ม Telegram ของสาขา แจ้ง HR');
+  btn.disabled = true;
+  const ids = { camera:[], review:[] };
+  const all = [...body.slice(0, 3).map(f=>['camera', f]), ...review.slice(0, 3).map(f=>['review', f])];
+  for(let i = 0; i < all.length; i++){
+    const [kind, f] = all[i];
+    show(`กำลังส่งรูป ${i+1}/${all.length}…`, true);
+    const blob = await shrinkImage(f);
+    const cap = `${kind==='camera' ? 'คืนกล้อง · รูปสภาพกล้อง' : 'คืนกล้อง · รูปรีวิว'} · ${docEsc(emp.name)} (${docEsc(br?.name||'-')})\n${welfareDateText(w)}`;
+    const r = await tgSendPhoto(token, chat, blob, cap);
+    if(!r.ok || !r.fileId){ btn.disabled = false; return show(`ส่งรูปที่ ${i+1} ไม่สำเร็จ (${r.reason||'ลองใหม่'}) — ยังไม่ได้บันทึกการคืน`); }
+    ids[kind].push(r.fileId);
+  }
+  const prev = { returnedAt:w.returnedAt, returnPhotos:w.returnPhotos, returnStatus:w.returnStatus, returnNote:w.returnNote };
+  Object.assign(w, { returnedAt:new Date().toISOString(), returnPhotos:ids, returnStatus:'pending', returnNote:'' });
+  const res = await saveWelfareRow(w);
+  if(!res || res.ok === false){ Object.assign(w, prev); btn.disabled = false; return show('บันทึกการคืนไม่สำเร็จ ลองใหม่อีกครั้ง' + (res?.error ? ` (${res.error})` : '')); }
+  await tgSendMessage(token, chat, `${docEsc(emp.name)} (${docEsc(br?.name||'-')}) คืนกล้องแล้ว · ${welfareDateText(w)}\nรอหัวหน้ายืนยันในแอป Staff (หน้าอนุมัติ)`);
+  openMyWelfare();
+  const m2 = document.getElementById('cameraMsg') || document.getElementById('welfareMsg');
+  if(m2){ m2.textContent = 'ส่งคืนกล้องแล้ว — รอหัวหน้ายืนยัน'; m2.style.color = 'var(--green)'; }
+}
+async function decideCameraReturn(id, status){
+  if(!canApproveLeave()){ alert('ไม่มีสิทธิ์อนุมัติ ต้องเป็นเจ้าของ/HR/ผู้จัดการ'); return; }
+  const w = (db.welfareRequests||[]).find(x=> x.id===id); if(!w || w.returnStatus!=='pending') return;
+  let note = '';
+  if(status==='rejected'){ note = prompt('เหตุผลที่ให้คืนใหม่ (เช่น กล้องมีรอย / รูปไม่ชัด)', ''); if(note === null) return; note = note.trim(); }
+  const prev = { returnStatus:w.returnStatus, returnDecidedAt:w.returnDecidedAt, returnDecidedBy:w.returnDecidedBy, returnNote:w.returnNote };
+  const approverName = session.role==='admin' ? 'เจ้าของ/HR' : (currentApprover()?.name || 'ผู้บริหาร');
+  Object.assign(w, { returnStatus:status, returnDecidedAt:new Date().toISOString(), returnDecidedBy:approverName, returnNote:note });
+  const res = await saveWelfareRow(w);
+  if(!res || res.ok === false){ Object.assign(w, prev); alert('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง' + (res?.error ? `\n(${res.error})` : '')); renderWelfareList(); return; }
+  const emp = db.employees.find(e=> e.id===w.employeeId);
+  await logAudit(status==='approved' ? 'approve' : 'reject', 'welfare_request', w.id, `${status==='approved'?'ยืนยันคืนกล้อง':'ให้คืนกล้องใหม่'} ของ ${emp?.name||'-'}${note?` · ${note}`:''}`);
+  if(emp) await pushNotification(emp.id, status==='approved' ? 'หัวหน้ายืนยันการคืนกล้องแล้ว' : 'หัวหน้าให้คืนกล้องใหม่', `${welfareDateText(w)}${note?` · ${note}`:''}`);
+  renderWelfareList();
 }
 function renderWelfareList(){
   const el = document.getElementById('pendingWelfareList'); if(!el) return;
@@ -5345,6 +5430,24 @@ function renderWelfareList(){
   }).join('') : '<div class="empty">ไม่มีคำขอใช้สิทธิ์สวัสดิการที่รออนุมัติ</div>';
   el.querySelectorAll('[data-welfareapprove]').forEach(b=> b.onclick = ()=> decideWelfare(b.dataset.welfareapprove, 'approved'));
   el.querySelectorAll('[data-welfarereject]').forEach(b=> b.onclick = ()=> decideWelfare(b.dataset.welfarereject, 'rejected'));
+  // คืนกล้องรอหัวหน้ายืนยัน (ออม 20/12/2569) — ดูรูปกล้อง + รูปรีวิว 3 รูป แล้วกดยืนยัน / ให้คืนใหม่
+  const rets = (db.welfareRequests||[]).filter(w=> w.kind==='camera' && w.returnStatus==='pending').sort((a,b)=> new Date(a.returnedAt) - new Date(b.returnedAt));
+  if(rets.length){
+    const ph = (ids, label)=> (ids||[]).map((fid, i)=> `<button class="btn-mini" data-tgphoto="${docEsc(fid)}">${label} ${i+1}</button>`).join(' ');
+    el.insertAdjacentHTML('beforeend', `<div class="sectitle" style="margin-top:12px;">คืนกล้องรอยืนยัน</div>` + rets.map(w=>{
+      const emp = db.employees.find(e=> e.id===w.employeeId);
+      const br = db.branches.find(b=> b.id===emp?.branchId);
+      return `<div class="listrow" style="flex-direction:column;align-items:stretch;gap:6px;">
+        <div style="display:flex;align-items:center;gap:12px;"><div class="avatar">${docEsc(emp?.name?.trim()[0]||'?')}</div><div class="info"><div class="name">${docEsc(emp?.name||'-')} (${docEsc(br?.name||'-')})</div>
+          <div class="meta">คืนกล้อง · ${welfareDateText(w)} · ส่งคืน ${w.returnedAt ? new Date(w.returnedAt).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'}) : '-'}</div></div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">${ph(w.returnPhotos?.camera, 'รูปกล้อง')} ${ph(w.returnPhotos?.review, 'รูปรีวิว')}</div>
+        ${canApproveLeave() ? `<div class="actionrow"><button class="btn-mini approve" data-camretok="${docEsc(w.id)}">ยืนยันคืนกล้อง</button><button class="btn-mini reject" data-camretno="${docEsc(w.id)}">ให้คืนใหม่</button></div>` : ''}
+      </div>`;
+    }).join(''));
+    el.querySelectorAll('[data-tgphoto]').forEach(b=> b.onclick = ()=> viewTelegramPhoto(b.dataset.tgphoto));
+    el.querySelectorAll('[data-camretok]').forEach(b=> b.onclick = ()=> decideCameraReturn(b.dataset.camretok, 'approved'));
+    el.querySelectorAll('[data-camretno]').forEach(b=> b.onclick = ()=> decideCameraReturn(b.dataset.camretno, 'rejected'));
+  }
 }
 async function decideWelfare(id, status){
   if(!canApproveLeave()){ alert('ไม่มีสิทธิ์อนุมัติ ต้องเป็นเจ้าของ/HR/ผู้จัดการ'); return; }
