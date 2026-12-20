@@ -239,6 +239,7 @@
   /* ---------- เอกสารบริษัท (18/11/2569) ---------- */
   .docsbanner{background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:600;font-size:13.5px;cursor:pointer;display:flex;align-items:center;gap:10px;}
   .hcard{cursor:pointer;margin-bottom:10px;}
+  .schip{display:inline-block;border:1px solid var(--border);background:#fff;border-radius:99px;padding:2px 9px;font-size:12px;margin:2px 4px 2px 0;}
   .hcard .sectitle .hlink{margin-left:auto;font-family:'Sarabun',sans-serif;font-weight:500;font-size:12.5px;color:var(--muted);}
   .hholi{display:flex;gap:12px;align-items:center;}
   .hholi .hd{width:56px;height:56px;border-radius:14px;background:#FEE2E2;color:var(--red);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Prompt',sans-serif;font-weight:700;line-height:1.1;flex:0 0 auto;}
@@ -847,12 +848,14 @@
           <div class="qa hidden" id="qaCal"><div class="ic">▦</div><div class="lbl">ปฏิทิน</div></div>
           <div class="qa hidden" id="qaDebt"><div class="ic">฿</div><div class="lbl">ค้างชำระบริษัท</div></div>
           <div class="qa" id="qaWelfare"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-3-6-3-6 0 0 1.5 2 2 6 0zM12 8c2-3 6-3 6 0 0 1.5-2 2-6 0z"/></svg></div><div class="lbl">สวัสดิการ</div></div>
+          <div class="qa hidden" id="qaStock"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div><div class="lbl">เช็กสต็อก</div></div>
           <div class="qa hidden" id="qaDocs"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><div class="lbl">เอกสารบริษัท</div></div>
           <div class="qa" id="qaProfile"><div class="ic">☰</div><div class="lbl">โปรไฟล์</div></div>
         </div>
       </section>
       <!-- ปุ่มลัดอยู่บนสุด แล้วตามด้วย วันหยุดถัดไป + เดือนนี้ของฉัน + สัปดาห์นี้ (แบบ C · ออม 14/12/2569) -->
       <section id="homeInfoSec">
+        <div class="card hcard hidden" id="stockHomeCard"></div>
         <div class="card hcard" id="nextHolidayCard"></div>
         <div class="card hcard" id="monthWorkCard"></div>
         <div class="card hcard" id="weekCard"></div>
@@ -3787,6 +3790,7 @@ async function downloadDocPdf(){
 }
 document.getElementById('qaDocs').onclick = openDocsList;
 document.getElementById('qaWelfare').onclick = ()=> openMyWelfare();
+document.getElementById('qaStock').onclick = ()=> openStockCheck();
 document.getElementById('docsBanner').onclick = openDocsList;
 document.getElementById('docsCloseBtn').onclick = ()=>{ document.getElementById('docsOverlay').classList.remove('show'); docsState.doc = null; };
 document.getElementById('docsBackBtn').onclick = ()=> docsMode === 'warn-detail' ? openMyWarnings() : renderDocsList();
@@ -4010,6 +4014,7 @@ async function openMyWarning(id){
 }
 function renderHomeExtras(emp){
   renderWarnBanner();
+  loadStockHome().catch(e=> console.error('loadStockHome', e));
   renderNextHolidayCard();
   renderMonthWorkCard(emp);
   renderWeekCard(emp);
@@ -5186,6 +5191,157 @@ const welfareMonthLabel = (mk)=> { const [y,m] = String(mk||'').split('-').map(N
 const WELFARE_ST = { pending:['รออนุมัติ','p'], approved:['อนุมัติแล้ว','s'], rejected:['ไม่อนุมัติ','r'], cancelled:['ยกเลิกแล้ว','r'] };
 function welfareUsed(empId, mk){
   return (db.welfareRequests||[]).filter(w=> w.employeeId===empId && w.kind==='treatment' && w.monthKey===mk && (w.status==='pending' || w.status==='approved'));
+}
+/* เช็กสต็อก (ออม 20/12/2569 · ERP 00483)
+   ยา/หัตถการ = ผู้ช่วยแพทย์ทุกเช้า · วิตามิน/ทรีตเมนต์ = ทรีตเมนต์ทุกเช้า (ส่งก่อน 11:30) · ของใช้ในร้าน = เดือนละครั้ง
+   ตรวจประจำเดือน: ผู้จัดการเขต 2 ครั้ง · บัญชี 1 ครั้ง · พี่เจนหรือพี่ออม 1 ครั้ง
+   ทุกรายการที่มีของต้องถ่ายรูปจากกล้องตอนเช็ก (ห้ามเลือกรูปเก่า) · ยอดมาจากระบบ แก้ไม่ได้ · ส่งผลแล้วไม่เปลี่ยนยอดสต็อก (บัญชีปรับเอง) */
+const STOCK_GROUP_TXT = { med:'ยา/หัตถการ', treatment:'วิตามิน/ทรีตเมนต์', supplies:'ของใช้ในร้าน', all:'ทุกหมวด' };
+const STOCK_AUDIT_NEED = { manager:2, accounting:1, exec:1 };
+let stockSt = null; // { data, group, kind, branch, lines:{[id]:{ok,cnt,reason,path,busy}}, msg }
+const stockNum = v => Number(v||0).toLocaleString('th-TH', { maximumFractionDigits:2 });
+function stockLate(){ const n = new Date(); return n.getHours()*60 + n.getMinutes() > 11*60+30; }
+async function loadStockHome(){
+  const card = document.getElementById('stockHomeCard'), qa = document.getElementById('qaStock');
+  const tok = getStaffToken();
+  if(!card || !qa) return;
+  if(!tok){ card.classList.add('hidden'); qa.classList.add('hidden'); return; }
+  const r = await portalRpc('portal_stock_daily', { p_token: tok, p_branch: null, p_group: 'med' });
+  if(!r || !r.ok || r.role === 'none'){ card.classList.add('hidden'); qa.classList.add('hidden'); return; }
+  qa.classList.remove('hidden');
+  if(!r.branch){ card.classList.add('hidden'); return; }
+  const st = r.status || {};
+  const pend = new Set(((r.check && r.check.lines) || []).filter(l=> l.review_status === 'pending').map(l=> l.stock_item_id));
+  const items = r.items || [];
+  const sell = [], low = [], out = [];
+  items.forEach(i=>{
+    const q = Number(i.qty||0), mn = Number(i.min_qty||0);
+    const tag = pend.has(i.id) ? ' <span style="color:#B45309;font-weight:700;">รอตรวจ</span>' : '';
+    const t = `<span class="schip">${docEsc(i.name)} ${stockNum(q)}${tag}</span>`;
+    if(q <= 0) out.push(t); else if(mn > 0 && q <= mn) low.push(t); else sell.push(t);
+  });
+  const box = (title, arr, bg, fg) => arr.length ? `<div style="background:${bg};border-radius:12px;padding:8px 10px;margin-top:8px;"><div style="font-weight:700;color:${fg};font-size:13px;">${title} (${arr.length})</div><div style="margin-top:4px;">${arr.slice(0,8).join('')}${arr.length>8?`<span class="schip">+${arr.length-8}</span>`:''}</div></div>` : '';
+  const stTxt = (label, v) => v ? `<span style="color:#15803D;">${label} เช็กแล้ว ${docEsc(v)}</span>` : `<span style="color:${stockLate()?'#B91C1C':'#B45309'};font-weight:700;">${label} ยังไม่เช็ก${stockLate()?' (เลย 11:30)':''}</span>`;
+  card.classList.remove('hidden');
+  card.innerHTML = `<div class="sectitle" style="margin-bottom:4px;">สต็อกวันนี้ · สาขา${docEsc(r.branch)}<span class="hlink">เช็กสต็อก ›</span></div>
+    <div class="hint">${stTxt('ยา', st.med)} · ${stTxt('ทรีตเมนต์', st.treatment)}${Number(st.pending||0)>0?` · <span style="color:#B45309;">รอบัญชีตรวจ ${st.pending} รายการ</span>`:''}</div>
+    ${box('ขายได้วันนี้', sell, '#F0FDF4', '#15803D')}${box('ใกล้หมด', low, '#FFFBEB', '#B45309')}${box('หมด · ห้ามขาย', out, '#FEF2F2', '#B91C1C')}`;
+  card.onclick = ()=> openStockCheck();
+}
+async function openStockCheck(opts){
+  opts = opts || {};
+  openInfoOverlay('เช็กสต็อก', '<div class="hint">กำลังโหลด…</div>');
+  const tok = getStaffToken();
+  const r = await portalRpc('portal_stock_daily', { p_token: tok, p_branch: opts.branch || null, p_group: opts.group || null });
+  if(!r || !r.ok){ document.getElementById('docsBody').innerHTML = `<div class="hint">โหลดไม่สำเร็จ${r&&r.error==='SESSION_EXPIRED'?' — กรุณาเข้าสู่ระบบใหม่':''}</div>`; return; }
+  if(r.role === 'none'){ document.getElementById('docsBody').innerHTML = '<div class="hint">ตำแหน่งนี้ไม่มีหน้าที่เช็กสต็อก</div>'; return; }
+  const kind = opts.kind || (r.role === 'all' ? 'audit' : (r.group === 'supplies' ? 'monthly' : 'daily'));
+  stockSt = { data: r, group: r.group, kind, branch: r.branch, lines: {}, msg: '' };
+  renderStockCheck();
+}
+function stockCanSubmit(){
+  const s = stockSt, r = s.data;
+  if(!r.branch) return false;
+  if(s.kind === 'audit') return !!r.audit_group;
+  return r.role === 'submit' && (r.groups||[]).includes(s.group) && !r.check;
+}
+function renderStockCheck(){
+  const s = stockSt, r = s.data, body = document.getElementById('docsBody'); if(!body) return;
+  const tabs = [];
+  (r.groups||[]).forEach(g=> tabs.push(`<button class="btn ${s.kind!=='audit'&&s.group===g?'':'ghost'} sm" data-stockgrp="${g}">${STOCK_GROUP_TXT[g]}${g==='supplies'?' (เดือนละครั้ง)':''}</button>`));
+  if(r.audit_group) tabs.push(`<button class="btn ${s.kind==='audit'?'':'ghost'} sm" data-stockaudit="1">ตรวจประจำเดือน</button>`);
+  let head = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${tabs.join('')}</div>`;
+  if(s.kind === 'audit'){
+    const need = STOCK_AUDIT_NEED[r.audit_group] || 1;
+    head += `<div class="hint">เดือนนี้ตรวจแล้ว ${r.audit_done_month||0}/${need} ครั้ง${r.audit_group==='exec'?' (พี่เจนหรือพี่ออม คนใดคนหนึ่ง)':r.audit_group==='accounting'?' (ทีมบัญชี)':''}</div>
+      <label>สาขาที่ตรวจ</label><select id="stockBranchSel"><option value="">— เลือกสาขา —</option>${(r.branches||[]).map(b=>`<option value="${docEsc(b)}" ${b===s.branch?'selected':''}>${docEsc(b)}</option>`).join('')}</select>`;
+  }
+  if(!r.branch){ body.innerHTML = head + `<div class="hint" style="margin-top:10px;">${s.kind==='audit'?'เลือกสาขาก่อน':'ไม่พบสาขาของคุณ'}</div>`; bindStockCheck(); return; }
+  const done = s.kind !== 'audit' && r.check;
+  const items = r.items || [];
+  head += `<div class="hint" style="margin-top:6px;">สาขา${docEsc(r.branch)} · ${STOCK_GROUP_TXT[s.kind==='audit'?'all':s.group]} · ยอดมาจากระบบ แก้ไม่ได้ · ${s.kind==='daily'?'ส่งก่อน 11:30 น. · ':''}ทุกรายการที่มีของต้องกด "ถ่ายรูป" (เปิดกล้อง ถ่ายตอนนี้เท่านั้น)</div>`;
+  if(done){
+    const bad = (r.check.lines||[]).filter(l=> !l.ok);
+    body.innerHTML = head + `<div class="card" style="margin-top:10px;background:#F0FDF4;"><b>ส่งแล้ว</b> โดย ${docEsc(r.check.by||'-')} · ${new Date(r.check.submitted_at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น. · ไม่ตรง ${r.check.mismatch_count||0} รายการ</div>`
+      + bad.map(l=>{ const it = items.find(i=> i.id===l.stock_item_id) || {}; return `<div class="docrow" style="cursor:default;"><div class="t">${docEsc(it.name||'-')}<span class="st ${l.review_status==='pending'?'p':'s'}">${l.review_status==='pending'?'รอบัญชีตรวจ':l.review_status==='adjusted'?'บัญชีปรับแล้ว':'บัญชีไม่ปรับ'}</span></div><div class="m">ระบบ ${stockNum(l.system_qty)} · นับได้ ${stockNum(l.counted_qty)} · ${docEsc(l.reason||'')}</div></div>`; }).join('');
+    bindStockCheck(); return;
+  }
+  const can = stockCanSubmit();
+  const withQty = items.filter(i=> Number(i.qty||0) > 0);
+  const ready = withQty.filter(i=>{ const L = s.lines[i.id]; return L && L.path && (L.ok === true || (L.ok === false && L.cnt !== '' && L.cnt != null && String(L.reason||'').trim())); }).length;
+  const rows = items.map(i=>{
+    const q = Number(i.qty||0), L = s.lines[i.id] || {};
+    if(q <= 0 && L.ok !== false) return `<div class="docrow" style="cursor:default;opacity:.75;"><div class="t">${docEsc(i.name)}<span class="st r">หมด</span></div><div class="m">ระบบ 0${i.unit?' '+docEsc(i.unit):''}${can?` · <a href="#" data-stockbad="${i.id}">เจอของ (ไม่ตรง)</a>`:''}</div></div>`;
+    const photo = L.busy ? '<span class="hint">กำลังส่งรูป…</span>' : L.path ? `<span style="color:#15803D;font-size:12px;font-weight:700;">ถ่ายแล้ว ${docEsc(L.at||'')}</span>` : '';
+    return `<div class="docrow" style="cursor:default;${L.ok===false?'border-color:#F87171;background:#FEF2F2;':''}">
+      <div class="t">${docEsc(i.name)}</div><div class="m">ระบบ ${stockNum(q)}${i.unit?' '+docEsc(i.unit):''}</div>
+      ${can?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;">
+        <label class="btn ${L.path?'ghost':''} sm" style="margin:0;">ถ่ายรูป<input type="file" accept="image/*" capture="environment" data-stockphoto="${i.id}" style="display:none;"></label>
+        <button class="btn ${L.ok===true?'':'ghost'} sm" data-stockok="${i.id}">ตรง</button>
+        <button class="btn ${L.ok===false?'':'ghost'} sm" data-stockbad="${i.id}">ไม่ตรง</button>${photo}</div>
+      ${L.ok===false?`<div style="display:flex;gap:6px;margin-top:6px;"><input type="number" inputmode="decimal" placeholder="นับได้จริง" value="${L.cnt??''}" data-stockcnt="${i.id}" style="flex:1;"><input type="text" maxlength="200" placeholder="เหตุผล" value="${docEsc(L.reason||'')}" data-stockwhy="${i.id}" style="flex:2;"></div>`:''}`:''}
+    </div>`;
+  }).join('');
+  body.innerHTML = head + (can ? `<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;"><b>ถ่ายรูป + ตรวจแล้ว ${ready}/${withQty.length}</b><button class="btn ghost sm" id="stockAllOk">ตรงทั้งหมด</button></div>` : '<div class="hint" style="margin:10px 0 6px;">ดูอย่างเดียว</div>')
+    + rows + (can ? `<button class="btn" id="stockSubmitBtn" style="margin-top:12px;">${s.kind==='audit'?'ส่งผลตรวจสต็อก':'ส่งผลเช็กสต็อก'}</button><div class="msg" id="stockMsg">${docEsc(s.msg||'')}</div>` : '');
+  bindStockCheck();
+}
+function bindStockCheck(){
+  const s = stockSt, body = document.getElementById('docsBody'); if(!body) return;
+  const L = id => (s.lines[id] = s.lines[id] || {});
+  body.querySelectorAll('[data-stockgrp]').forEach(b=> b.onclick = ()=> openStockCheck({ group: b.dataset.stockgrp, kind: b.dataset.stockgrp==='supplies'?'monthly':'daily' }));
+  body.querySelectorAll('[data-stockaudit]').forEach(b=> b.onclick = ()=> openStockCheck({ group: 'all', kind: 'audit', branch: s.kind==='audit' ? s.branch : null }));
+  const bs = document.getElementById('stockBranchSel'); if(bs) bs.onchange = ()=> openStockCheck({ group: 'all', kind: 'audit', branch: bs.value || null });
+  body.querySelectorAll('[data-stockok]').forEach(b=> b.onclick = ()=>{ L(b.dataset.stockok).ok = true; renderStockCheck(); });
+  body.querySelectorAll('[data-stockbad]').forEach(b=> b.onclick = (e)=>{ e.preventDefault(); L(b.dataset.stockbad).ok = false; renderStockCheck(); });
+  body.querySelectorAll('[data-stockcnt]').forEach(i=> i.oninput = ()=>{ L(i.dataset.stockcnt).cnt = i.value; });
+  body.querySelectorAll('[data-stockwhy]').forEach(i=> i.oninput = ()=>{ L(i.dataset.stockwhy).reason = i.value; });
+  body.querySelectorAll('[data-stockphoto]').forEach(inp=> inp.onchange = ()=> stockTakePhoto(inp.dataset.stockphoto, inp.files && inp.files[0]));
+  const all = document.getElementById('stockAllOk');
+  if(all) all.onclick = ()=>{ (s.data.items||[]).forEach(i=>{ if(Number(i.qty||0) > 0 && L(i.id).ok !== false) L(i.id).ok = true; }); renderStockCheck(); };
+  const sb = document.getElementById('stockSubmitBtn'); if(sb) sb.onclick = submitStockCheck;
+}
+async function stockTakePhoto(id, file){
+  const s = stockSt; if(!file || !s) return;
+  // ต้องเป็นรูปที่เพิ่งถ่าย (ไม่เกิน 10 นาที) — กันเลือกรูปเก่าจากเครื่อง
+  if(!file.lastModified || Date.now() - file.lastModified > 10*60*1000){ s.msg = 'รูปนี้ไม่ได้ถ่ายตอนนี้ — กด "ถ่ายรูป" แล้วถ่ายจากกล้องใหม่'; renderStockCheck(); return; }
+  const L = (s.lines[id] = s.lines[id] || {});
+  L.busy = true; s.msg = ''; renderStockCheck();
+  try{
+    const blob = await shrinkImage(file, 1000, 0.7);
+    const path = `${s.data.date}/${id}-${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/stock-check-photos/${path}`, {
+      method:'POST', headers:{ apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': blob.type || 'image/jpeg', 'x-upsert':'false' }, body: blob });
+    if(!res.ok){ s.msg = 'ส่งรูปไม่สำเร็จ ลองถ่ายใหม่'; console.error('stock photo', res.status, await res.text().catch(()=> '')); }
+    else { L.path = path; L.at = new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}); }
+  }catch(e){ s.msg = 'ส่งรูปไม่สำเร็จ ลองถ่ายใหม่'; }
+  L.busy = false; renderStockCheck();
+}
+async function submitStockCheck(){
+  const s = stockSt, r = s.data;
+  const lines = [], miss = [];
+  (r.items||[]).forEach(i=>{
+    const q = Number(i.qty||0), L = s.lines[i.id] || {};
+    if(q <= 0 && L.ok !== false) return;
+    if(L.ok !== true && L.ok !== false){ miss.push(`${i.name}: ยังไม่กด ตรง/ไม่ตรง`); return; }
+    if(!L.path){ miss.push(`${i.name}: ยังไม่ถ่ายรูป`); return; }
+    if(L.ok === false && (L.cnt === '' || L.cnt == null || !String(L.reason||'').trim())){ miss.push(`${i.name}: ใส่จำนวนที่นับได้และเหตุผล`); return; }
+    lines.push({ stock_item_id: i.id, ok: L.ok, counted_qty: L.ok ? null : Number(L.cnt), reason: L.ok ? null : String(L.reason).trim(), photo_file_id: L.path });
+  });
+  if(miss.length){ s.msg = `ยังไม่ครบ ${miss.length} รายการ — ${miss.slice(0,3).join(' · ')}${miss.length>3?' …':''}`; renderStockCheck(); return; }
+  if(!lines.length){ s.msg = 'ไม่มีรายการให้ส่ง'; renderStockCheck(); return; }
+  const btn = document.getElementById('stockSubmitBtn'); if(btn){ btn.disabled = true; btn.textContent = 'กำลังส่ง…'; }
+  const res = await portalRpc('portal_stock_daily_submit', { p_token: getStaffToken(), p_lines: lines, p_kind: s.kind, p_branch: s.kind==='audit' ? r.branch : null, p_group: s.kind==='audit' ? 'all' : s.group });
+  if(!res || !res.ok){
+    const ERR = { ALREADY_SUBMITTED:'สาขานี้ส่งผลเช็กแล้ว', NOT_ALLOWED:'ตำแหน่งนี้ส่งหมวดนี้ไม่ได้', NO_BRANCH:'ไม่พบสาขา', SESSION_EXPIRED:'กรุณาเข้าสู่ระบบใหม่' };
+    let why = ERR[res && res.error] || '';
+    if(!why && res && res.detail){ try{ why = JSON.parse(res.detail).message || ''; }catch(_){ why = ''; } }
+    s.msg = 'ส่งไม่สำเร็จ: ' + (why || 'ลองใหม่อีกครั้ง'); renderStockCheck(); return;
+  }
+  try{ await logAudit('stock_check', 'stock', r.branch, `${s.kind==='audit'?'ตรวจสต็อกประจำเดือน':'เช็กสต็อก'} ${STOCK_GROUP_TXT[s.kind==='audit'?'all':s.group]} สาขา${r.branch} ${res.items} รายการ · ไม่ตรง ${res.mismatch}`); }catch(_){}
+  await openStockCheck({ group: s.kind==='audit' ? 'all' : s.group, kind: s.kind, branch: s.kind==='audit' ? r.branch : null });
+  if(stockSt){ stockSt.msg = `ส่งแล้ว ${res.items} รายการ · ไม่ตรง ${res.mismatch} รายการ${res.mismatch?' (ส่งให้บัญชีตรวจแล้ว)':''}`; renderStockCheck(); }
+  loadStockHome();
 }
 function openMyWelfare(){
   const emp = currentEmployee(); if(!emp) return;
