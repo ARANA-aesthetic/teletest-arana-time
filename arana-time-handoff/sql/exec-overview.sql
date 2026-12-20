@@ -4,6 +4,7 @@
 --   ต่อสาขา: เข้างานแล้ว / สาย / ลา / ยังไม่สแกน (ไม่นับวันหยุดประจำสัปดาห์และคนที่ไม่ต้องสแกน)
 --            ปิดแอร์ · ความสะอาด (จุดที่ทำแล้ว/ทั้งหมด) · เช็กสต็อกยา/ทรีตเมนต์ · รอบัญชีตรวจสต็อก · รับของรอยืนยัน
 --   ทั้งบริษัท: ใบลา / OT / สวัสดิการ ที่รออนุมัติ
+--   เช็กลิสต์ตรวจสต็อกประจำเดือน: ผู้จัดการเขต 2 ครั้ง · บัญชี 1 ครั้ง · พี่เจนหรือพี่ออม 1 ครั้ง + แต่ละสาขาตรวจแล้วโดยใคร
 --   ต้องรันหลัง 00483 (เช็กสต็อก) และ 00484 (รับของเข้า)
 
 create or replace function public.portal_exec_overview(p_token text)
@@ -53,8 +54,22 @@ begin
                        where c.branch = b.name and c.kind = 'daily' and c.check_group = 'treatment' and c.check_date = today),
         'stock_pending', (select count(*) from public.stock_daily_check_lines l join public.stock_daily_checks c on c.id = l.check_id
                            where c.branch = b.name and l.review_status = 'pending'),
-        'receive_pending', (select count(*) from public.stock_receive_reports r where r.branch = b.name and r.status = 'pending')
+        'receive_pending', (select count(*) from public.stock_receive_reports r where r.branch = b.name and r.status = 'pending'),
+        -- ตรวจสต็อกประจำเดือนของสาขานี้ (ใคร · วันไหน)
+        'audits', (select coalesce(jsonb_agg(coalesce(c.submitted_by, '-') || ' ' || to_char(c.check_date, 'DD/MM') order by c.check_date), '[]'::jsonb)
+                     from public.stock_daily_checks c where c.kind = 'audit' and c.branch = b.name and date_trunc('month', c.check_date) = date_trunc('month', today))
       ) order by b.name) from arana_time.branches b where b.name <> 'Back Office'), '[]'::jsonb),
+    -- เช็กลิสต์ตรวจสต็อกประจำเดือน: ผู้จัดการเขต คนละ 2 ครั้ง · บัญชี 1 ครั้ง · พี่เจนหรือพี่ออม 1 ครั้ง
+    'audit_month', jsonb_build_object(
+      'managers', (select coalesce(jsonb_agg(jsonb_build_object('name', coalesce(nullif(e.nickname, ''), e.name), 'need', 2,
+                     'done', (select count(*) from public.stock_daily_checks c where c.kind = 'audit' and c.at_employee_id = e.id and date_trunc('month', c.check_date) = date_trunc('month', today)),
+                     'branches', (select coalesce(jsonb_agg(c.branch || ' ' || to_char(c.check_date, 'DD/MM') order by c.check_date), '[]'::jsonb) from public.stock_daily_checks c
+                                   where c.kind = 'audit' and c.at_employee_id = e.id and date_trunc('month', c.check_date) = date_trunc('month', today)))), '[]'::jsonb)
+                   from arana_time.employees e where coalesce(e.active, true) and btrim(coalesce(e.job_title, '')) = 'ผู้จัดการเขต'),
+      'accounting', (select coalesce(jsonb_agg(coalesce(c.submitted_by, '-') || ' สาขา' || c.branch || ' ' || to_char(c.check_date, 'DD/MM') order by c.check_date), '[]'::jsonb)
+                       from public.stock_daily_checks c where c.kind = 'audit' and c.audit_group = 'accounting' and date_trunc('month', c.check_date) = date_trunc('month', today)),
+      'exec', (select coalesce(jsonb_agg(coalesce(c.submitted_by, '-') || ' สาขา' || c.branch || ' ' || to_char(c.check_date, 'DD/MM') order by c.check_date), '[]'::jsonb)
+                 from public.stock_daily_checks c where c.kind = 'audit' and c.audit_group = 'exec' and date_trunc('month', c.check_date) = date_trunc('month', today))),
     'pending', jsonb_build_object(
       'leaves', (select count(*) from arana_time.leaves l where l.status = 'pending'),
       'ot', (select count(*) from arana_time.ot_requests o where o.status = 'pending'),

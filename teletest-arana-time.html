@@ -5230,13 +5230,21 @@ async function loadExecOverview(emp){
       <div class="m">เข้างาน ${ok(b.in, b.staff)} คน${b.late.length?` · <span style="color:#B91C1C;">สาย ${b.late.length}</span>`:''}${b.leave.length?` · ลา ${b.leave.length}`:''}${b.missing.length?` · <span style="color:#B45309;">ยังไม่สแกน ${b.missing.length}</span>`:''}</div>
       ${b.late.length?`<div class="m">สาย: ${list(b.late)}</div>`:''}${b.leave.length?`<div class="m">ลา: ${list(b.leave)}</div>`:''}${b.missing.length?`<div class="m">ยังไม่สแกน: ${list(b.missing)}</div>`:''}
       <div class="m">ปิดแอร์ ${ok(b.ac_done, b.ac_total)} · ความสะอาด ${ok(b.clean_done, b.clean_total)} · เช็กสต็อกยา ${tm(b.stock_med)} · ทรีตเมนต์ ${tm(b.stock_treatment)}</div>
+      <div class="m">ตรวจสต็อกเดือนนี้: ${(b.audits||[]).length ? `<span style="color:#15803D;">${list(b.audits)}</span>` : '<span style="color:#B45309;font-weight:700;">ยังไม่มีใครตรวจ</span>'}</div>
     </div>`;
   }).join('');
   const pd = r.pending || {};
+  // เช็กลิสต์ตรวจสต็อกประจำเดือน (ผู้จัดการเขต 2 ครั้ง · บัญชี 1 ครั้ง · พี่เจนหรือพี่ออม 1 ครั้ง)
+  const am = r.audit_month || {};
+  const chk = (done, need, label, detail) => `<div class="m"><span class="st ${done>=need?'s':'p'}" style="margin:0 6px 0 0;">${done>=need?'ครบ':'ยังไม่ครบ'}</span>${label} ${done}/${need}${detail?` · ${detail}`:''}</div>`;
+  const audits = `<div class="docrow" style="cursor:default;"><div class="t">ตรวจสต็อกประจำเดือน</div>
+    ${(am.managers||[]).map(m=> chk(m.done, m.need, 'ผู้จัดการ '+docEsc(m.name), list(m.branches))).join('')}
+    ${chk((am.accounting||[]).length, 1, 'บัญชี', list(am.accounting))}
+    ${chk((am.exec||[]).length, 1, 'พี่เจน / พี่ออม', list(am.exec))}</div>`;
   card.classList.remove('hidden');
   card.onclick = null;
   card.innerHTML = `<div class="sectitle" style="margin-bottom:6px;">ภาพรวมงานวันนี้ · ${docEsc(r.name||'')}</div>
-    <div class="hint" style="margin-bottom:6px;">รออนุมัติทั้งบริษัท: ใบลา ${pd.leaves||0} · OT ${pd.ot||0} · สวัสดิการ ${pd.welfare||0}</div>${rows}`;
+    <div class="hint" style="margin-bottom:6px;">รออนุมัติทั้งบริษัท: ใบลา ${pd.leaves||0} · OT ${pd.ot||0} · สวัสดิการ ${pd.welfare||0}</div>${audits}${rows}`;
 }
 async function loadStockHome(){
   const card = document.getElementById('stockHomeCard'), qa = document.getElementById('qaStock');
