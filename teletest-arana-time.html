@@ -365,6 +365,17 @@
   .moneyline.ok{color:#2E7D32;font-weight:600;}
   .moneymore{display:block;width:100%;border:none;background:none;color:var(--pink-dark);font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;padding:10px 0;cursor:pointer;}
   .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;}
+  /* (ออม 20/12/2569 ด่วน) ซ่อนยอดเงินไว้ก่อนทุกครั้งที่เปิดแอป — ต้องกดรูปตาจึงเห็น · สลับจอ/ออกจากแอปแล้วซ่อนกลับ */
+  .moneyeye{margin-left:auto;border:none;background:none;color:var(--pink-dark);padding:4px 6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-family:'Sarabun',sans-serif;font-size:12px;font-weight:600;}
+  body.money-show .moneyeye .eyeslash{display:none;}
+  body:not(.money-show) #homeMoneySec .hm .v{font-size:0;}
+  body:not(.money-show) #homeMoneySec .hm .v::after{content:'••••';font-size:15px;}
+  body:not(.money-show) #homeMoneySec .hm .s{visibility:hidden;}
+  body:not(.money-show) #etabComm > *:not(#moneyLock){display:none !important;}
+  body.money-show #moneyLock{display:none;}
+  #moneyLock{text-align:center;padding:36px 16px;}
+  #moneyLock .big{font-family:'Prompt',sans-serif;font-weight:600;font-size:15px;color:var(--text);margin:10px 0 4px;}
+  #moneyLock .sub{font-size:13px;color:var(--muted);margin-bottom:16px;}
   .hmgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
   .hm{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px;cursor:pointer;min-width:0;}
   .hm .t{font-size:11px;color:var(--muted);}
@@ -847,7 +858,7 @@
         <div class="card hcard" id="weekCard"></div>
       </section>
       <section id="homeMoneySec">
-        <div class="sectitle">เงินของฉัน</div>
+        <div class="sectitle">เงินของฉัน<button type="button" class="moneyeye" onclick="toggleMoneyShow(event)" aria-label="แสดงหรือซ่อนยอดเงิน"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line class="eyeslash" x1="3" y1="3" x2="21" y2="21"/></svg><span class="moneyeyeTxt">กดเพื่อดู</span></button></div>
         <div class="hmgrid">
           <div class="hm" id="hmSalary" data-mtab="salary"><div class="t">เงินเดือนประมาณ</div><div class="v">…</div><div class="s">เดือนนี้</div></div>
           <div class="hm" id="hmDebt" data-mtab="debt"><div class="t">หนี้บริษัท</div><div class="v">…</div><div class="s">&nbsp;</div></div>
@@ -999,6 +1010,11 @@
 
     <!-- ค่าคอมของฉัน (ผู้บริหาร 06/11/2569) — เฉพาะคนที่ตั้งรับค่ามือ/ค่าคอม · ข้อมูลของตัวเองเท่านั้น (ฐานข้อมูลตรวจ token) -->
     <div id="etabComm" class="hidden">
+      <section id="moneyLock"><div class="card" style="padding:28px 16px;">
+        <div style="color:var(--pink-dark);"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line class="eyeslash" x1="3" y1="3" x2="21" y2="21"/></svg></div>
+        <div class="big">ยอดเงินถูกซ่อนไว้</div><div class="sub">กดปุ่มด้านล่างเมื่อพร้อมดู</div>
+        <button type="button" class="btn" onclick="toggleMoneyShow(event)" style="display:inline-flex;align-items:center;gap:8px;justify-content:center;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line class="eyeslash" x1="3" y1="3" x2="21" y2="21"/></svg> แสดงยอดเงิน</button>
+      </div></section>
       <section>
         <select id="empFilterPreset_money" style="margin-bottom:10px;">
           <option value="month">เดือนนี้</option>
@@ -6045,6 +6061,13 @@ document.getElementById('debtPaySendBtn').onclick = async ()=>{
 
 // หน้าแรก: การ์ดสรุป เงินเดือนประมาณ / หนี้บริษัท / สลิปล่าสุด — กดแล้วไปแท็บนั้นในเงินของฉัน (ผู้บริหาร 07/11/2569)
 // แสดงทุกคนเสมอ · โหลดซ้ำไม่บ่อยกว่า 3 นาที
+// (ออม 20/12/2569) ยอดเงินซ่อนไว้ก่อนเสมอ ไม่จำค่า — กดรูปตาเพื่อดู/ซ่อน · ออกจากแอปหรือสลับจอ = ซ่อนกลับ
+function toggleMoneyShow(ev){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  const on = document.body.classList.toggle('money-show');
+  document.querySelectorAll('.moneyeyeTxt').forEach(el=> el.textContent = on ? 'ซ่อน' : 'กดเพื่อดู');
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden && document.body.classList.contains('money-show')) toggleMoneyShow(); });
 let homeMoneyAt = 0, homeMoneySeq = 0;
 async function renderHomeMoney(){
   if(Date.now() - homeMoneyAt < 180000) return;
