@@ -849,6 +849,7 @@
           <div class="qa hidden" id="qaDebt"><div class="ic">฿</div><div class="lbl">ค้างชำระบริษัท</div></div>
           <div class="qa" id="qaWelfare"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-3-6-3-6 0 0 1.5 2 2 6 0zM12 8c2-3 6-3 6 0 0 1.5-2 2-6 0z"/></svg></div><div class="lbl">สวัสดิการ</div></div>
           <div class="qa hidden" id="qaStock"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div><div class="lbl">เช็กสต็อก</div></div>
+          <div class="qa hidden" id="qaRecv"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5L12 16l2.5-2.5"/></svg></div><div class="lbl">รับของเข้า</div></div>
           <div class="qa hidden" id="qaDocs"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><div class="lbl">เอกสารบริษัท</div></div>
           <div class="qa" id="qaProfile"><div class="ic">☰</div><div class="lbl">โปรไฟล์</div></div>
         </div>
@@ -3791,6 +3792,7 @@ async function downloadDocPdf(){
 document.getElementById('qaDocs').onclick = openDocsList;
 document.getElementById('qaWelfare').onclick = ()=> openMyWelfare();
 document.getElementById('qaStock').onclick = ()=> openStockCheck();
+document.getElementById('qaRecv').onclick = ()=> openRecv();
 document.getElementById('docsBanner').onclick = openDocsList;
 document.getElementById('docsCloseBtn').onclick = ()=>{ document.getElementById('docsOverlay').classList.remove('show'); docsState.doc = null; };
 document.getElementById('docsBackBtn').onclick = ()=> docsMode === 'warn-detail' ? openMyWarnings() : renderDocsList();
@@ -4015,6 +4017,7 @@ async function openMyWarning(id){
 function renderHomeExtras(emp){
   renderWarnBanner();
   loadStockHome().catch(e=> console.error('loadStockHome', e));
+  initRecvQa().catch(e=> console.error('initRecvQa', e));
   renderNextHolidayCard();
   renderMonthWorkCard(emp);
   renderWeekCard(emp);
@@ -5342,6 +5345,142 @@ async function submitStockCheck(){
   await openStockCheck({ group: s.kind==='audit' ? 'all' : s.group, kind: s.kind, branch: s.kind==='audit' ? r.branch : null });
   if(stockSt){ stockSt.msg = `ส่งแล้ว ${res.items} รายการ · ไม่ตรง ${res.mismatch} รายการ${res.mismatch?' (ส่งให้บัญชีตรวจแล้ว)':''}`; renderStockCheck(); }
   loadStockHome();
+}
+/* รับของเข้าด้วยรูป (ออม 20/12/2569 · ERP 00484)
+   เฉพาะคนที่ได้รับมอบหมาย · ต่อรายการ: ถ่ายรูปด้านหน้า (ชื่อ ยี่ห้อ จำนวน) + ด้านหลัง (วันหมดอายุ / Lot) → AI ช่วยกรอก → ตรวจแล้วส่ง
+   ยังไม่เข้าสต็อก · ฝ่ายบัญชียืนยันและรับเข้าในระบบ ERP */
+const RECV_AI_URL = 'https://arana-aesthetic-erp.netlify.app/api/public/stock-receive-ai';
+let recvSt = null; // { info, branch, supplier, note, invoice, lines:[{front,back,busyF,busyB,ai,stock_item_id,item_text,brand,qty,unit,lot,expiry,reading}], msg }
+async function initRecvQa(){
+  const qa = document.getElementById('qaRecv'); const tok = getStaffToken();
+  if(!qa) return;
+  if(!tok){ qa.classList.add('hidden'); return; }
+  const r = await portalRpc('portal_stock_receive_info', { p_token: tok });
+  qa.classList.toggle('hidden', !(r && r.ok && r.allowed));
+}
+async function openRecv(){
+  openInfoOverlay('รับของเข้า', '<div class="hint">กำลังโหลด…</div>');
+  const r = await portalRpc('portal_stock_receive_info', { p_token: getStaffToken() });
+  if(!r || !r.ok){ document.getElementById('docsBody').innerHTML = '<div class="hint">โหลดไม่สำเร็จ ลองใหม่อีกครั้ง</div>'; return; }
+  if(!r.allowed){ document.getElementById('docsBody').innerHTML = '<div class="hint">ยังไม่ได้รับมอบหมายให้รับของเข้า — แจ้งฝ่ายบัญชี</div>'; return; }
+  recvSt = { info: r, branch: r.branch && r.branch !== 'Back Office' ? r.branch : '', supplier: '', note: '', invoice: null, lines: [{}], msg: '' };
+  renderRecv();
+}
+function recvFileToDataUrl(blob){ return new Promise((res, rej)=>{ const fr = new FileReader(); fr.onload = ()=> res(String(fr.result)); fr.onerror = rej; fr.readAsDataURL(blob); }); }
+async function recvUpload(blob){
+  const path = `${recvSt.info.date}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/stock-receive-photos/${path}`, {
+    method:'POST', headers:{ apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': blob.type || 'image/jpeg', 'x-upsert':'false' }, body: blob });
+  if(!res.ok){ console.error('recv upload', res.status, await res.text().catch(()=> '')); return null; }
+  return path;
+}
+function renderRecv(){
+  const s = recvSt, body = document.getElementById('docsBody'); if(!body || !s) return;
+  const items = s.info.items || [];
+  const opt = (sel) => `<option value="">— เลือกสินค้าในระบบ —</option>` + items.map(i=> `<option value="${docEsc(i.id)}" ${i.id===sel?'selected':''}>${docEsc(i.name)}</option>`).join('');
+  const lineHtml = s.lines.map((L, k)=>{
+    const ph = (side, label) => {
+      const p = L[side], busy = L[side==='front'?'busyF':'busyB'];
+      return `<label class="btn ${p?'ghost':''} sm" style="margin:0;">${busy?'กำลังส่ง…':(p?label+' (ถ่ายใหม่)':label)}<input type="file" accept="image/*" capture="environment" data-recvphoto="${k}:${side}" style="display:none;"></label>`;
+    };
+    return `<div class="docrow" style="cursor:default;">
+      <div class="t">รายการที่ ${k+1}${s.lines.length>1?` <a href="#" data-recvdel="${k}" style="font-size:12px;color:#B91C1C;margin-left:8px;">ลบ</a>`:''}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${ph('front','รูปด้านหน้า (ชื่อ/ยี่ห้อ/จำนวน)')}${ph('back','รูปด้านหลัง (วันหมดอายุ/Lot)')}</div>
+      ${L.reading?'<div class="hint" style="margin-top:6px;">AI กำลังอ่านรูป…</div>':''}
+      ${L.aiMsg?`<div class="hint" style="margin-top:6px;color:${L.aiOk?'#15803D':'#B45309'};">${docEsc(L.aiMsg)}</div>`:''}
+      <label>สินค้า</label><select data-recvf="${k}:stock_item_id">${opt(L.stock_item_id||'')}</select>
+      ${!L.stock_item_id?`<input type="text" maxlength="200" placeholder="ไม่มีในรายการ: พิมพ์ชื่อสินค้า" value="${docEsc(L.item_text||'')}" data-recvf="${k}:item_text" style="margin-top:6px;">`:''}
+      <div style="display:flex;gap:6px;"><div style="flex:1;"><label>จำนวน</label><input type="number" inputmode="decimal" value="${L.qty??''}" data-recvf="${k}:qty"></div>
+        <div style="flex:1;"><label>หน่วย</label><input type="text" maxlength="50" value="${docEsc(L.unit||'')}" data-recvf="${k}:unit"></div></div>
+      <div style="display:flex;gap:6px;"><div style="flex:1;"><label>Lot</label><input type="text" maxlength="100" value="${docEsc(L.lot||'')}" data-recvf="${k}:lot"></div>
+        <div style="flex:1;"><label>วันหมดอายุ</label><input type="date" value="${docEsc(L.expiry||'')}" data-recvf="${k}:expiry"></div></div>
+    </div>`;
+  }).join('');
+  body.innerHTML = `<div class="hint">ถ่ายรูปสินค้าทุกรายการ (หน้า + หลัง) · AI ช่วยกรอก ตรวจให้ถูกก่อนส่ง · ส่งแล้วยังไม่เข้าสต็อก จนกว่าฝ่ายบัญชียืนยัน</div>
+    <label>สาขาที่รับของ</label><select id="recvBranch"><option value="">— เลือก —</option>${(s.info.branches||[]).map(b=>`<option value="${docEsc(b)}" ${b===s.branch?'selected':''}>${docEsc(b)}</option>`).join('')}</select>
+    <label>ผู้ขาย / บริษัท (ถ้ารู้)</label><input type="text" id="recvSupplier" maxlength="200" value="${docEsc(s.supplier||'')}">
+    <div style="display:flex;gap:6px;align-items:center;margin-top:8px;"><label class="btn ${s.invoice?'ghost':''} sm" style="margin:0;">${s.invoiceBusy?'กำลังส่ง…':(s.invoice?'ใบส่งของ (ถ่ายใหม่)':'ถ่ายรูปใบส่งของ (ถ้ามี)')}<input type="file" accept="image/*" capture="environment" id="recvInvoice" style="display:none;"></label>${s.invoice?'<span class="hint" style="color:#15803D;">ถ่ายแล้ว</span>':''}</div>
+    <div style="margin-top:10px;">${lineHtml}</div>
+    <button class="btn ghost sm" id="recvAdd" style="margin-top:4px;">+ เพิ่มรายการ</button>
+    <label>หมายเหตุ (ถ้ามี)</label><input type="text" id="recvNote" maxlength="500" value="${docEsc(s.note||'')}">
+    <button class="btn" id="recvSubmit" style="margin-top:12px;">ส่งรายการรับของ</button>
+    <div class="msg" id="recvMsg">${docEsc(s.msg||'')}</div>
+    ${(s.info.recent||[]).length?`<div class="sectitle" style="margin-top:16px;">ที่ส่งล่าสุด</div>`+(s.info.recent||[]).map(x=>`<div class="docrow" style="cursor:default;"><div class="t">สาขา${docEsc(x.branch)} · ${x.lines} รายการ<span class="st ${x.status==='pending'?'p':x.status==='received'?'s':'r'}">${x.status==='pending'?'รอบัญชียืนยัน':x.status==='received'?'รับเข้าแล้ว':'ไม่รับ'}</span></div><div class="m">${new Date(x.submitted_at).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${x.gr_no?' · '+docEsc(x.gr_no):''}${x.review_note?' · '+docEsc(x.review_note):''}</div></div>`).join(''):''}`;
+  bindRecv();
+}
+function bindRecv(){
+  const s = recvSt, body = document.getElementById('docsBody'); if(!body) return;
+  const g = id => document.getElementById(id);
+  g('recvBranch').onchange = e=> s.branch = e.target.value;
+  g('recvSupplier').oninput = e=> s.supplier = e.target.value;
+  g('recvNote').oninput = e=> s.note = e.target.value;
+  g('recvAdd').onclick = ()=>{ s.lines.push({}); renderRecv(); };
+  g('recvInvoice').onchange = async e=>{ const f = e.target.files && e.target.files[0]; if(!f) return; s.invoiceBusy = true; renderRecv();
+    const p = await recvUpload(await shrinkImage(f, 1600, 0.8)); s.invoiceBusy = false; if(p) s.invoice = p; else s.msg = 'ส่งรูปใบส่งของไม่สำเร็จ'; renderRecv(); };
+  body.querySelectorAll('[data-recvdel]').forEach(a=> a.onclick = e=>{ e.preventDefault(); s.lines.splice(Number(a.dataset.recvdel), 1); renderRecv(); });
+  body.querySelectorAll('[data-recvf]').forEach(inp=>{
+    const [k, f] = inp.dataset.recvf.split(':');
+    const ev = inp.tagName === 'SELECT' ? 'onchange' : 'oninput';
+    inp[ev] = ()=>{ s.lines[Number(k)][f] = inp.value; if(f === 'stock_item_id'){ const it = (s.info.items||[]).find(i=> i.id===inp.value); if(it && !s.lines[Number(k)].unit) s.lines[Number(k)].unit = it.unit || ''; renderRecv(); } };
+  });
+  body.querySelectorAll('[data-recvphoto]').forEach(inp=> inp.onchange = ()=>{ const [k, side] = inp.dataset.recvphoto.split(':'); recvPhoto(Number(k), side, inp.files && inp.files[0]); });
+  g('recvSubmit').onclick = submitRecv;
+}
+async function recvPhoto(k, side, file){
+  const s = recvSt; if(!file || !s) return;
+  const L = s.lines[k]; const bk = side==='front'?'busyF':'busyB';
+  L[bk] = true; s.msg = ''; renderRecv();
+  const blob = await shrinkImage(file, 1600, 0.8);
+  const p = await recvUpload(blob);
+  L[bk] = false;
+  if(!p){ s.msg = 'ส่งรูปไม่สำเร็จ ลองถ่ายใหม่'; renderRecv(); return; }
+  L[side] = p; L[side+'Data'] = await recvFileToDataUrl(blob).catch(()=> null);
+  renderRecv();
+  if(L.front && L.back && L.frontData && L.backData) recvAiRead(k);
+}
+async function recvAiRead(k){
+  const s = recvSt, L = s.lines[k]; if(!L) return;
+  L.reading = true; L.aiMsg = ''; renderRecv();
+  try{
+    const res = await fetch(RECV_AI_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ token: getStaffToken(), front: L.frontData, back: L.backData }) });
+    const j = await res.json().catch(()=> null);
+    if(!res.ok || !j || !j.ok){ L.aiOk = false; L.aiMsg = j && j.error === 'busy' ? 'AI มีคนใช้เยอะ — กรอกเองได้เลย' : 'AI อ่านไม่ได้ — กรอกเองได้เลย'; }
+    else {
+      if(j.stock_item_id && !L.stock_item_id) L.stock_item_id = j.stock_item_id;
+      if(!L.stock_item_id && !L.item_text) L.item_text = [j.brand, j.name].filter(Boolean).join(' ');
+      if(j.brand) L.brand = j.brand;
+      if(j.qty && !L.qty) L.qty = j.qty;
+      if(j.unit && !L.unit) L.unit = j.unit;
+      if(j.lot && !L.lot) L.lot = j.lot;
+      if(j.expiry && !L.expiry) L.expiry = j.expiry;
+      L.ai = { name:j.name, brand:j.brand, qty:j.qty, unit:j.unit, lot:j.lot, expiry:j.expiry, match:j.match_name };
+      L.aiOk = true; L.aiMsg = `AI กรอกให้แล้ว${j.match_name?' · จับคู่: '+j.match_name:' · ไม่พบในรายการ เลือก/พิมพ์เอง'} — ตรวจให้ถูกก่อนส่ง`;
+    }
+  }catch(e){ L.aiOk = false; L.aiMsg = 'AI อ่านไม่ได้ — กรอกเองได้เลย'; }
+  L.reading = false; renderRecv();
+}
+async function submitRecv(){
+  const s = recvSt;
+  if(!s.branch){ s.msg = 'เลือกสาขาที่รับของ'; renderRecv(); return; }
+  const bad = [];
+  s.lines.forEach((L, k)=>{
+    if(!L.front || !L.back) bad.push(`รายการที่ ${k+1}: ถ่ายรูปหน้าและหลัง`);
+    else if(!L.stock_item_id && !String(L.item_text||'').trim()) bad.push(`รายการที่ ${k+1}: เลือกหรือพิมพ์ชื่อสินค้า`);
+    else if(!(Number(L.qty) > 0)) bad.push(`รายการที่ ${k+1}: ใส่จำนวน`);
+  });
+  if(bad.length){ s.msg = bad.slice(0,3).join(' · '); renderRecv(); return; }
+  const btn = document.getElementById('recvSubmit'); if(btn){ btn.disabled = true; btn.textContent = 'กำลังส่ง…'; }
+  const res = await portalRpc('portal_stock_receive_submit', { p_token: getStaffToken(), p_report: {
+    branch: s.branch, supplier: s.supplier, note: s.note, invoice_path: s.invoice,
+    lines: s.lines.map(L=> ({ stock_item_id: L.stock_item_id || null, item_text: L.stock_item_id ? null : L.item_text, brand: L.brand || null, qty: Number(L.qty), unit: L.unit || null, lot: L.lot || null, expiry_date: L.expiry || null, front_path: L.front, back_path: L.back, ai: L.ai || null })) } });
+  if(!res || !res.ok){
+    let why = { NOT_ALLOWED:'ยังไม่ได้รับมอบหมาย', NO_BRANCH:'เลือกสาขา', SESSION_EXPIRED:'กรุณาเข้าสู่ระบบใหม่' }[res && res.error] || '';
+    if(!why && res && res.detail){ try{ why = JSON.parse(res.detail).message || ''; }catch(_){} }
+    s.msg = 'ส่งไม่สำเร็จ: ' + (why || 'ลองใหม่อีกครั้ง'); renderRecv(); return;
+  }
+  try{ await logAudit('stock_receive', 'stock', String(res.id), `ส่งรายการรับของเข้า สาขา${s.branch} ${res.lines} รายการ (รอบัญชียืนยัน)`); }catch(_){}
+  await openRecv();
+  if(recvSt){ recvSt.msg = `ส่งแล้ว ${res.lines} รายการ · รอฝ่ายบัญชียืนยัน`; renderRecv(); }
 }
 function openMyWelfare(){
   const emp = currentEmployee(); if(!emp) return;
