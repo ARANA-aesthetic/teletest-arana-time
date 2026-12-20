@@ -828,6 +828,7 @@
       <div id="unsentPhotoBanner" class="hidden"></div>
       <div id="pendingSaveBanner" class="hidden"></div>
       <div id="docsBanner" class="docsbanner hidden"></div>
+      <div id="annBanner" class="docsbanner hidden"></div>
       <div id="warnBanner" class="docsbanner hidden"></div>
       <section id="empScanSec">
         <div class="card scancard">
@@ -851,6 +852,8 @@
           <div class="qa hidden" id="qaStock"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div><div class="lbl">เช็กสต็อก</div></div>
           <div class="qa hidden" id="qaRecv"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5L12 16l2.5-2.5"/></svg></div><div class="lbl">รับของเข้า</div></div>
           <div class="qa hidden" id="qaDocs"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><div class="lbl">เอกสารบริษัท</div></div>
+          <div class="qa" id="qaAnn"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg></div><div class="lbl">ประกาศ</div></div>
+          <div class="qa" id="qaManual"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h7"/></svg></div><div class="lbl">คู่มือ</div></div>
           <div class="qa" id="qaProfile"><div class="ic">☰</div><div class="lbl">โปรไฟล์</div></div>
         </div>
       </section>
@@ -3792,6 +3795,8 @@ async function downloadDocPdf(){
 }
 document.getElementById('qaDocs').onclick = openDocsList;
 document.getElementById('qaWelfare').onclick = ()=> openMyWelfare();
+document.getElementById('qaAnn').onclick = ()=> openAnnouncements();
+document.getElementById('qaManual').onclick = ()=> openStaffManual();
 document.getElementById('qaStock').onclick = ()=> openStockCheck();
 document.getElementById('qaRecv').onclick = ()=> openRecv();
 document.getElementById('docsBanner').onclick = openDocsList;
@@ -4020,6 +4025,7 @@ async function openMyWarning(id){
 function renderHomeExtras(emp){
   renderWarnBanner();
   loadStockHome().catch(e=> console.error('loadStockHome', e));
+  loadAnnouncements().catch(e=> console.error('loadAnnouncements', e));
   loadExecOverview(emp).catch(e=> console.error('loadExecOverview', e));
   initRecvQa().catch(e=> console.error('initRecvQa', e));
   renderNextHolidayCard();
@@ -5561,6 +5567,110 @@ async function submitRecv(){
   try{ await logAudit('stock_receive', 'stock', String(res.id), `ส่งรายการรับของเข้า สาขา${s.branch} ${res.lines} รายการ (รอบัญชียืนยัน)`); }catch(_){}
   await openRecv();
   if(recvSt){ recvSt.msg = `ส่งแล้ว ${res.lines} รายการ · รอฝ่ายบัญชียืนยัน`; renderRecv(); }
+}
+/* ประกาศจากบริษัท + คู่มือตามตำแหน่ง (ออม 20/12/2569 · ERP 00488)
+   ประกาศ: HR/เจ้าของส่งจาก ERP "ตั้งค่า › ประกาศถึงพนักงาน" เลือก "แอป ARANA Staff" → ตัวแดง + แถบบนหน้าแรก → อ่าน → กด "รับทราบ"
+   คู่มือ: แสดงหัวข้อของตำแหน่งตัวเองก่อน · กด "ดูทุกหัวข้อ" ได้ */
+let annItems = [];
+const ANN_CAT = { system:'อัปเดตระบบ', rule:'กฎบริษัท', holiday:'วันหยุดบริษัท', drug:'ข้อมูลยา', urgent:'เรื่องด่วน' };
+async function loadAnnouncements(){
+  const ban = document.getElementById('annBanner'); const qa = document.getElementById('qaAnn');
+  const tok = getStaffToken(); if(!tok){ if(ban) ban.classList.add('hidden'); return; }
+  const r = await portalRpc('portal_announcements', { p_token: tok });
+  annItems = (r && r.ok && Array.isArray(r.items)) ? r.items : [];
+  const pend = annItems.filter(a=> a.require_ack && !a.acked_at);
+  if(ban){
+    ban.classList.toggle('hidden', !pend.length);
+    if(pend.length) ban.innerHTML = `<span>ประกาศจากบริษัท ${pend.length} เรื่อง ยังไม่ได้กดรับทราบ<br><small style="font-weight:500;">${docEsc(pend[0].title||'')}</small></span><span class="go">เปิดอ่าน</span>`;
+    ban.onclick = ()=> pend.length === 1 ? openAnnouncement(pend[0].id) : openAnnouncements();
+  }
+  if(qa){
+    let b = document.getElementById('qaAnnBadge');
+    if(pend.length){ if(!b){ b = document.createElement('div'); b.className = 'qbadge'; b.id = 'qaAnnBadge'; qa.appendChild(b); } b.textContent = String(pend.length); }
+    else if(b) b.remove();
+  }
+}
+function openAnnouncements(){
+  const rows = annItems.map(a=> `<div class="docrow" data-ann="${docEsc(a.id)}"><div class="t">${docEsc(a.title)}${a.require_ack ? (a.acked_at ? '<span class="st s">รับทราบแล้ว</span>' : '<span class="st p">ยังไม่รับทราบ</span>') : ''}</div>
+    <div class="m">${docEsc(ANN_CAT[a.category]||'ประกาศ')} · ${new Date(a.created_at).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})}${a.created_by_name?' · '+docEsc(a.created_by_name):''}</div></div>`).join('');
+  openInfoOverlay('ประกาศจากบริษัท', rows || '<div class="empty">ยังไม่มีประกาศ</div>');
+  document.querySelectorAll('#docsBody [data-ann]').forEach(el=> el.onclick = ()=> openAnnouncement(el.dataset.ann));
+}
+function openAnnouncement(id){
+  const a = annItems.find(x=> x.id === id); if(!a) return;
+  const sec = (k, v)=> v ? `<div style="margin-top:10px;"><div style="font-size:12.5px;color:#888;font-weight:600;">${k}</div><div style="white-space:pre-wrap;">${docEsc(v)}</div></div>` : '';
+  const html = `<div class="hint">${docEsc(ANN_CAT[a.category]||'ประกาศ')} · ${new Date(a.created_at).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${a.created_by_name?' · ประกาศโดย '+docEsc(a.created_by_name):''}</div>
+    ${sec('มีอะไรใหม่', a.what_new)}${sec('ดูได้ที่', a.where_see)}${sec('ต้องทำอะไร', a.todo)}${sec('รายละเอียด', a.body)}
+    ${a.manual_url ? `<a href="${docEsc(a.manual_url)}" target="_blank" rel="noopener" class="btn ghost sm" style="display:inline-block;margin-top:12px;text-decoration:none;">เปิดคู่มือ</a>` : ''}
+    <button class="btn ghost sm" id="annToManual" style="margin-top:12px;">คู่มือของตำแหน่งฉัน</button>
+    ${a.require_ack ? (a.acked_at ? `<div class="hint" style="margin-top:14px;color:#15803D;font-weight:700;">รับทราบแล้ว ${new Date(a.acked_at).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>`
+      : `<button class="btn" id="annAckBtn" style="margin-top:14px;">รับทราบ</button><div class="msg" id="annAckMsg"></div>`) : ''}`;
+  openInfoOverlay(a.title, html);
+  const m = document.getElementById('annToManual'); if(m) m.onclick = ()=> openStaffManual();
+  const b = document.getElementById('annAckBtn');
+  if(b) b.onclick = async ()=>{
+    b.disabled = true; b.textContent = 'กำลังบันทึก…';
+    const r = await portalRpc('portal_announcement_ack', { p_token: getStaffToken(), p_id: a.id });
+    if(!r || !r.ok){ b.disabled = false; b.textContent = 'รับทราบ'; document.getElementById('annAckMsg').textContent = 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'; return; }
+    a.acked_at = new Date().toISOString();
+    await loadAnnouncements();
+    openAnnouncement(a.id);
+  };
+}
+
+// ── คู่มือตามตำแหน่ง (แก้ข้อความที่นี่ได้เลย) ──
+const MANUAL_ALL = 'ทุกตำแหน่ง';
+const MANUAL_EXEC = ['ผู้จัดการเขต','หัวหน้าฝ่ายปฏิบัติการ','บัญชี','การเงินและบัญชี'];
+const STAFF_MANUAL = [
+  { t:'เข้างาน: สแกนหน้า', for:[MANUAL_ALL], steps:[
+    'หน้าแรกกด "สแกนใบหน้าเพื่อเช็กอิน" ต้องอยู่ในพื้นที่สาขาของตัวเอง',
+    'ออกงานกดสแกนอีกครั้งเพื่อเช็กเอาท์ · กดผิดภายใน 15 นาที กด "ยกเลิกรายการล่าสุด" ได้',
+    'ผู้บริหาร (MVP1 / MVP2) ไม่ต้องสแกน'] },
+  { t:'ประกาศจากบริษัท', for:[MANUAL_ALL], steps:[
+    'ประกาศใหม่จะขึ้นแถบแดงบนหน้าแรก และตัวเลขแดงที่ปุ่ม "ประกาศ"',
+    'เปิดอ่านแล้วกด "รับทราบ" ทุกครั้ง HR เห็นว่าใครรับทราบแล้ว'] },
+  { t:'เช็กสต็อกยา / หัตถการ (ทุกเช้า)', for:['ผู้ช่วยแพทย์'], steps:[
+    'หน้าแรกกด "เช็กสต็อก" แท็บ "ยา/หัตถการ" · ยอดมาจากระบบ แก้ไม่ได้',
+    'ทุกตัวที่มีของ กด "ถ่ายรูป" (เปิดกล้อง ถ่ายตอนนั้นเท่านั้น เลือกรูปเก่าไม่ได้)',
+    'กด "ตรง" หรือ "ไม่ตรง" · ไม่ตรงใส่จำนวนที่นับได้ + เหตุผล',
+    'เช็กครบทุกตัวแล้วกด "ส่งผลเช็กสต็อก" ก่อน 11:30 น. · ยอดสต็อกไม่เปลี่ยน บัญชีตรวจเอง'] },
+  { t:'เช็กสต็อกวิตามิน / ทรีตเมนต์ (ทุกเช้า)', for:['ทรีทเม้นท์'], steps:[
+    'หน้าแรกกด "เช็กสต็อก" แท็บ "วิตามิน/ทรีตเมนต์"',
+    'ถ่ายรูปทุกตัวที่มีของ กด ตรง / ไม่ตรง แล้วส่งก่อน 11:30 น.',
+    'ไม่ตรงใส่จำนวนที่นับได้ + เหตุผล · บัญชีเป็นคนปรับยอด'] },
+  { t:'เช็กของใช้ในร้าน (เดือนละครั้ง)', for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult'], steps:[
+    'เช็กสต็อก แท็บ "ของใช้ในร้าน" (สเปรย์ น้ำยา ของทำความสะอาด)',
+    'สาขาละครั้งต่อเดือน ใครทำก่อนก็ได้ · ถ่ายรูปทุกตัวเหมือนกัน',
+    'ตั้งแต่วันที่ 25 ถ้ายังไม่ทำ จะมีเตือนในกลุ่มสาขา'] },
+  { t:'ดูสต็อกวันนี้ก่อนขาย', for:['Beauty Consult','ทรีทเม้นท์','ผู้ช่วยแพทย์'], steps:[
+    'การ์ด "สต็อกวันนี้" หน้าแรก: ขายได้ / ใกล้หมด / หมด · ห้ามขาย',
+    'ตัวที่มีป้าย "รอตรวจ" = บัญชียังตรวจส่วนต่างไม่เสร็จ ถามผู้ช่วยแพทย์ก่อนขาย'] },
+  { t:'รับของเข้าด้วยรูป', for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
+    'ปุ่ม "รับของเข้า" ขึ้นเฉพาะคนที่ได้รับมอบหมาย',
+    'ทีละรายการ: ถ่ายรูปด้านหน้า (ชื่อ ยี่ห้อ จำนวน) + ด้านหลัง (วันหมดอายุ / Lot)',
+    'AI กรอกให้ ตรวจให้ถูก แล้วกด "ส่งรายการรับของ" · ของยังไม่เข้าสต็อกจนกว่าบัญชียืนยัน'] },
+  { t:'ตรวจสต็อกประจำเดือน', for:MANUAL_EXEC, steps:[
+    'ผู้จัดการเขต เดือนละ 2 ครั้ง · บัญชี เดือนละ 1 ครั้ง · พี่เจนหรือพี่ออม เดือนละ 1 ครั้ง',
+    'เช็กสต็อก แท็บ "ตรวจประจำเดือน" เลือกสาขาที่ไปตรวจ ถ่ายรูปทุกตัว แล้วส่ง',
+    'การ์ด "สต็อกวันนี้ · ทุกสาขา" ดูได้ว่าสาขาไหนเช็กแล้ว ใกล้หมด หมด รอบัญชีตรวจ'] },
+  { t:'ภาพรวมงานวันนี้', for:['กรรมการบริษัท'], steps:[
+    'การ์ด "ภาพรวมงานวันนี้": เข้างาน สาย ลา ยังไม่สแกน · ปิดแอร์ ความสะอาด · เช็กสต็อก · รับของรอยืนยัน',
+    'เช็กลิสต์ตรวจสต็อกประจำเดือน: ผู้จัดการ x/2 · บัญชี x/1 · พี่เจน/พี่ออม x/1',
+    'รออนุมัติทั้งบริษัท: ใบลา OT สวัสดิการ · ดูได้อย่างเดียว'] },
+  { t:'สวัสดิการ', for:[MANUAL_ALL], steps:[
+    'ปุ่ม "สวัสดิการ" หน้าแรก: ทรีตเมนต์ฟรีรายเดือน และเช่ากล้อง',
+    'เช่ากล้องได้ปีละ 4 ครั้ง (ไตรมาสละ 1 ครั้ง)',
+    'คืนกล้อง: รูปกล้องด้านหน้า + ด้านหลัง และรูปที่ถ่าย 3 รูปสำหรับรีวิว → หัวหน้ายืนยันใน Telegram'] },
+];
+function openStaffManual(showAll){
+  const emp = currentEmployee(); const job = String(emp?.jobTitle||'').trim();
+  const mine = s=> s.for.includes(MANUAL_ALL) || s.for.includes(job);
+  const list = showAll ? STAFF_MANUAL : STAFF_MANUAL.filter(mine);
+  const html = `<div class="hint">${showAll ? 'ทุกหัวข้อ' : `หัวข้อสำหรับตำแหน่ง ${docEsc(job||'-')}`} · มีอะไรเปลี่ยน ดูที่ "ประกาศ"</div>`
+    + list.map(s=> `<div class="card" style="margin-top:10px;"><div style="font-weight:700;">${docEsc(s.t)}</div><ol style="margin:6px 0 0;padding-left:1.2em;font-size:14px;">${s.steps.map(x=>`<li style="margin:3px 0;">${docEsc(x)}</li>`).join('')}</ol>${showAll && !mine(s) ? `<div class="hint">สำหรับ: ${docEsc(s.for.join(', '))}</div>` : ''}</div>`).join('')
+    + `<button class="btn ghost sm" id="manualToggle" style="margin-top:12px;">${showAll ? 'ดูเฉพาะตำแหน่งฉัน' : 'ดูทุกหัวข้อ'}</button>`;
+  openInfoOverlay('คู่มือการใช้งาน', html);
+  document.getElementById('manualToggle').onclick = ()=> openStaffManual(!showAll);
 }
 function openMyWelfare(){
   const emp = currentEmployee(); if(!emp) return;
