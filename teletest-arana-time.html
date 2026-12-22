@@ -297,6 +297,18 @@
   .hrrow .t{font-weight:600;font-size:15px;} .hrrow .s{font-size:12.5px;color:var(--muted,#8a7a82);margin-top:2px;} .hrrow .go{font-size:22px;color:var(--pink-dark);line-height:1;}
   .docrow{border:1px solid var(--border);border-radius:14px;padding:11px 12px;margin-bottom:8px;cursor:pointer;background:#fff;}
   .docrow .t{font-weight:600;font-size:14px;}
+  .mvbig{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px 13px;min-height:64px;margin-bottom:8px;cursor:pointer;font-family:inherit;color:inherit;}
+  .mvbig svg{flex:none;color:var(--pink-dark);} .mvbig b{display:block;font-size:15px;} .mvbig small{display:block;font-size:12.5px;color:#6b6470;line-height:1.5;} .mvbig span{min-width:0;} .mvbig.hot{border:2px solid var(--pink-dark);}
+  .mvbig i{margin-left:auto;background:var(--pink-dark);color:#fff;border-radius:99px;min-width:24px;text-align:center;font-style:normal;font-size:12.5px;font-weight:700;padding:2px 7px;}
+  .mvgh{font-size:13px;font-weight:700;margin:14px 2px 7px;} .mvc{border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff;}
+  .mvshots{display:flex;gap:8px;margin-top:8px;} .mvshot{position:relative;flex:1;max-width:220px;height:118px;border:1.5px dashed var(--pink);border-radius:12px;background:var(--pink-pale);color:var(--pink-dark);font:600 13px inherit;font-family:inherit;cursor:pointer;overflow:hidden;padding:6px;}
+  .mvshot.has{border-style:solid;} .mvshot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;} .mvshot.has span{position:absolute;left:0;right:0;bottom:0;background:#150a12b3;color:#fff;padding:5px;font-size:12px;}
+  .mvask{margin-top:10px;border:2px solid var(--pink-dark);border-radius:12px;padding:11px;} .mvask button:not(.mvlk),.mvlist button{display:block;width:100%;text-align:left;margin-top:7px;padding:11px;border:1px solid var(--border);border-radius:10px;background:#fff;font-family:inherit;font-size:14px;color:inherit;cursor:pointer;min-height:44px;} .mvask button.y{background:var(--pink-pale);border-color:var(--pink-dark);font-weight:700;}
+  .mvlist{max-height:240px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:0 8px 8px;margin-top:6px;} .mvlk{border:none;background:none;color:var(--pink-dark);text-decoration:underline;font-family:inherit;font-size:13px;padding:9px 0;cursor:pointer;}
+  .mvsel{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;background:var(--pink-pale);border-radius:10px;padding:6px 12px;} .mvtag{display:inline-block;background:#FEE2E2;color:#B91C1C;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;}
+  .mvtwo{display:flex;gap:8px;} .mvtwo>div{flex:1;min-width:0;} .mvtwo input,.mvtwo select{width:100%;} .mvunit{padding:10px 2px;font-weight:600;} .mvchk{display:flex;gap:8px;align-items:center;margin-top:10px;} .mvchk input{width:20px;height:20px;margin:0;flex:none;}
+  .mvwarn{background:#FEF3C7;color:#8A5B12;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:10px;} .mvmsg{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:13px;line-height:1.6;background:#eef2f8;border-radius:12px;padding:12px;margin:8px 0;}
+  .mvalb{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px;} .mvalb a{color:inherit;text-decoration:none;} .mvalb img{width:100%;height:130px;object-fit:cover;border-radius:10px;background:#f3eef1;} .mvalb small{display:block;font-size:11.5px;overflow-wrap:anywhere;} .mvalb .empty{grid-column:1/-1;}
   .docrow .m{font-size:12px;color:#888;margin-top:3px;}
   .docrow .st{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;margin-left:6px;}
   .docrow .st.p{background:#FEE2E2;color:#B91C1C;} .docrow .st.s{background:#DCFCE7;color:#15803D;} .docrow .st.r{background:#F3F4F6;color:#6B7280;}
@@ -870,7 +882,7 @@
       <section>
         <div class="qa-grid">
           <div class="qa hidden" id="qaStock"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div><div class="lbl">เช็กสต็อก</div></div>
-          <div class="qa hidden" id="qaRecv"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5L12 16l2.5-2.5"/></svg></div><div class="lbl">รับของเข้า</div></div>
+          <div class="qa hidden" id="qaRecv"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5L12 16l2.5-2.5"/></svg></div><div class="lbl">รับเข้า/เบิกใช้</div></div>
           <div class="qa" id="qaAc"><div class="ic">AC</div><div class="lbl">ปิดแอร์</div></div>
           <div class="qa" id="qaClean"><div class="ic">◫</div><div class="lbl">ความสะอาด</div></div>
           <div class="qa hidden" id="qaOt"><div class="ic">◷</div><div class="lbl">ขอ OT</div></div>
@@ -3826,8 +3838,8 @@ document.getElementById('qaManual').onclick = ()=> openStaffManual();
 document.getElementById('qaStock').onclick = ()=> openStockCheck();
 document.getElementById('qaRecv').onclick = ()=> openRecv();
 document.getElementById('docsBanner').onclick = openDocsList;
-document.getElementById('docsCloseBtn').onclick = ()=>{ document.getElementById('docsOverlay').classList.remove('show'); docsState.doc = null; };
-document.getElementById('docsBackBtn').onclick = ()=> docsMode === 'warn-detail' ? openMyWarnings() : renderDocsList();
+document.getElementById('docsCloseBtn').onclick = ()=>{ if(docsMode==='stock-move'){ if(!mvLeaveOk()) return; mv = null; } document.getElementById('docsOverlay').classList.remove('show'); docsState.doc = null; };
+document.getElementById('docsBackBtn').onclick = ()=> docsMode === 'stock-move' ? mvBack() : docsMode === 'warn-detail' ? openMyWarnings() : renderDocsList();
 document.getElementById('warnBanner').onclick = openMyWarnings;
 // เงินของฉัน แบ่งแท็บ ค่าคอม | เงินเดือน | หนี้ — แสดงครบ 3 แท็บเสมอ (ผู้บริหาร 07/11/2569)
 let moneyTab = 'comm';
@@ -5653,141 +5665,281 @@ async function submitStockCheck(){
   if(stockSt){ stockSt.msg = `ส่งแล้ว ${res.items} รายการ · ไม่ตรง ${res.mismatch} รายการ${res.mismatch?' (ส่งให้บัญชีตรวจแล้ว)':''}`; renderStockCheck(); }
   loadStockHome();
 }
-/* รับของเข้าด้วยรูป (ออม 20/12/2569 · ERP 00484)
-   เฉพาะคนที่ได้รับมอบหมาย · ต่อรายการ: ถ่ายรูปด้านหน้า (ชื่อ ยี่ห้อ จำนวน) + ด้านหลัง (วันหมดอายุ / Lot) → AI ช่วยกรอก → ตรวจแล้วส่ง
-   ยังไม่เข้าสต็อก · ฝ่ายบัญชียืนยันและรับเข้าในระบบ ERP */
-const RECV_AI_URL = 'https://arana-aesthetic-erp.netlify.app/api/public/stock-receive-ai';
-let recvSt = null; // { info, branch, supplier, note, invoice, lines:[{front,back,busyF,busyB,ai,stock_item_id,item_text,brand,qty,unit,lot,expiry,reading}], msg }
+/* รับเข้า/เบิกใช้ (ออม 22/12/2569 · ERP 00494 · ต่อจากรับของเข้าด้วยรูป 00484)
+   ทุกคนใช้ได้ · 4 งาน: รับของเข้า / รับโอนข้ามสาขา / โอนออกข้ามสาขา / เบิกใช้ทั่วไป (ไม่เกี่ยวกับเบิก OPD)
+   ถ่ายสดจากกล้องในแอปเท่านั้น → AI แนะนำชื่อ → พนักงานตรวจ → หน้าสรุป → ส่งให้บัญชี · บันทึกร่างไม่ได้
+   สต็อกเปลี่ยนเมื่อบัญชียืนยันใน ERP เท่านั้น · ส่งแล้ว Telegram แจ้งเอง · LINE พนักงานกดส่งสรุปทั้งวันเอง */
+const MV_ERP = 'https://arana-aesthetic-erp.netlify.app/api/public/';
+const MV_KIND = { receive:'รับของเข้า', transfer_in:'รับโอนข้ามสาขา', transfer_out:'โอนออกข้ามสาขา', issue:'เบิกใช้ทั่วไป' };
+const MV_ICON = { receive:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M12 10v6M9.5 13.5 12 16l2.5-2.5"/>', transfer_in:'<path d="M21 12H5M10 6l-6 6 6 6"/>', transfer_out:'<path d="M3 12h16M14 6l6 6-6 6"/>',
+  issue:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M12 17v-6M9.5 13.5 12 11l2.5 2.5"/>', photos:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 17 5-5 4 4 3-3 4 4"/>', day:'<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/><path d="m9 12 2 2 4-4"/>' };
+let mv = null; // { info, view, kind, op, lines, to, src, note, reason, extra, msg, busy }
+const mvBody = ()=> document.getElementById('docsBody');
+const mvNum = n => String(Number(n));
+const mvBE = d => `${d.slice(8,10)}/${d.slice(5,7)}/${Number(d.slice(0,4))+543}`;
+const mvHm = ts => new Date(ts).toLocaleTimeString('th-TH',{ timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', hour12:false });
+const mvDirty = ()=> !!(mv && (mv.view==='form' || mv.view==='review') && ((mv.lines||[]).some(l=> l.front || l.back || l.busy || l.pick || (l.qty!=null && l.qty!=='')) || mv.extra));
+const mvLeaveOk = ()=> !mvDirty() || confirm('ยังไม่ได้ส่งให้บัญชี หน้านี้บันทึกร่างไม่ได้\nถ้าออกตอนนี้ ต้องทำใหม่ ออกเลยไหม');
+const mvUuid = ()=> crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c=> (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c/4).toString(16));
 async function initRecvQa(){
-  const qa = document.getElementById('qaRecv'); const tok = getStaffToken();
-  if(!qa) return;
-  if(!tok){ qa.classList.add('hidden'); return; }
-  const r = await portalRpc('portal_stock_receive_info', { p_token: tok });
-  qa.classList.toggle('hidden', !(r && r.ok && r.allowed));
+  const qa = document.getElementById('qaRecv'); if(!qa) return;
+  const tok = getStaffToken();
+  qa.classList.toggle('hidden', !tok); if(!tok) return;
+  const r = await portalRpc('portal_stock_move_info', { p_token: tok });
+  let b = document.getElementById('qaRecvBadge'); const n = r && r.ok ? (r.incoming||[]).length : 0;
+  if(n){ if(!b){ b = document.createElement('div'); b.className = 'qbadge'; b.id = 'qaRecvBadge'; qa.appendChild(b); } b.textContent = String(n); } else if(b) b.remove();
+  // ลิงก์ "ดูรูป" จากข้อความ LINE: ?photos=2026-12-22 (ต้องล็อกอินก่อน)
+  const day = new URLSearchParams(location.search).get('photos');
+  if(day && /^\d{4}-\d{2}-\d{2}$/.test(day) && r && r.ok){ history.replaceState(null, '', location.pathname); openInfoOverlay('รูปที่ส่งแล้ว', '', 'stock-move'); mv = { info:r, view:'photos', day, month:day.slice(0,7) }; mvPhotos(); }
 }
-async function openRecv(){
-  openInfoOverlay('รับของเข้า', '<div class="hint">กำลังโหลด…</div>');
-  const r = await portalRpc('portal_stock_receive_info', { p_token: getStaffToken() });
-  if(!r || !r.ok){ document.getElementById('docsBody').innerHTML = '<div class="hint">โหลดไม่สำเร็จ ลองใหม่อีกครั้ง</div>'; return; }
-  if(!r.allowed){ document.getElementById('docsBody').innerHTML = '<div class="hint">ยังไม่ได้รับมอบหมายให้รับของเข้า — แจ้งฝ่ายบัญชี</div>'; return; }
-  recvSt = { info: r, branch: r.branch && r.branch !== 'Back Office' ? r.branch : '', supplier: '', note: '', invoice: null, lines: [{}], msg: '' };
-  renderRecv();
+async function openRecv(branch, keepMsg){
+  openInfoOverlay('รับเข้า/เบิกใช้', '<div class="hint">กำลังโหลด…</div>', 'stock-move');
+  const r = await portalRpc('portal_stock_move_info', { p_token: getStaffToken(), p_branch: branch || null });
+  if(!r || !r.ok){ mv = null; mvBody().innerHTML = `<div class="hint">${docEsc(r && r.error==='SESSION_EXPIRED' ? 'หมดเวลาการเข้าสู่ระบบ กรุณาเข้าใหม่' : 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง')}</div>`; return; }
+  mv = { info:r, view:'menu', msg: keepMsg||'' }; mvRender();
 }
-function recvFileToDataUrl(blob){ return new Promise((res, rej)=>{ const fr = new FileReader(); fr.onload = ()=> res(String(fr.result)); fr.onerror = rej; fr.readAsDataURL(blob); }); }
-async function recvUpload(blob){
-  const path = `${recvSt.info.date}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
-  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/stock-receive-photos/${path}`, {
-    method:'POST', headers:{ apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': blob.type || 'image/jpeg', 'x-upsert':'false' }, body: blob });
-  if(!res.ok){ console.error('recv upload', res.status, await res.text().catch(()=> '')); return null; }
-  return path;
+const mvBack = ()=>{ if(!mv) return; if(mv.view==='review'){ mv.view='form'; mvRender(); return; } if(!mvLeaveOk()) return; openRecv(mv.info.branch); };
+function mvHead(title, back){ docsSetHead(title, back); }
+function mvRender(){
+  if(!mv || !mvBody()) return;
+  ({ menu:mvMenu, form:mvForm, review:mvReview, sent:mvSent, day:mvDay, photos:mvPhotos }[mv.view])();
 }
-function renderRecv(){
-  const s = recvSt, body = document.getElementById('docsBody'); if(!body || !s) return;
-  const items = s.info.items || [];
-  const opt = (sel) => `<option value="">— เลือกสินค้าในระบบ —</option>` + items.map(i=> `<option value="${docEsc(i.id)}" ${i.id===sel?'selected':''}>${docEsc(i.name)}</option>`).join('');
-  const lineHtml = s.lines.map((L, k)=>{
-    const ph = (side, label) => {
-      const p = L[side], busy = L[side==='front'?'busyF':'busyB'];
-      return `<label class="btn ${p?'ghost':''} sm" style="margin:0;">${busy?'กำลังส่ง…':(p?label+' (ถ่ายใหม่)':label)}<input type="file" accept="image/*" capture="environment" data-recvphoto="${k}:${side}" style="display:none;"></label>`;
-    };
-    return `<div class="docrow" style="cursor:default;">
-      <div class="t">รายการที่ ${k+1}${s.lines.length>1?` <a href="#" data-recvdel="${k}" style="font-size:12px;color:#B91C1C;margin-left:8px;">ลบ</a>`:''}</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${ph('front','รูปด้านหน้า (ชื่อ/ยี่ห้อ/จำนวน)')}${ph('back','รูปด้านหลัง (วันหมดอายุ/Lot)')}</div>
-      ${L.reading?'<div class="hint" style="margin-top:6px;">AI กำลังอ่านรูป…</div>':''}
-      ${L.aiMsg?`<div class="hint" style="margin-top:6px;color:${L.aiOk?'#15803D':'#B45309'};">${docEsc(L.aiMsg)}</div>`:''}
-      <label>สินค้า</label><select data-recvf="${k}:stock_item_id">${opt(L.stock_item_id||'')}</select>
-      ${!L.stock_item_id?`<input type="text" maxlength="200" placeholder="ไม่มีในรายการ: พิมพ์ชื่อสินค้า" value="${docEsc(L.item_text||'')}" data-recvf="${k}:item_text" style="margin-top:6px;">`:''}
-      <div style="display:flex;gap:6px;"><div style="flex:1;"><label>จำนวน</label><input type="number" inputmode="decimal" value="${L.qty??''}" data-recvf="${k}:qty"></div>
-        <div style="flex:1;"><label>หน่วย</label><input type="text" maxlength="50" value="${docEsc(L.unit||'')}" data-recvf="${k}:unit"></div></div>
-      <div style="display:flex;gap:6px;"><div style="flex:1;"><label>Lot</label><input type="text" maxlength="100" value="${docEsc(L.lot||'')}" data-recvf="${k}:lot"></div>
-        <div style="flex:1;"><label>วันหมดอายุ</label><input type="date" value="${docEsc(L.expiry||'')}" data-recvf="${k}:expiry"></div></div>
-    </div>`;
-  }).join('');
-  body.innerHTML = `<div class="hint">ถ่ายรูปสินค้าทุกรายการ (หน้า + หลัง) · AI ช่วยกรอก ตรวจให้ถูกก่อนส่ง · ส่งแล้วยังไม่เข้าสต็อก จนกว่าฝ่ายบัญชียืนยัน</div>
-    <label>สาขาที่รับของ</label><select id="recvBranch"><option value="">— เลือก —</option>${(s.info.branches||[]).map(b=>`<option value="${docEsc(b)}" ${b===s.branch?'selected':''}>${docEsc(b)}</option>`).join('')}</select>
-    <label>ผู้ขาย / บริษัท (ถ้ารู้)</label><input type="text" id="recvSupplier" maxlength="200" value="${docEsc(s.supplier||'')}">
-    <div style="display:flex;gap:6px;align-items:center;margin-top:8px;"><label class="btn ${s.invoice?'ghost':''} sm" style="margin:0;">${s.invoiceBusy?'กำลังส่ง…':(s.invoice?'ใบส่งของ (ถ่ายใหม่)':'ถ่ายรูปใบส่งของ (ถ้ามี)')}<input type="file" accept="image/*" capture="environment" id="recvInvoice" style="display:none;"></label>${s.invoice?'<span class="hint" style="color:#15803D;">ถ่ายแล้ว</span>':''}</div>
-    <div style="margin-top:10px;">${lineHtml}</div>
-    <button class="btn ghost sm" id="recvAdd" style="margin-top:4px;">+ เพิ่มรายการ</button>
-    <label>หมายเหตุ (ถ้ามี)</label><input type="text" id="recvNote" maxlength="500" value="${docEsc(s.note||'')}">
-    <button class="btn" id="recvSubmit" style="margin-top:12px;">ส่งรายการรับของ</button>
-    <div class="msg" id="recvMsg">${docEsc(s.msg||'')}</div>
-    ${(s.info.recent||[]).length?`<div class="sectitle" style="margin-top:16px;">ที่ส่งล่าสุด</div>`+(s.info.recent||[]).map(x=>`<div class="docrow" style="cursor:default;"><div class="t">สาขา${docEsc(x.branch)} · ${x.lines} รายการ<span class="st ${x.status==='pending'?'p':x.status==='received'?'s':'r'}">${x.status==='pending'?'รอบัญชียืนยัน':x.status==='received'?'รับเข้าแล้ว':'ไม่รับ'}</span></div><div class="m">${new Date(x.submitted_at).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${x.gr_no?' · '+docEsc(x.gr_no):''}${x.review_note?' · '+docEsc(x.review_note):''}</div></div>`).join(''):''}`;
-  bindRecv();
+function mvMenu(){
+  const s = mv, i = s.info; mvHead('รับเข้า/เบิกใช้', false);
+  const mine = (i.today||[]).filter(r=> r.status!=='rejected'), wait = mine.filter(r=> !r.shared_at);
+  const count = a=> a.reduce((n,r)=> n + (r.lines||[]).length, 0);
+  const big = (k, t, sub, n, hot)=> `<button type="button" class="mvbig${hot?' hot':''}" data-mvgo="${k}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MV_ICON[k]}</svg><span><b>${t}</b><small>${sub}</small></span>${n?`<i>${n}</i>`:''}</button>`;
+  mvBody().innerHTML = `<label style="margin-top:0;">สาขา</label><select id="mvBranch"><option value="">— เลือกสาขา —</option>${(i.branches||[]).map(b=>`<option ${b===i.branch?'selected':''}>${docEsc(b)}</option>`).join('')}</select>
+    ${s.msg?`<div class="msg err" role="alert">${docEsc(s.msg)}</div>`:''}
+    ${i.branch?`<div class="mvgh" style="color:#166534;">ของเข้า</div>${big('receive','รับของเข้า','ของจากผู้ขาย หรือพัสดุออนไลน์')}${big('transfer_in','รับโอนข้ามสาขา',(i.incoming||[]).length?'ของที่สาขาอื่นส่งมา รอรับอยู่':'ตอนนี้ไม่มีของรอรับ',(i.incoming||[]).length)}
+    <div class="mvgh" style="color:#9A3412;">ของออก</div>${big('transfer_out','โอนออกข้ามสาขา','ส่งของออกจากสาขานี้')}${big('issue','เบิกใช้ทั่วไป','ของใช้ในสาขา ไม่ใช่ของที่ใช้กับลูกค้า')}
+    <div class="mvgh" style="color:#6b6470;">ดูและสรุป</div>${big('photos','รูปที่ส่งแล้ว','รูปรับ เบิก โอน ของสาขาตัวเอง')}${big('day','สรุปส่งกลุ่มก่อนกลับบ้าน',mine.length?(wait.length?`วันนี้ ${count(mine)} รายการ ยังไม่ได้ส่ง ${count(wait)}`:`ส่งแล้วโดย ${docEsc(mine[mine.length-1].shared_by||'-')}`):'วันนี้ยังไม่มีรายการ',0,wait.length>0)}
+    ${mine.length||(i.today||[]).length?`<div class="mvgh" style="color:#6b6470;">วันนี้ของสาขานี้</div>`+(i.today||[]).slice().reverse().map(r=>`<div class="docrow" style="cursor:default;"><div class="t">${MV_KIND[r.kind]}${r.to_branch?' > '+docEsc(r.to_branch):''}${r.from_branch?' จาก'+docEsc(r.from_branch):''} · ${(r.lines||[]).length} รายการ<span class="st ${r.status==='pending'?'p':r.status==='received'?'s':'r'}">${r.status==='pending'?'รอบัญชีตรวจ':r.status==='received'?'บัญชียืนยันแล้ว':'ไม่รับ'}</span></div><div class="m">${docEsc(r.by||'-')} · ${mvHm(r.at)} น.${r.review_note?' · '+docEsc(r.review_note):''}</div></div>`).join(''):''}`:'<div class="hint" style="margin-top:10px;">เลือกสาขาก่อน</div>'}`;
+  document.getElementById('mvBranch').onchange = e=> openRecv(e.target.value);
+  mvBody().querySelectorAll('[data-mvgo]').forEach(b=> b.onclick = ()=> mvStart(b.dataset.mvgo));
 }
-function bindRecv(){
-  const s = recvSt, body = document.getElementById('docsBody'); if(!body) return;
-  const g = id => document.getElementById(id);
-  g('recvBranch').onchange = e=> s.branch = e.target.value;
-  g('recvSupplier').oninput = e=> s.supplier = e.target.value;
-  g('recvNote').oninput = e=> s.note = e.target.value;
-  g('recvAdd').onclick = ()=>{ s.lines.push({}); renderRecv(); };
-  g('recvInvoice').onchange = async e=>{ const f = e.target.files && e.target.files[0]; if(!f) return; s.invoiceBusy = true; renderRecv();
-    const p = await recvUpload(await shrinkImage(f, 1600, 0.8)); s.invoiceBusy = false; if(p) s.invoice = p; else s.msg = 'ส่งรูปใบส่งของไม่สำเร็จ'; renderRecv(); };
-  body.querySelectorAll('[data-recvdel]').forEach(a=> a.onclick = e=>{ e.preventDefault(); s.lines.splice(Number(a.dataset.recvdel), 1); renderRecv(); });
-  body.querySelectorAll('[data-recvf]').forEach(inp=>{
-    const [k, f] = inp.dataset.recvf.split(':');
-    const ev = inp.tagName === 'SELECT' ? 'onchange' : 'oninput';
-    inp[ev] = ()=>{ s.lines[Number(k)][f] = inp.value; if(f === 'stock_item_id'){ const it = (s.info.items||[]).find(i=> i.id===inp.value); if(it && !s.lines[Number(k)].unit) s.lines[Number(k)].unit = it.unit || ''; renderRecv(); } };
-  });
-  body.querySelectorAll('[data-recvphoto]').forEach(inp=> inp.onchange = ()=>{ const [k, side] = inp.dataset.recvphoto.split(':'); recvPhoto(Number(k), side, inp.files && inp.files[0]); });
-  g('recvSubmit').onclick = submitRecv;
+function mvStart(k){
+  if(k==='day'){ mv.view='day'; mvRender(); return; }
+  if(k==='photos'){ mv.view='photos'; mv.month = mv.info.date.slice(0,7); mv.day=''; mvRender(); return; }
+  Object.assign(mv, { view:'form', kind:k, op:mvUuid(), lines: k==='transfer_in'?[]:[{}], to:'', src:null, note:'', reason:'ใช้ในสาขา', extra:null, msg:'' });
+  if(k==='transfer_in' && (mv.info.incoming||[]).length===1) mvPickIn(mv.info.incoming[0].src); else mvRender();
 }
-async function recvPhoto(k, side, file){
-  const s = recvSt; if(!file || !s) return;
-  const L = s.lines[k]; const bk = side==='front'?'busyF':'busyB';
-  L[bk] = true; s.msg = ''; renderRecv();
-  const blob = await shrinkImage(file, 1600, 0.8);
-  const p = await recvUpload(blob);
-  L[bk] = false;
-  if(!p){ s.msg = 'ส่งรูปไม่สำเร็จ ลองถ่ายใหม่'; renderRecv(); return; }
-  L[side] = p; L[side+'Data'] = await recvFileToDataUrl(blob).catch(()=> null);
-  renderRecv();
-  if(L.front && L.back && L.frontData && L.backData) recvAiRead(k);
+function mvPickIn(src){ const d = mv.info.incoming.find(x=> x.src===src); if(!d) return; mv.src = src; mv.inc = d; mv.lines = d.lines.map(l=> ({ src_line:l.src_line, name:l.name, unit:l.unit, sent:l.qty, qty:'' })); mvRender(); }
+const mvItem = id => (mv.info.items||[]).find(i=> i.id===id);
+const mvFind = q => { const w = String(q||'').trim().toLowerCase().split(/\s+/).filter(Boolean); return (mv.info.items||[]).filter(x=> w.every(k=> x.name.toLowerCase().includes(k))); };
+const mvIsDrug = L => L.pick ? (mvItem(L.pick)||{}).grp==='drug' : L.type==='drug';
+const mvNeedExp = L => L.pick ? !!(mvItem(L.pick)||{}).exp : true;
+function mvShot(L, k, side, label){
+  const d = L[side+'Data'];
+  return `<button type="button" class="mvshot${d?' has':''}" data-mvshot="${k}:${side}" aria-label="ถ่ายรูป${label}">${d?`<img src="${d}" alt="รูป${label}">`:''}<span>${L.busy===side?'กำลังส่ง…':d?'ถ่ายใหม่':'ถ่าย'+label}</span></button>`;
 }
-async function recvAiRead(k){
-  const s = recvSt, L = s.lines[k]; if(!L) return;
-  L.reading = true; L.aiMsg = ''; renderRecv();
-  try{
-    const res = await fetch(RECV_AI_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ token: getStaffToken(), front: L.frontData, back: L.backData }) });
-    const j = await res.json().catch(()=> null);
-    if(!res.ok || !j || !j.ok){ L.aiOk = false; L.aiMsg = j && j.error === 'busy' ? 'AI มีคนใช้เยอะ — กรอกเองได้เลย' : 'AI อ่านไม่ได้ — กรอกเองได้เลย'; }
-    else {
-      if(j.stock_item_id && !L.stock_item_id) L.stock_item_id = j.stock_item_id;
-      if(!L.stock_item_id && !L.item_text) L.item_text = [j.brand, j.name].filter(Boolean).join(' ');
-      if(j.brand) L.brand = j.brand;
-      if(j.qty && !L.qty) L.qty = j.qty;
-      if(j.unit && !L.unit) L.unit = j.unit;
-      if(j.lot && !L.lot) L.lot = j.lot;
-      if(j.expiry && !L.expiry) L.expiry = j.expiry;
-      L.ai = { name:j.name, brand:j.brand, qty:j.qty, unit:j.unit, lot:j.lot, expiry:j.expiry, match:j.match_name };
-      L.aiOk = true; L.aiMsg = `AI กรอกให้แล้ว${j.match_name?' · จับคู่: '+j.match_name:' · ไม่พบในรายการ เลือก/พิมพ์เอง'} — ตรวจให้ถูกก่อนส่ง`;
-    }
-  }catch(e){ L.aiOk = false; L.aiMsg = 'AI อ่านไม่ได้ — กรอกเองได้เลย'; }
-  L.reading = false; renderRecv();
+function mvPickHtml(L, k){
+  if(L.finding) return `<label>ค้นหาสินค้าในระบบ</label><input type="text" data-mvq="${k}" placeholder="พิมพ์คีย์เวิร์ด เช่น hutox" value="${docEsc(L.q||'')}" autocomplete="off"><div class="mvlist" id="mvlist-${k}">${mvListHtml(L,k)}</div>${mv.kind==='receive'?`<button type="button" class="mvlk" data-mvnew="${k}">ไม่มีในรายการ ส่งเป็นของใหม่</button>`:''}`;
+  if(L.pick) return `<div class="mvsel"><b>${docEsc((mvItem(L.pick)||{}).name||'')}</b><button type="button" class="mvlk" data-mvfind="${k}">เปลี่ยน</button></div>`;
+  if(L.isNew) return `<div style="margin-top:10px;"><span class="mvtag">ของใหม่ ไม่พบใบสั่งซื้อ</span></div><label>ชื่อบนกล่อง${L.aiDone?' (AI อ่านให้ แก้ได้)':''}</label><input type="text" maxlength="200" data-mvf="${k}:item_text" value="${docEsc(L.item_text||'')}" placeholder="ชื่อตามกล่อง"><button type="button" class="mvlk" data-mvfind="${k}">น่าจะมีในระบบ ค้นหาเอง</button>
+    <label>ประเภท</label><select data-mvf="${k}:type"><option value="">— เลือก —</option>${[['drug','ยา / เวชภัณฑ์'],['cream','ครีม / เซรั่ม'],['general','ของใช้ทั่วไป']].map(([v,t])=>`<option value="${v}" ${L.type===v?'selected':''}>${t}</option>`).join('')}</select>`;
+  if((L.cands||[]).length) return `<div class="mvask"><b>${mv.kind==='receive'?'AI คิดว่าเป็นรายการนี้ ใช่มั้ย':'AI แนะนำรายการนี้ ใช่มั้ย'}</b>${L.cands.map((c,i)=>`<button type="button" class="${i?'':'y'}" data-mvpick="${k}:${docEsc(c.id)}">${i?'':'ใช่ '}${docEsc(c.name)}</button>`).join('')}<button type="button" class="mvlk" data-mvfind="${k}">ไม่ใช่ทั้งหมด ค้นหาเอง</button></div>`;
+  return L.front ? `<button type="button" class="btn ghost sm" style="margin-top:10px;" data-mvfind="${k}">ค้นหาสินค้าเอง</button>` : '';
 }
-async function submitRecv(){
-  const s = recvSt;
-  if(!s.branch){ s.msg = 'เลือกสาขาที่รับของ'; renderRecv(); return; }
-  const bad = [];
-  s.lines.forEach((L, k)=>{
-    if(!L.front || !L.back) bad.push(`รายการที่ ${k+1}: ถ่ายรูปหน้าและหลัง`);
-    else if(!L.stock_item_id && !String(L.item_text||'').trim()) bad.push(`รายการที่ ${k+1}: เลือกหรือพิมพ์ชื่อสินค้า`);
-    else if(!(Number(L.qty) > 0)) bad.push(`รายการที่ ${k+1}: ใส่จำนวน`);
-  });
-  if(bad.length){ s.msg = bad.slice(0,3).join(' · '); renderRecv(); return; }
-  const btn = document.getElementById('recvSubmit'); if(btn){ btn.disabled = true; btn.textContent = 'กำลังส่ง…'; }
-  const res = await portalRpc('portal_stock_receive_submit', { p_token: getStaffToken(), p_report: {
-    branch: s.branch, supplier: s.supplier, note: s.note, invoice_path: s.invoice,
-    lines: s.lines.map(L=> ({ stock_item_id: L.stock_item_id || null, item_text: L.stock_item_id ? null : L.item_text, brand: L.brand || null, qty: Number(L.qty), unit: L.unit || null, lot: L.lot || null, expiry_date: L.expiry || null, front_path: L.front, back_path: L.back, ai: L.ai || null })) } });
-  if(!res || !res.ok){
-    let why = { NOT_ALLOWED:'ยังไม่ได้รับมอบหมาย', NO_BRANCH:'เลือกสาขา', SESSION_EXPIRED:'กรุณาเข้าสู่ระบบใหม่' }[res && res.error] || '';
-    if(!why && res && res.detail){ try{ why = JSON.parse(res.detail).message || ''; }catch(_){} }
-    s.msg = 'ส่งไม่สำเร็จ: ' + (why || 'ลองใหม่อีกครั้ง'); renderRecv(); return;
+const mvListHtml = (L,k)=>{ const a = mvFind(L.q); return a.slice(0,40).map(x=>`<button type="button" data-mvpick="${k}:${docEsc(x.id)}">${docEsc(x.name)}</button>`).join('') + (a.length>40?`<div class="hint" style="padding:8px;">มีอีก ${a.length-40} รายการ พิมพ์เพิ่มเพื่อค้นหา</div>`:'') || '<div class="hint" style="padding:10px;">ไม่พบชื่อนี้ในระบบ</div>'; };
+function mvForm(){
+  const s = mv, k0 = s.kind; mvHead(`${MV_KIND[k0]} · สาขา${s.info.branch}`, true);
+  let h = '';
+  if(k0==='transfer_in'){
+    const inc = s.info.incoming||[];
+    if(!s.src) h = inc.length ? '<div class="hint">เลือกใบที่ได้รับของแล้ว</div>'+inc.map(d=>`<button type="button" class="mvbig" data-mvin="${docEsc(d.src)}"><span><b>จากสาขา${docEsc(String(d.from||'').replace(/^สาขา\s*/,''))}</b><small>ส่งเมื่อ ${new Date(d.at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${d.by?' โดย '+docEsc(d.by):''}<br>${d.lines.map(l=> docEsc(l.name)+' '+mvNum(l.qty)).join(' · ')}</small></span></button>`).join('') : '<div class="empty">ตอนนี้ไม่มีของรอรับ<br>ถ้าได้รับของแล้วแต่ไม่ขึ้นที่นี่ ให้สาขาต้นทางกดโอนออกในแอปก่อน</div>';
+    else h = `<div class="hint">จากสาขา${docEsc(String(s.inc.from||'').replace(/^สาขา\s*/,''))} · นับของจริงแล้วใส่จำนวน ไม่ได้รับให้ใส่ 0</div>`
+      + s.lines.map((L,k)=>`<div class="mvc"><b>${k+1}. ${docEsc(L.name)}</b><label>จำนวนที่ได้รับจริง${L.unit?' ('+docEsc(L.unit)+')':''}</label><input type="number" inputmode="decimal" min="0" data-mvf="${k}:qty" value="${docEsc(L.qty)}" placeholder="นับเอง"></div>`).join('')
+      + `<div class="mvc"><b>รูปของที่ได้รับ</b><div class="mvshots">${mvShot(s.extra||{}, 'x', 'front', 'ของที่ได้รับ')}</div></div>`;
+  } else {
+    if(k0==='transfer_out') h += `<label style="margin-top:0;">ส่งไปสาขา</label><select id="mvTo"><option value="">— เลือกสาขาปลายทาง —</option>${s.info.branches.filter(b=> b!==s.info.branch).map(b=>`<option ${b===s.to?'selected':''}>${docEsc(b)}</option>`).join('')}</select>`;
+    if(k0==='issue') h += '<div class="mvwarn">ยาและของที่ใช้กับลูกค้า ไม่ต้องเบิกที่นี่ ให้ใส่ในฟอร์มบันทึก OPD</div>';
+    h += s.lines.map((L,k)=>{
+      const unit = L.pick ? (mvItem(L.pick)||{}).unit : '';
+      return `<div class="mvc"><div style="display:flex;"><b>รายการที่ ${k+1}</b>${s.lines.length>1?`<button type="button" class="mvlk" style="margin-left:auto;color:#B91C1C;" data-mvdel="${k}">ลบ</button>`:''}</div>
+        <div class="mvshots">${mvShot(L,k,'front',k0==='receive'?'ด้านหน้า':'สินค้า')}${k0==='receive'?mvShot(L,k,'back','ด้านหลัง (Lot/วันหมดอายุ)'):''}</div>
+        ${L.reading?'<div class="hint" style="margin:8px 0 0;">AI กำลังอ่านรูป…</div>':L.aiMsg?`<div class="hint" style="margin:8px 0 0;color:#B45309;">${docEsc(L.aiMsg)}</div>`:''}
+        ${mvPickHtml(L,k)}
+        ${k0==='receive' && (L.pick||L.isNew) ? `${L.no_lot?'':`<div class="mvtwo"><div><label>Lot</label><input type="text" maxlength="100" data-mvf="${k}:lot" value="${docEsc(L.lot||'')}"></div><div><label>วันหมดอายุ${mvNeedExp(L)?'':' (ถ้ามี)'}</label><input type="date" data-mvf="${k}:expiry" value="${docEsc(L.expiry||'')}"></div></div>`}
+          ${mvIsDrug(L)?'<div class="hint" style="margin:6px 0 0;">เป็นยา ต้องใส่ Lot และวันหมดอายุ</div>':`<label class="mvchk"><input type="checkbox" data-mvnolot="${k}" ${L.no_lot?'checked':''}> บนกล่องไม่มี Lot / วันหมดอายุ</label>`}`:''}
+        ${L.pick||L.isNew?`<div class="mvtwo"><div><label>${k0==='receive'?'จำนวนที่นับได้จริง':k0==='issue'?'จำนวนที่เบิก':'จำนวนที่ส่ง'}</label><input type="number" inputmode="decimal" min="0" data-mvf="${k}:qty" value="${docEsc(L.qty??'')}" placeholder="นับเอง"></div><div><label>หน่วย</label>${k0==='receive'?`<input type="text" maxlength="50" data-mvf="${k}:unit" value="${docEsc(L.unit||'')}">`:`<div class="mvunit">${docEsc(unit||'-')}</div>`}</div></div>`:''}
+      </div>`; }).join('') + '<button type="button" class="btn ghost" style="width:100%;" id="mvAdd">+ ถ่ายรูปรายการต่อไป</button>';
+    if(k0==='receive') h += `<div class="mvc" style="margin-top:10px;"><b>รูปเพิ่ม ถ้ามี</b><div class="hint" style="margin:4px 0 0;">ใบปะหน้าพัสดุ หรือใบส่งของ ช่วยให้บัญชีหาผู้สั่งได้เร็วขึ้น</div><div class="mvshots">${mvShot(s.extra||{}, 'x', 'front', 'ใบส่งของ/พัสดุ')}</div></div>`;
+    if(k0==='issue') h += `<label>เหตุผล</label><select id="mvReason">${['ใช้ในสาขา','ของเสีย / หมดอายุ','อื่นๆ'].map(x=>`<option ${x===s.reason?'selected':''}>${x}</option>`).join('')}</select>`;
   }
-  try{ await logAudit('stock_receive', 'stock', String(res.id), `ส่งรายการรับของเข้า สาขา${s.branch} ${res.lines} รายการ (รอบัญชียืนยัน)`); }catch(_){}
-  await openRecv();
-  if(recvSt){ recvSt.msg = `ส่งแล้ว ${res.lines} รายการ · รอฝ่ายบัญชียืนยัน`; renderRecv(); }
+  if(k0!=='transfer_in' || s.src) h += `<label>หมายเหตุ${k0==='transfer_in'?' ถ้าของขาดหรือเสียหาย':' (ถ้ามี)'}</label><input type="text" id="mvNote" maxlength="500" value="${docEsc(s.note||'')}"><div class="msg err" id="mvMsg" role="alert">${docEsc(s.msg||'')}</div><button type="button" class="btn" style="width:100%;margin-top:12px;min-height:48px;" id="mvNext">ตรวจข้อมูลก่อนส่ง</button>`;
+  mvBody().innerHTML = h; mvBind();
+}
+function mvBind(){
+  const s = mv, b = mvBody(), on = (sel, ev, fn)=> b.querySelectorAll(sel).forEach(e=> e[ev] = ()=> fn(e)), g = id=> document.getElementById(id);
+  on('[data-mvin]','onclick', e=> mvPickIn(e.dataset.mvin));
+  on('[data-mvshot]','onclick', e=>{ const [k,side] = e.dataset.mvshot.split(':'); mvShoot(k, side); });
+  on('[data-mvf]','oninput', e=>{ const [k,f] = e.dataset.mvf.split(':'); const L = s.lines[Number(k)]; L[f] = e.value; if(f==='type'){ if(L.type==='drug') L.no_lot = false; mvRender(); } });
+  on('[data-mvnolot]','onchange', e=>{ s.lines[Number(e.dataset.mvnolot)].no_lot = e.checked; mvRender(); });
+  on('[data-mvdel]','onclick', e=>{ s.lines.splice(Number(e.dataset.mvdel),1); mvRender(); });
+  on('[data-mvfind]','onclick', e=>{ const k = e.dataset.mvfind, L = s.lines[Number(k)]; Object.assign(L, { finding:true, q:'' }); mvRender(); const q = b.querySelector(`[data-mvq="${k}"]`); if(q) q.focus(); });
+  on('[data-mvnew]','onclick', e=>{ const L = s.lines[Number(e.dataset.mvnew)]; Object.assign(L, { finding:false, pick:null, isNew:true }); mvRender(); });
+  const bindPick = ()=> on('[data-mvpick]','onclick', e=>{ const [k,id] = e.dataset.mvpick.split(':'), L = s.lines[Number(k)], it = mvItem(id); Object.assign(L, { pick:id, isNew:false, finding:false, unit: it && it.unit || L.unit || '' }); if(mvIsDrug(L)) L.no_lot = false; mvRender(); });
+  bindPick();
+  on('[data-mvq]','oninput', e=>{ const k = Number(e.dataset.mvq); s.lines[k].q = e.value; g('mvlist-'+k).innerHTML = mvListHtml(s.lines[k], k); bindPick(); });
+  if(g('mvTo')) g('mvTo').onchange = e=> s.to = e.target.value;
+  if(g('mvReason')) g('mvReason').onchange = e=> s.reason = e.target.value;
+  if(g('mvNote')) g('mvNote').oninput = e=> s.note = e.target.value;
+  if(g('mvAdd')) g('mvAdd').onclick = ()=>{ s.lines.push({}); mvRender(); mvShoot(String(s.lines.length-1),'front'); };
+  if(g('mvNext')) g('mvNext').onclick = ()=>{ const bad = mvCheck(); if(bad.length){ s.msg = bad.slice(0,3).join(' · '); g('mvMsg').textContent = s.msg; return; } s.msg=''; s.view='review'; mvRender(); document.querySelector('#docsOverlay .modal').scrollTop = 0; };
+}
+function mvShoot(k, side){
+  const s = mv; const L = k==='x' ? (s.extra = s.extra || {}) : s.lines[Number(k)]; if(!L || L.busy) return;
+  const what = side==='back' ? 'ถ่ายด้านหลัง ให้เห็น Lot และวันหมดอายุชัด ๆ' : k==='x' ? 'ถ่ายให้เห็นชัด ๆ' : 'ถ่ายให้เห็นชื่อสินค้าชัด ๆ';
+  openSimplePhotoCamera('environment', what, blob=> mvPhotoDone(s, L, k, side, blob));
+}
+async function mvUpload(s, blob){
+  const path = `${s.info.date}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+  try{
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/stock-receive-photos/${path}`, { method:'POST', headers:{ apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type':'image/jpeg', 'x-upsert':'false' }, body: blob });
+    if(res.ok) return path; console.error('stock photo upload', res.status, await res.text().catch(()=> ''));
+  }catch(e){ console.error('stock photo upload', e); }
+  return null;
+}
+const mvDataUrl = blob=> new Promise((res, rej)=>{ const fr = new FileReader(); fr.onload = ()=> res(String(fr.result)); fr.onerror = rej; fr.readAsDataURL(blob); });
+async function mvPhotoDone(s, L, k, side, raw){
+  if(!raw || mv!==s) return;
+  L.busy = side; s.msg = ''; mvRender();
+  const blob = await shrinkImage(raw, 1600, 0.8); const p = await mvUpload(s, blob); const d = p ? await mvDataUrl(blob).catch(()=> null) : null;
+  L.busy = null; if(mv!==s) return;
+  if(!p){ s.msg = 'ส่งรูปไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วถ่ายใหม่'; mvRender(); return; }
+  L[side] = p; L[side+'Data'] = d; mvRender();
+  if(k!=='x' && L.frontData && (s.kind!=='receive' || L.backData)) mvAi(s, L);
+}
+async function mvAi(s, L){
+  const seq = L.seq = (L.seq||0)+1; L.reading = true; L.aiMsg = ''; mvRender();
+  let j = null;
+  try{ const res = await fetch(MV_ERP+'stock-receive-ai', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ token:getStaffToken(), front:L.frontData, back:s.kind==='receive'?L.backData:null }) }); j = await res.json().catch(()=> null); if(!res.ok && !(j&&j.error)) j = null; }catch(e){ j = null; }
+  if(L.seq!==seq || mv!==s) return;
+  L.reading = false;
+  if(!j || !j.ok){ L.aiMsg = j && j.error==='busy' ? 'AI มีคนใช้เยอะ ค้นหาและกรอกเองได้เลย' : 'AI อ่านไม่ได้ ค้นหาและกรอกเองได้เลย'; }
+  else {
+    L.aiDone = true; L.ai = { name:j.name, brand:j.brand, qty:j.qty, unit:j.unit, lot:j.lot, expiry:j.expiry, match:j.match_name, type:j.type };
+    L.cands = (j.candidates||[]).filter(c=> mvItem(c.id));
+    if(!L.cands.length && j.stock_item_id && mvItem(j.stock_item_id)) L.cands = [mvItem(j.stock_item_id)];
+    if(j.brand) L.brand = j.brand;
+    if(!L.item_text) L.item_text = j.name ? (j.brand && !j.name.toLowerCase().includes(j.brand.toLowerCase()) ? j.brand+' ' : '')+j.name : '';
+    if(!L.type) L.type = j.type || ''; if(!L.lot) L.lot = j.lot || ''; if(!L.expiry) L.expiry = j.expiry || ''; if(!L.unit) L.unit = j.unit || '';
+    if(!L.pick && !L.cands.length){ if(s.kind==='receive') L.isNew = true; else L.aiMsg = 'AI ไม่พบชื่อใกล้เคียง ค้นหาเองได้เลย'; }
+  }
+  if(mv.view==='form') mvRender();
+}
+function mvCheck(){
+  const s = mv, bad = [];
+  if(s.lines.some(L=> L.busy) || (s.extra && s.extra.busy)) return ['รอส่งรูปให้เสร็จก่อน'];
+  if(s.kind==='transfer_out' && !s.to) bad.push('เลือกสาขาปลายทาง');
+  s.lines.forEach((L,k)=>{
+    const n = `รายการที่ ${k+1}: `, q = Number(L.qty), has = L.qty!=null && String(L.qty).trim()!=='' && Number.isFinite(q);
+    if(has && Math.abs(q*1000 - Math.round(q*1000)) > 1e-6) { bad.push(n+'ทศนิยมไม่เกิน 3 ตำแหน่ง'); return; }
+    if(s.kind==='transfer_in'){ if(!has || q<0) bad.push(n+'ใส่จำนวนที่ได้รับ'); return; }
+    if(!L.front) bad.push(n+'ถ่ายรูปสินค้า');
+    else if(s.kind==='receive' && !L.back) bad.push(n+'ถ่ายรูปด้านหลัง');
+    else if(L.reading) bad.push(n+'รอ AI อ่านรูปก่อน');
+    else if(!L.pick && !(s.kind==='receive' && L.isNew && !L.finding)) bad.push(n+'เลือกชื่อสินค้า');
+    else if(!L.pick && !String(L.item_text||'').trim()) bad.push(n+'ใส่ชื่อบนกล่อง');
+    else if(!L.pick && !L.type) bad.push(n+'เลือกประเภท');
+    else if(s.kind==='receive' && !L.no_lot && !String(L.lot||'').trim()) bad.push(n+'ใส่ Lot'+(mvIsDrug(L)?'':' หรือติ๊กว่าบนกล่องไม่มี'));
+    else if(s.kind==='receive' && !L.no_lot && mvNeedExp(L) && !L.expiry) bad.push(n+'ใส่วันหมดอายุ'+(mvIsDrug(L)?'':' หรือติ๊กว่าบนกล่องไม่มี'));
+    else if(!has || q<=0) bad.push(n+'ใส่จำนวน');
+  });
+  if(s.kind==='transfer_in' && !(s.extra && s.extra.front)) bad.push('ถ่ายรูปของที่ได้รับ อย่างน้อย 1 รูป');
+  return bad;
+}
+const mvLineName = L => L.name || (L.pick ? (mvItem(L.pick)||{}).name : L.item_text) || '-';
+const mvLineUnit = L => mv.kind==='receive' ? (L.unit||'') : mv.kind==='transfer_in' ? (L.unit||'') : ((mvItem(L.pick)||{}).unit||'');
+function mvReview(){
+  const s = mv; mvHead('ตรวจข้อมูลก่อนส่ง', true);
+  const drop = s.kind==='transfer_in';
+  mvBody().innerHTML = `<div class="hint">เทียบกับของจริงทีละรายการ ถ้าผิดกดแก้ไข</div>
+    <div class="mvc"><b>${MV_KIND[s.kind]}</b><div class="hint" style="margin:3px 0 0;">สาขา${docEsc(s.info.branch)}${s.kind==='transfer_out'?' > สาขา'+docEsc(s.to):''}${drop?' · จากสาขา'+docEsc(String(s.inc.from).replace(/^สาขา\s*/,'')):''}${s.kind==='issue'?' · '+docEsc(s.reason):''}${s.note?'<br>หมายเหตุ: '+docEsc(s.note):''}</div></div>
+    ${s.lines.map((L,k)=>{ const d = drop ? Number(L.qty)-Number(L.sent) : 0; return `<div class="mvc" style="display:flex;gap:10px;">${L.frontData?`<img src="${L.frontData}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none;">`:''}<div style="min-width:0;flex:1;"><b>${k+1}. ${docEsc(mvLineName(L))}</b>${!drop && !L.pick?'<br><span class="mvtag">ของใหม่ ไม่พบใบสั่งซื้อ</span>':''}
+      ${s.kind==='receive'?`<div class="hint" style="margin:3px 0 0;">${L.no_lot?'บนกล่องไม่มี Lot / วันหมดอายุ':'Lot '+docEsc(L.lot)+(L.expiry?'<br>หมดอายุ '+mvBE(L.expiry):'')}</div>`:''}
+      ${drop?`<div style="margin-top:3px;${d?'color:#B91C1C;font-weight:700;':''}">ส่งมา ${mvNum(L.sent)} · ได้รับ ${mvNum(L.qty)}${d<0?' · ขาด '+mvNum(-d):d>0?' · เกิน '+mvNum(d):''}</div>`:`<div style="font-size:18px;font-weight:700;">${mvNum(L.qty)} ${docEsc(mvLineUnit(L))}</div>`}</div></div>`; }).join('')}
+    <button type="button" class="btn ghost" style="width:100%;" id="mvEdit">แก้ไข</button>
+    <div class="msg err" id="mvMsg" role="alert">${docEsc(s.msg||'')}</div>
+    <button type="button" class="btn" style="width:100%;margin-top:10px;min-height:52px;" id="mvSend" ${s.sending?'disabled':''}>${s.sending?'กำลังส่ง…':drop?'ยืนยันว่าได้รับของ ส่งให้บัญชี':'ยืนยันข้อมูลนี้ตาม AI ส่งให้บัญชี'}</button>`;
+  document.getElementById('mvEdit').onclick = mvBack; document.getElementById('mvSend').onclick = mvSend;
+}
+async function mvSend(){
+  const s = mv; if(s.sending) return; s.sending = true; s.msg=''; mvRender();
+  const res = await portalRpc('portal_stock_move_submit', { p_token:getStaffToken(), p_report:{ kind:s.kind, op:s.op, branch:s.info.branch, to_branch:s.kind==='transfer_out'?s.to:null, src:s.src, note:s.note, reason:s.kind==='issue'?s.reason:null, invoice_path:s.extra && s.extra.front || null,
+    lines: s.lines.map(L=> s.kind==='transfer_in' ? { src_line:L.src_line, qty:String(Number(L.qty)) } : { stock_item_id:L.pick||null, item_text:L.pick?null:L.item_text, item_type:L.pick?null:L.type, brand:L.brand||null, qty:String(Number(L.qty)), unit:L.unit||null, lot:L.no_lot?null:(L.lot||null), expiry_date:L.no_lot?null:(L.expiry||null), no_lot:!!L.no_lot, front_path:L.front, back_path:L.back||null, ai:L.ai||null }) } });
+  if(mv!==s) return; s.sending = false;
+  if(!res || !res.ok){
+    let why = { SESSION_EXPIRED:'หมดเวลาการเข้าสู่ระบบ กรุณาเข้าใหม่', NO_BRANCH:'เลือกสาขา', NETWORK:'เชื่อมต่อไม่ได้ กดส่งอีกครั้งได้เลย รายการไม่ซ้ำ' }[res && res.error] || '';
+    if(!why && res && res.detail){ try{ why = JSON.parse(res.detail).message || ''; }catch(_){} }
+    s.msg = 'ส่งไม่สำเร็จ: ' + (why || 'ลองใหม่อีกครั้ง'); mvRender(); return;
+  }
+  try{ await logAudit('stock_move', 'stock', String(res.id), `ส่ง${MV_KIND[s.kind]} สาขา${s.info.branch} ${s.lines.length} รายการ (รอบัญชีตรวจ)`); }catch(_){}
+  s.view = 'sent'; s.at = new Date().toISOString(); mvRender(); initRecvQa().catch(()=>{});
+}
+const MV_APP = 'https://arana-aesthetic.github.io/teletest-arana-time/teletest-arana-time.html';
+const mvPhotoLink = d => `${MV_APP}?photos=${d}`;
+function mvOneText(){
+  const s = mv, d = s.info.date;
+  const top = { receive:'รับของเข้า', issue:'เบิกใช้ทั่วไป', transfer_out:'โอนของไปสาขาอื่น', transfer_in:'รับโอนข้ามสาขา' }[s.kind];
+  const place = s.kind==='transfer_out' ? `สาขา${s.info.branch} > สาขา${s.to}` : s.kind==='transfer_in' ? `สาขา${String(s.inc.from).replace(/^สาขา\s*/,'')} > สาขา${s.info.branch}` : `สาขา${s.info.branch}`;
+  const rows = s.lines.map((L,k)=>{ const q = Number(L.qty), t = Number(L.sent); return `${k+1}. ${mvLineName(L)}  ` + (s.kind==='transfer_in' ? `ส่งมา ${mvNum(t)}  ได้รับ ${mvNum(q)}${q<t?`  ** ขาด ${mvNum(Math.round((t-q)*1000)/1000)}`:q>t?`  ** เกิน ${mvNum(Math.round((q-t)*1000)/1000)}`:''}` : `${mvNum(q)} ${mvLineUnit(L)}`) + (s.kind==='receive' && !L.pick ? '\n    ** ของใหม่ ไม่พบใบสั่งซื้อ ใครสั่งแจ้งบัญชีด้วยค่ะ' : ''); }).join('\n');
+  return `${top}\n${place}  ${mvBE(d)}  ${mvHm(s.at)} น.\nโดย ${s.info.name}\n\n${rows}\n\nรวม ${s.lines.length} รายการ  รอบัญชีตรวจ${s.kind==='transfer_out'?`\nสาขา${s.to} ได้รับของแล้วกดรับในแอปด้วยค่ะ`:''}\nดูรูป: ${mvPhotoLink(d)}  (ต้องเข้าระบบ)`;
+}
+function mvShareHtml(text, id){ return `<pre class="mvmsg">${docEsc(text)}</pre><button type="button" class="btn" style="width:100%;background:#06A94A;min-height:48px;" data-mvline="${id}">แชร์เข้ากลุ่มไลน์</button><button type="button" class="btn ghost" style="width:100%;margin-top:8px;" data-mvcopy="${id}">คัดลอกข้อความ</button>`; }
+function mvBindShare(texts, onShare){
+  mvBody().querySelectorAll('[data-mvline]').forEach(b=> b.onclick = ()=>{ window.open('https://line.me/R/share?text='+encodeURIComponent(texts[b.dataset.mvline]), '_blank'); if(onShare) onShare(b.dataset.mvline); });
+  mvBody().querySelectorAll('[data-mvcopy]').forEach(b=> b.onclick = async ()=>{ try{ await navigator.clipboard.writeText(texts[b.dataset.mvcopy]); b.textContent = 'คัดลอกแล้ว วางในไลน์ได้เลย'; if(onShare) onShare(b.dataset.mvcopy); }catch(e){ b.textContent = 'คัดลอกไม่ได้ กดค้างที่ข้อความแล้วคัดลอก'; } });
+}
+function mvSent(){
+  mvHead('ส่งให้บัญชีแล้ว', false); const t = mvOneText();
+  mvBody().innerHTML = `<div class="hint" style="color:#15803D;font-weight:700;">${MV_KIND[mv.kind]} ${mv.lines.length} รายการ · รอบัญชีตรวจ</div>${mvShareHtml(t,'one')}<button type="button" class="btn ghost" style="width:100%;margin-top:8px;" id="mvHome">ไม่แชร์ กลับหน้ารับเข้า/เบิกใช้</button><div class="hint" style="margin-top:10px;">ตอนเย็นส่งสรุปทั้งวันรวมทีเดียวได้ที่ "สรุปส่งกลุ่มก่อนกลับบ้าน"</div>`;
+  mvBindShare({ one:t }); document.getElementById('mvHome').onclick = ()=> openRecv(mv.info.branch);
+}
+function mvDayText(){
+  const i = mv.info, all = (i.today||[]).filter(r=> r.status!=='rejected'), sent = all.filter(r=> r.shared_at), fresh = all.filter(r=> !r.shared_at);
+  const count = a=> a.reduce((n,r)=> n + r.lines.length, 0), now = mvHm(new Date().toISOString());
+  const foot = `ผู้ส่งสรุป: ${i.name}  ${now} น.`, head = x=> `สรุปเบิก/รับของ ประจำวัน${x}\nสาขา${i.branch}  ${mvBE(i.date)}\n\n`;
+  if(!all.length) return head('') + `วันนี้ไม่มีรายการเบิก รับของ หรือโอน\n\n${foot}`;
+  const fix = sent.length && fresh.length, use = fix ? fresh : all, people = [];
+  use.forEach(r=>{ const id = r.who || r.by; let p = people.find(x=> x.id===id); if(!p) people.push(p = { id, by:r.by||'-', g:[] }); const t = r.kind==='transfer_out' ? `โอนไป${r.to_branch}` : r.kind==='transfer_in' ? `รับโอนจาก${r.from_branch}` : MV_KIND[r.kind]; let g = p.g.find(x=> x.t===t); if(!g) p.g.push(g = { t, l:[] }); g.l.push(...r.lines); });
+  const line = l=>{ const d = l.qty_sent==null ? 0 : Math.round((Number(l.qty_sent)-Number(l.qty))*1000)/1000; return `- ${l.name}  ${mvNum(l.qty)} ${l.unit||''}`.trimEnd() + (l.is_new?'\n    ** ของใหม่ ไม่พบใบสั่งซื้อ':'') + (d>0?`\n    ** ขาด ${mvNum(d)}`:d<0?`\n    ** เกิน ${mvNum(-d)}`:''); };
+  return head(fix?' (ฉบับแก้ไข)':'') + (fix?`เพิ่มหลังส่งสรุปรอบแรก ${count(fresh)} รายการ\n\n`:'') + people.map(p=> `${p.by}\n` + p.g.map(g=> `${g.t}\n${g.l.map(line).join('\n')}`).join('\n')).join('\n\n')
+    + `\n\n${fix?`รวมทั้งวัน ${count(all)} รายการ`:`รวม ${people.length} คน ${count(all)} รายการ`}\nดูรูปวันนี้: ${mvPhotoLink(i.date)}  (ต้องเข้าระบบ)\n${foot}`;
+}
+function mvOpdText(){
+  const i = mv.info, u = i.opd_use||[];
+  const sec = (g,t)=>{ const a = u.filter(x=> x.grp===g); return a.length ? `[ ${t} ] ${a.length} รายการ\n${a.map(x=> `- ${x.name}  ${mvNum(x.qty)} ${x.unit||''}`.trimEnd()).join('\n')}\n\n` : ''; };
+  return `สรุปเบิกตาม OPD ประจำวัน\nสาขา${i.branch}  ${mvBE(i.date)}\n\n` + (sec('drug','ยา')+sec('device','อุปกรณ์แพทย์')+sec('treatment','ของทรีทเมนท์') || 'วันนี้ยังไม่มีรายการเบิกตาม OPD\n\n') + `ข้อมูลจากระบบ ERP ณ ${mvHm(new Date().toISOString())} น.\nผู้ส่งสรุป: ${i.name}`;
+}
+function mvDay(){
+  const i = mv.info; mvHead(`สรุปวันนี้ · สาขา${i.branch}`, true);
+  const all = (i.today||[]).filter(r=> r.status!=='rejected'), last = all.filter(r=> r.shared_at).pop(), left = all.filter(r=> !r.shared_at);
+  const texts = { day:mvDayText(), opd:mvOpdText() };
+  mvBody().innerHTML = `<div class="mvc"><b>1. เบิก / รับ / โอน</b><div class="hint" style="margin:4px 0 8px;">${last?`ส่งแล้วโดย ${docEsc(last.shared_by||'-')} ${mvHm(last.shared_at)} น.${left.length?' · มีรายการเพิ่มที่ยังไม่ได้ส่ง':' · ไม่ต้องส่งซ้ำ'}`:'ส่งวันละ 1 ครั้ง คนเดียวกดแทนทั้งสาขา'}</div>${mvShareHtml(texts.day,'day')}</div>
+    <div class="mvc"><b>2. เบิกตาม OPD</b><div class="hint" style="margin:4px 0 8px;">รวมทั้งสาขา ไม่แยกรายคน จากที่ตัดใช้บริการใน ERP วันนี้</div>${mvShareHtml(texts.opd,'opd')}</div>`;
+  mvBindShare(texts, async id=>{ if(id!=='day' || !left.length) return; const r = await portalRpc('portal_stock_move_shared', { p_token:getStaffToken(), p_ids:left.map(x=> x.id) }); if(r && r.ok) left.splice(0).forEach(x=>{ x.shared_at = new Date().toISOString(); x.shared_by = i.name; }); });
+}
+async function mvPhotos(){
+  const s = mv; mvHead('รูปที่ส่งแล้ว', true);
+  const months = [0,1,2,3,4,5].map(n=>{ const d = new Date(s.info.date.slice(0,7)+'-01T12:00:00'); d.setMonth(d.getMonth()-n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; });
+  const label = m=> new Date(m+'-01T12:00:00').toLocaleDateString('th-TH',{ month:'long', year:'numeric' });
+  if(!s.photos || s.photoMonth!==s.month){
+    mvBody().innerHTML = '<div class="hint">กำลังโหลดรูป…</div>'; const want = s.month; let j = null;
+    try{ const res = await fetch(MV_ERP+'stock-move-photos', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ token:getStaffToken(), month:want }) }); j = await res.json(); }catch(e){ j = null; }
+    if(mv!==s || s.view!=='photos' || s.month!==want) return;
+    if(!j || !j.ok){ mvBody().innerHTML = '<div class="hint">โหลดรูปไม่สำเร็จ ลองใหม่อีกครั้ง</div>'; return; }
+    s.photos = j.photos; s.photoTotal = j.total; s.photoMonth = want;
+  }
+  const kinds = ['receive','transfer_in','transfer_out','issue'], days = [...new Set(s.photos.map(p=> p.date))];
+  const a = s.photos.filter(p=> (!s.pk || p.kind===s.pk) && (!s.day || p.date===s.day));
+  mvBody().innerHTML = `<div class="mvtwo"><div><label style="margin-top:0;">เดือน</label><select id="mvMonth">${months.map(m=>`<option value="${m}" ${m===s.month?'selected':''}>${label(m)}</option>`).join('')}</select></div><div><label style="margin-top:0;">วันที่</label><select id="mvDaySel"><option value="">ทุกวัน</option>${[...new Set([...(s.day?[s.day]:[]),...days])].sort().reverse().map(d=>`<option value="${d}" ${d===s.day?'selected':''}>${mvBE(d)}</option>`).join('')}</select></div></div>
+    <label>ประเภท</label><select id="mvKindSel"><option value="">ทั้งหมด</option>${kinds.map(k=>`<option value="${k}" ${k===s.pk?'selected':''}>${MV_KIND[k]}</option>`).join('')}</select>
+    <div class="mvalb">${a.map(p=> p.url?`<a href="${docEsc(p.url)}" target="_blank" rel="noopener"><img src="${docEsc(p.url)}" loading="lazy" alt="${docEsc(p.name)}"><small>${docEsc(p.name)}</small></a>`:'').join('') || '<div class="empty">ยังไม่มีรูป</div>'}</div>${s.photoTotal>s.photos.length?`<div class="hint">แสดง ${s.photos.length} รูปล่าสุด จาก ${s.photoTotal}</div>`:''}`;
+  document.getElementById('mvMonth').onchange = e=>{ s.month = e.target.value; s.day=''; mvPhotos(); };
+  document.getElementById('mvDaySel').onchange = e=>{ s.day = e.target.value; mvPhotos(); };
+  document.getElementById('mvKindSel').onchange = e=>{ s.pk = e.target.value; mvPhotos(); };
 }
 /* ประกาศจากบริษัท + คู่มือตามตำแหน่ง (ออม 20/12/2569 · ERP 00488)
    ประกาศ: HR/เจ้าของส่งจาก ERP "ตั้งค่า › ประกาศถึงพนักงาน" เลือก "แอป ARANA Staff" → ตัวแดง + แถบบนหน้าแรก → อ่าน → กด "รับทราบ"
@@ -5901,10 +6053,12 @@ const STAFF_MANUAL = [
     'หาเร็ว: พิมพ์ชื่อบางส่วนในช่องค้นหา ภาษาไทยหรืออังกฤษก็ได้ ระบบบอกยอดเหลือและป้ายว่า ขายได้ / ใกล้หมด / หมด / ใกล้หมดอายุ',
     'ใกล้หมดอายุ: หยิบตัวที่ใกล้หมดอายุไปใช้ก่อน · ตัวที่อยู่ในกล่อง "หมดอายุแล้ว" ห้ามใช้ แจ้งบัญชี',
     'ตัวที่มีป้าย "รอตรวจ" = บัญชียังตรวจส่วนต่างไม่เสร็จ ถามผู้ช่วยแพทย์ก่อนขาย'] },
-  { t:'รับของเข้าด้วยรูป', img:[['recv-1.png','① ถ่ายรูปด้านหน้า / ด้านหลัง ② ส่งรายการรับของ']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
-    'ปุ่ม "รับของเข้า" ขึ้นเฉพาะคนที่ได้รับมอบหมาย',
-    'ทีละรายการ: ถ่ายรูปด้านหน้า (ชื่อ ยี่ห้อ จำนวน) + ด้านหลัง (วันหมดอายุ / Lot)',
-    'AI กรอกให้ ตรวจให้ถูก แล้วกด "ส่งรายการรับของ" · ของยังไม่เข้าสต็อกจนกว่าบัญชียืนยัน'] },
+  { t:'รับเข้า/เบิกใช้ (รับของ · รับโอน · โอนออก · เบิกใช้ทั่วไป)', for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
+    'หน้าแรก กดปุ่ม "รับเข้า/เบิกใช้" แล้วเลือกงาน 4 แบบ · ของที่ใช้กับลูกค้าไม่ต้องเบิกที่นี่ ให้ใส่ในฟอร์มบันทึก OPD',
+    'ถ่ายรูปจากกล้องในแอป (รับของเข้าถ่าย 2 ด้าน: ชื่อสินค้า และ Lot / วันหมดอายุ) · AI แนะนำชื่อให้ ถ้าไม่ใช่กด "ค้นหาเอง"',
+    'รับโอน: ใบจะขึ้นเองทันทีที่สาขาต้นทางกดโอนออก นับของจริงแล้วใส่จำนวน',
+    'กด "ตรวจข้อมูลก่อนส่ง" เทียบกับของจริง แล้วกดยืนยัน · บันทึกร่างไม่ได้ ต้องส่งให้จบ · สต็อกเปลี่ยนเมื่อบัญชียืนยัน',
+    'ก่อนกลับบ้าน กด "สรุปส่งกลุ่มก่อนกลับบ้าน" คนเดียวกดแทนทั้งสาขา แล้วเลือกกลุ่มไลน์'] },
   { t:'สต็อกทุกสาขา · ควรสั่งของ · ใกล้หมดอายุ', for:['กรรมการบริษัท','ผู้จัดการเขต','หัวหน้าฝ่ายปฏิบัติการ'], img:[['stock-boss-1-home.png','① แตะสาขาเพื่อดูรายการ ② ควรสั่งของ ③ ใกล้หมดอายุ']], steps:[
     'การ์ด "สต็อกวันนี้ · ทุกสาขา": ตาราง 1 แถว = 1 สาขา บอกจำนวน หมด / ใกล้หมด และเช็กแล้วหรือยัง · แตะแถวเพื่อดูรายการของสาขานั้น · ช่อง หมด = สาขาเคยมีแล้วหมด ส่วนของที่สาขาไม่เคยมี แยกเป็นอีกกล่อง',
     'ควรสั่งของ: ของที่ใช้บ่อย และเหลือใช้ไม่ถึง 14 วัน (คิดจากที่ใช้จริง 30 วันล่าสุด) · บอกเหลือเท่าไหร่ และพออีกกี่วัน',
