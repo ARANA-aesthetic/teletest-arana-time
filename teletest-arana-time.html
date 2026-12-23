@@ -249,6 +249,8 @@
   .sttbl tr[data-stockbr]{cursor:pointer;}
   .sttbl tr.brh td{background:#F3E8EE;font-weight:700;font-size:12px;padding:4px 10px;}
   .stpart{font-weight:700;font-size:12.5px;margin:8px 0 0;color:var(--muted);}
+  .stfind{margin:8px 0 4px;font-size:16px;}
+  .sttag{display:inline-block;border:1px solid;border-radius:99px;padding:0 8px;font-size:11px;font-weight:700;margin:2px 4px 0 0;white-space:nowrap;}
   .stsub{font-weight:700;font-size:13px;margin:12px 0 2px;}
   .schip{display:inline-block;border:1px solid var(--border);background:#fff;border-radius:99px;padding:2px 9px;font-size:12px;margin:2px 4px 2px 0;}
   .hcard .sectitle .hlink{margin-left:auto;font-family:'Sarabun',sans-serif;font-weight:500;font-size:12.5px;color:var(--muted);}
@@ -5298,8 +5300,11 @@ function stockQtyTxt(q, unit){ return stockNum(Number(q||0)) + (unit ? ' ' + doc
 const STK_PARTS = [['main','ยา / ของทรีตเมนต์ / ครีมที่ขาย'],['sup','ของใช้ทั่วไป']];
 const stockPart = x => x.grp === 'supplies' ? 'sup' : 'main';
 const stockByName = (a,b)=> String(a.name).localeCompare(String(b.name),'th',{numeric:true,sensitivity:'base'});
+// ออม 23/12/2569: ลำดับสาขาในกล่องสต็อก
+const STK_BRANCHES = ['พิษณุโลก','กำแพงเพชร','แม่สอด','นครสวรรค์'];
+const stockBranchCmp = (a,b)=> { const i = STK_BRANCHES.indexOf(a), j = STK_BRANCHES.indexOf(b); return (i<0?99:i) - (j<0?99:j) || String(a).localeCompare(String(b),'th'); };
 function stockBranchRows(list, rowFn, withBranch){
-  const L = [...(list||[])].sort((a,b)=> (withBranch ? String(a.branch).localeCompare(String(b.branch),'th') : 0) || stockByName(a,b));
+  const L = [...(list||[])].sort((a,b)=> (withBranch ? stockBranchCmp(a.branch, b.branch) : 0) || stockByName(a,b));
   if(!withBranch) return L.map(rowFn);
   const out = []; let br = null;
   L.forEach(x=>{ if(x.branch !== br){ br = x.branch; out.push({ head: 'สาขา' + docEsc(br) }); } out.push(rowFn(x)); });
@@ -5337,6 +5342,56 @@ function stockExpiryBoxes(list, withBranch){
     { id:'exp60', title:'31–60 วัน · ใช้ก่อน', col:'exp', hdr, rows: rowsOf((list||[]).filter(e=> e.days > 30)) },
   ];
 }
+// ---- ค้นหาสต็อก (ออม 23/12/2569): พิมพ์บางส่วน / ภาษาไทย / สะกดใกล้เคียง แล้วบอกว่าอยู่กล่องไหน ----
+const stockNorm = s => String(s||'').toLowerCase().split('เเ').join('แ').replace(/[\u0E47-\u0E4C]/g,'').replace(/[^a-z0-9\u0E00-\u0E7F]/g,'');
+const STK_ALIAS = [['โบทอก','botox'],['ฟิลเลอ','filler'],['แฟต','fat'],['มาเด','made'],['โอลิเดีย','olidia'],['เบลล่าฟีล','bellafeel'],['เบลลาฟิล','bellafeel'],['นาโบต้า','nabota'],['ฮูทอก','hutox'],['นิวโรนอก','neuronox'],['นิวรามิส','neuramis'],['ซีโอมิน','xeomin'],['รีจูรัน','rejuran'],['เรสติเลน','restylane'],['จูวีเดิม','juvederm'],['จูวีลุค','juvelook'],['สกัลตร้า','sculptra'],['มันจาโร','mounjaro'],['เมาจาโร','mounjaro'],['วีโกวี','wegovy'],['ไวทาราน','vitaran'],['ทรานซามิน','transamin'],['วิตซี','vitc'],['วิตามินซี','vitc'],['นีโอเดิม','neoderm'],['ฟิลสติม','fillstim']].map(a=> [stockNorm(a[0]), a[1]]);
+// ระยะสะกดผิดน้อยที่สุดของคำค้น เทียบกับทุกช่วงของชื่อ
+function stockNear(t, name){
+  let p = new Array(name.length + 1).fill(0);
+  for(let i=1;i<=t.length;i++){ const c = [i]; for(let j=1;j<=name.length;j++) c[j] = Math.min(p[j-1] + (t[i-1]===name[j-1]?0:1), p[j]+1, c[j-1]+1); p = c; }
+  return Math.min(...p);
+}
+function stockWords(q){
+  return String(q||'').trim().split(/\s+/).map(stockNorm).filter(Boolean).map(t=> [t, ...STK_ALIAS.filter(a=> t.length >= 3 && (a[0].startsWith(t) || t.startsWith(a[0]))).map(a=> a[1])]);
+}
+function stockMatch(words, name, near){
+  const n = stockNorm(name);
+  return words.every(alts=> alts.some(t=> n.includes(t) || (near && t.length >= 4 && !/^[0-9]+$/.test(t) && stockNear(t, n) <= Math.floor(t.length/4))));
+}
+// src: [{ branch, items, exp }] · withBranch = รวมทุกสาขา (จัดกลุ่มตามชื่อสินค้า)
+function stockFindHTML(q, src, withBranch){
+  const words = stockWords(q); if(!words.length) return '';
+  const all = [];
+  src.forEach(s=> { const seen = new Set(); (s.items||[]).forEach(i=>{ if(!seen.has(i.id)){ seen.add(i.id); all.push({ ...i, branch: s.branch, exp: (s.exp||[]).filter(e=> e.id === i.id) }); } }); });
+  let hit = all.filter(i=> stockMatch(words, i.name, false)), near = false;
+  if(!hit.length){ hit = all.filter(i=> stockMatch(words, i.name, true)); near = hit.length > 0; }
+  if(!hit.length) return `<div class="hint">ไม่พบ "${docEsc(q)}" ในรายการสต็อกที่แสดง ลองพิมพ์สั้นลง</div>`;
+  hit.sort((a,b)=> stockByName(a,b) || (withBranch ? stockBranchCmp(a.branch, b.branch) : 0));
+  const tag = (c, t)=> `<span class="sttag" style="color:${STK_COL[c][0]};background:${STK_COL[c][1]};">${t}</span>`;
+  const tags = i=>{
+    const qty = Number(i.qty||0), mn = Number(i.min_qty||0), sup = i.grp === 'supplies', out = [];
+    const dead = i.exp.filter(e=> Number(e.days) < 0).reduce((s,e)=> s + Number(e.qty||0), 0);
+    if(qty <= 0) out.push(tag('out', (sup || i.sale === false) ? 'หมด' : 'หมด · ห้ามขาย'));
+    else if(dead < qty) out.push(mn > 0 && qty <= mn ? tag('low', 'ใกล้หมด') : tag('ok', sup ? 'มีของ' : 'ขายได้'));
+    if(dead > 0) out.push(tag('out', `หมดอายุแล้ว ${stockQtyTxt(dead, i.unit)} · ห้ามใช้`));
+    i.exp.filter(e=> Number(e.days) >= 0).forEach(e=> out.push(tag('exp', `ใกล้หมดอายุ · ${stockExpTxt(e)} (${stockQtyTxt(e.qty, i.unit)})`)));
+    return out.join('');
+  };
+  const cat = i=> (i.grp && STOCK_GROUP_TXT[i.grp]) ? ` <span style="color:var(--muted);font-size:11px;">${STOCK_GROUP_TXT[i.grp]}</span>` : '';
+  const names = [...new Set(hit.map(i=> i.id))], keep = new Set(names.slice(0, 30)), rows = []; let cur = null;
+  hit.filter(i=> keep.has(i.id)).forEach(i=>{
+    if(withBranch && i.id !== cur){ cur = i.id; rows.push({ head: docEsc(i.name) + cat(i) }); }
+    rows.push({ cells: [(withBranch ? docEsc(i.branch) : docEsc(i.name) + cat(i)) + '<br>' + tags(i), stockQtyTxt(i.qty, i.unit)] });
+  });
+  return `<div class="hint">${near ? 'ไม่มีชื่อตรง แสดงชื่อใกล้เคียง' : 'พบ'} ${names.length} รายการ${names.length > 30 ? ' (แสดง 30 รายการแรก พิมพ์เพิ่มเพื่อให้แคบลง)' : ''}</div>` + stockTblHTML('#DB2777', [withBranch ? 'สาขา' : 'รายการ', 'เหลือ'], rows);
+}
+const stockFindBox = q => `<input type="text" class="stfind" data-stfind autocomplete="off" placeholder="ค้นหาชื่อสินค้า เช่น โบท็อก, bella" value="${docEsc(q||'')}"><div data-stres></div>`;
+// ระหว่างค้นหา ซ่อนรายการปกติ ([data-strest]) ไว้ก่อน ลบคำค้นแล้วกลับมาเหมือนเดิม
+function wireStockFind(root, src, withBranch, onText){
+  const inp = root.querySelector('[data-stfind]'), res = root.querySelector('[data-stres]'), rest = root.querySelector('[data-strest]'); if(!inp) return;
+  const run = ()=>{ const out = stockFindHTML(inp.value, src, withBranch); res.innerHTML = out; rest.classList.toggle('hidden', !!out); if(onText) onText(inp.value); };
+  inp.onclick = ev=> ev.stopPropagation(); inp.oninput = run; if(inp.value) run();
+}
 function stockReorderBoxes(list){
   const nm = r => docEsc(r.name);
   return [
@@ -5367,18 +5422,20 @@ async function loadStockHome(){
   card.onclick = null;
   card.innerHTML = `<div class="sectitle" style="margin-bottom:4px;">สต็อกวันนี้ · สาขา${docEsc(r.branch)}<span class="hlink" id="stkGoCheck" style="cursor:pointer;">เช็กสต็อก ›</span></div>
     <div class="hint">${stTxt('ยา', st.med)} · ${stTxt('ทรีตเมนต์', st.treatment)}${Number(st.pending||0)>0?` · <span style="color:#B45309;">รอบัญชีตรวจ ${st.pending} รายการ</span>`:''}</div>
-    ${stockBarsHTML('home', [
-      { id:'out', title:'หมด · ห้ามขาย', col:'out', hdr, rows: sp.out },
-      { id:'low', title:'ใกล้หมด', col:'low', hdr, rows: sp.low },
-    ])}${stockPartsHTML('homeex', alerts.expiry, L=> stockExpiryBoxes(L, false))}${stockBarsHTML('home', [
+    ${stockFindBox()}<div data-strest>${stockBarsHTML('home', [
       { id:'ok', title:'ขายได้', col:'ok', hdr, rows: sp.ok },
-    ])}`;
+    ])}${stockPartsHTML('homeex', alerts.expiry, L=> stockExpiryBoxes(L, false))}${stockBarsHTML('home', [
+      { id:'low', title:'ใกล้หมด', col:'low', hdr, rows: sp.low },
+      { id:'out', title:'หมด · ห้ามขาย', col:'out', hdr, rows: sp.out },
+    ])}</div>`;
   wireStockBars(card);
+  wireStockFind(card, [{ branch: r.branch, items: stockAllItems(r), exp: (alerts.expiry||[]).filter(e=> !e.branch || e.branch === r.branch) }], false);
   document.getElementById('stkGoCheck').onclick = ()=> openStockCheck();
 }
 // ผู้บริหาร / ผู้จัดการ / บัญชี (ไม่มีสาขาประจำ): ตารางทุกสาขา + ควรสั่งของ (ผู้บริหาร/ผู้จัดการ) + ใกล้หมดอายุ
 async function renderStockOverview(card, tok, branches, alerts){
   alerts = alerts || { expiry: [], reorder: [], can_reorder: false };
+  branches = [...branches].sort(stockBranchCmp);
   const res = await Promise.all(branches.map(b=> portalRpc('portal_stock_daily', { p_token: tok, p_branch: b, p_group: 'all' }).catch(()=> null)));
   const t = (label, v)=> v ? `<span style="color:#15803D;">${label} ${docEsc(v)}</span>` : `<span style="color:${stockLate()?'#B91C1C':'#B45309'};font-weight:700;">${label} ยังไม่เช็ก</span>`;
   const rows = branches.map((b, k)=>{
@@ -5396,16 +5453,18 @@ async function renderStockOverview(card, tok, branches, alerts){
   card.classList.remove('hidden');
   card.onclick = null;
   card.innerHTML = `<div class="sectitle" style="margin-bottom:6px;">สต็อกวันนี้ · ทุกสาขา</div>
-    ${stockTblHTML('#DB2777', ['สาขา','หมด','ใกล้หมด','เช็กวันนี้'], rows)}
-    <div class="hint" style="margin-top:4px;">แตะสาขาเพื่อดูรายการ · ช่อง หมด นับเฉพาะ ยา/ครีม/น้ำหอม ที่ขาย</div>${reorder}${exp}`;
+    ${stockFindBox()}<div data-strest>${stockTblHTML('#DB2777', ['สาขา','หมด','ใกล้หมด','เช็กวันนี้'], rows)}
+    <div class="hint" style="margin-top:4px;">แตะสาขาเพื่อดูรายการ · ช่อง หมด นับเฉพาะ ยา/ครีม/น้ำหอม ที่ขาย</div>${reorder}${exp}</div>`;
   card.querySelectorAll('[data-stockbr]').forEach(el=> el.onclick = ()=> openStockBranchView(el.dataset.stockbr, 'med'));
   wireStockBars(card);
+  wireStockFind(card, branches.map((b, k)=> ({ branch: b, items: (res[k] && res[k].ok) ? stockAllItems(res[k]) : [], exp: (alerts.expiry||[]).filter(e=> e.branch === b) })), true);
 }
-async function openStockBranchView(branch, group){
+async function openStockBranchView(branch, group, q){
   openInfoOverlay(`สต็อก · สาขา${branch}`, '<div class="hint">กำลังโหลด…</div>');
-  const [r, al] = await Promise.all([
+  const [r, al, every] = await Promise.all([
     portalRpc('portal_stock_daily', { p_token: getStaffToken(), p_branch: branch, p_group: group === 'sale' ? 'all' : group }),
-    portalRpc('portal_stock_alerts', { p_token: getStaffToken() }).catch(()=> null)
+    portalRpc('portal_stock_alerts', { p_token: getStaffToken() }).catch(()=> null),
+    group === 'sale' ? null : portalRpc('portal_stock_daily', { p_token: getStaffToken(), p_branch: branch, p_group: 'all' }).catch(()=> null)
   ]);
   const body = document.getElementById('docsBody'); if(!body) return;
   if(!r || !r.ok){ body.innerHTML = '<div class="hint">โหลดไม่สำเร็จ</div>'; return; }
@@ -5418,15 +5477,17 @@ async function openStockBranchView(branch, group){
   const tabs = ['med','treatment','sale','supplies'].map(g=> `<button class="btn ${g===group?'':'ghost'} sm" data-svg="${g}">${STOCK_GROUP_TXT[g]}</button>`).join('');
   const chk = group === 'sale' ? '<div class="hint">น้ำหอมและครีมที่ขาย แสดงยอดคงเหลืออย่างเดียว</div>' : r.check ? `<div class="hint">เช็กแล้วโดย ${docEsc(r.check.by||'-')} ${new Date(r.check.submitted_at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น. · ไม่ตรง ${r.check.mismatch_count||0}</div>` : `<div class="hint" style="color:#B45309;">${group==='supplies'?'เดือนนี้':'วันนี้'}ยังไม่ได้เช็ก</div>`;
   const hdr = ['รายการ','เหลือ'];
-  body.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">${tabs}</div>${chk}`
+  let find = q || '';
+  body.innerHTML = `${stockFindBox(find)}<div data-strest><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">${tabs}</div>${chk}`
     + stockBarsHTML('bv', [
+      { id:'ok', title: group === 'supplies' ? 'มีของ' : 'ขายได้', col:'ok', hdr, rows: sp.ok, showEmpty: true },
+      ...stockExpiryBoxes(exp, false),
+      { id:'low', title:'ใกล้หมด', col:'low', hdr, rows: sp.low, showEmpty: true },
       ...(group === 'supplies' ? [] : [{ id:'out', title:'หมด · ห้ามขาย', col:'out', hdr, rows: sp.out, showEmpty: true }]),
       { id:'out2', title: group === 'supplies' ? 'หมด' : 'หมด (ของใช้ทำทรีตเมนต์)', col:'low', hdr, rows: sp.out2 },
-      { id:'low', title:'ใกล้หมด', col:'low', hdr, rows: sp.low, showEmpty: true },
-      ...stockExpiryBoxes(exp, false),
-      { id:'ok', title: group === 'supplies' ? 'มีของ' : 'ขายได้', col:'ok', hdr, rows: sp.ok, showEmpty: true },
-    ], true).replace(/<div class="stbar"/g, '<div style="height:8px;"></div><div class="stbar"');
-  body.querySelectorAll('[data-svg]').forEach(b=> b.onclick = ()=> openStockBranchView(branch, b.dataset.svg));
+    ], true).replace(/<div class="stbar"/g, '<div style="height:8px;"></div><div class="stbar"') + '</div>';
+  body.querySelectorAll('[data-svg]').forEach(b=> b.onclick = ()=> openStockBranchView(branch, b.dataset.svg, find));
+  wireStockFind(body, [{ branch, items: stockAllItems((every && every.ok) ? every : r), exp: ((al && al.ok && al.expiry) || []).filter(x=> x.branch === branch) }], false, v=> { find = v; });
 }
 async function openStockCheck(opts){
   opts = opts || {};
@@ -5787,7 +5848,8 @@ const STAFF_MANUAL = [
     'สาขาละครั้งต่อเดือน ใครทำก่อนก็ได้ · ถ่ายรูปทุกตัวเหมือนกัน',
     'ตั้งแต่วันที่ 25 ถ้ายังไม่ทำ จะมีเตือนในกลุ่มสาขา'] },
   { t:'ดูสต็อกวันนี้ก่อนขาย', img:[['stock-bc-1-home.png','① แตะแถบ "หมด" ดูว่าตัวไหนห้ามขาย ② แตะ "ขายได้" ดูของที่มี']], for:['Beauty Consult','ทรีทเม้นท์','ผู้ช่วยแพทย์'], steps:[
-    'การ์ด "สต็อกวันนี้" อยู่ใต้ปุ่มสแกน: แถบ หมด · ห้ามขาย (แดง) / ใกล้หมด (เหลือง) / ใกล้หมดอายุ (ม่วง) / ขายได้ (เขียว) · แตะแถบเพื่อเปิดตาราง แตะอีกครั้งเพื่อย่อ',
+    'การ์ด "สต็อกวันนี้" อยู่ใต้ปุ่มสแกน: แถบ ขายได้ (เขียว) / ใกล้หมดอายุ (ม่วง) / ใกล้หมด (เหลือง) / หมด · ห้ามขาย (แดง) · แตะแถบเพื่อเปิดตาราง แตะอีกครั้งเพื่อย่อ',
+    'หาเร็ว: พิมพ์ชื่อบางส่วนในช่องค้นหา ภาษาไทยหรืออังกฤษก็ได้ ระบบบอกยอดเหลือและป้ายว่า ขายได้ / ใกล้หมด / หมด / ใกล้หมดอายุ',
     'ใกล้หมดอายุ: หยิบตัวที่ใกล้หมดอายุไปใช้ก่อน · ตัวที่ "หมดแล้ว" ห้ามใช้ แจ้งบัญชี',
     'ตัวที่มีป้าย "รอตรวจ" = บัญชียังตรวจส่วนต่างไม่เสร็จ ถามผู้ช่วยแพทย์ก่อนขาย'] },
   { t:'รับของเข้าด้วยรูป', img:[['recv-1.png','① ถ่ายรูปด้านหน้า / ด้านหลัง ② ส่งรายการรับของ']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
