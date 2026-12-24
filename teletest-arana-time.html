@@ -5932,7 +5932,7 @@ function mvDay(){
   mvBindShare(texts, async id=>{ if(id!=='day' || !left.length) return; const r = await portalRpc('portal_stock_move_shared', { p_token:getStaffToken(), p_ids:left.map(x=> x.id) }); if(r && r.ok) left.splice(0).forEach(x=>{ x.shared_at = new Date().toISOString(); x.shared_by = i.name; }); });
 }
 /* ความเคลื่อนไหวที่พนักงานส่ง (ออม 24/12/2569 · ERP 00508)
-   พนักงานขอดู → บัญชีอนุมัติใน ERP → ดูได้ครั้งละ 1 ชั่วโมง นับจากกดเปิดดู เฉพาะสาขาตัวเอง ตั้งแต่ 24/12/2569 · ผู้บริหาร ผู้จัดการเขต บัญชี ดูได้เลย
+   พนักงานขอดู → บัญชีอนุมัติใน ERP → ดูได้ตามจำนวนชั่วโมงที่บัญชีให้ นับจากกดเปิดดู เฉพาะสาขาตัวเอง ตั้งแต่ 24/12/2569 · ผู้บริหาร ผู้จัดการเขต บัญชี ดูได้เลย
    คอม: เห็นทุกช่อง + รหัสสินค้า · มือถือ: วันที่ ประเภท สาขา รายการ ผู้ส่ง */
 const MVL_KIND = { receive:'รับเข้า', transfer_in:'รับโอน', transfer_out:'โอนออก', issue:'เบิกใช้', opd:'ใช้กับลูกค้า' };
 let mvlTimer = null;
@@ -5953,18 +5953,18 @@ async function mvLedger(open){
 }
 function mvlTick(s){
   if(!s.ledEnd) return; const left = Math.ceil((s.ledEnd-Date.now())/60000), e = document.getElementById('mvlLeft');
-  if(left<=0){ s.led = null; s.ledEnd = 0; s.ledMsg = 'ครบ 1 ชั่วโมงแล้ว ถ้าต้องการดูอีกให้ส่งคำขอใหม่'; mvLedger(); return; }
-  if(e) e.textContent = `เหลือเวลาดู ${left} นาที`;
+  if(left<=0){ s.led = null; s.ledEnd = 0; s.ledMsg = 'หมดเวลาดูแล้ว ถ้าต้องการดูอีกให้ส่งคำขอใหม่'; mvLedger(); return; }
+  if(e) e.textContent = `เหลือเวลาดู ${left>60?Math.floor(left/60)+' ชั่วโมง '+(left%60?left%60+' นาที':''):left+' นาที'}`;
 }
 function mvlAsk(s){
   const r = s.led, b = mvBody(), msg = s.ledMsg || ''; s.ledMsg = '';
   if(r.state==='pending' || r.state==='approved'){
     const ok = r.state==='approved';
-    b.innerHTML = `<div class="mvc"><b>${ok?'บัญชีอนุมัติแล้ว':'ส่งคำขอแล้ว รอบัญชีอนุมัติ'}</b><div class="hint" style="margin:6px 0 12px;">${ok?'เวลา 1 ชั่วโมงเริ่มนับตอนกดเปิดดู ต้องเปิดภายในวันนี้':'อนุมัติแล้วจะขึ้นปุ่ม "เปิดดู" ที่หน้านี้'}</div><button type="button" class="btn${ok?'':' gray'}" id="mvlGo" style="width:100%;min-height:48px;">${ok?'เปิดดู':'เช็กอีกครั้ง'}</button></div>`;
+    b.innerHTML = `<div class="mvc"><b>${ok?'บัญชีอนุมัติแล้ว':'ส่งคำขอแล้ว รอบัญชีอนุมัติ'}</b><div class="hint" style="margin:6px 0 12px;">${ok?`ดูได้ ${r.hours||1} ชั่วโมง เริ่มนับตอนกดเปิดดู ต้องเปิดภายในวันนี้`:'อนุมัติแล้วจะขึ้นปุ่ม "เปิดดู" ที่หน้านี้'}</div><button type="button" class="btn${ok?'':' gray'}" id="mvlGo" style="width:100%;min-height:48px;">${ok?'เปิดดู':'เช็กอีกครั้ง'}</button></div>`;
     document.getElementById('mvlGo').onclick = ()=>{ s.led = null; mvLedger(ok); }; return;
   }
   b.innerHTML = `${msg?`<div class="mvwarn">${docEsc(msg)}</div>`:''}${r.state==='rejected'?`<div class="mvwarn">คำขอล่าสุดไม่ได้รับอนุมัติ${r.note?': '+docEsc(r.note):''}</div>`:''}
-    <div class="mvc"><b>ขอดูความเคลื่อนไหว · สาขา${docEsc(r.branch||'-')}</b><div class="hint" style="margin:6px 0 0;">บัญชีอนุมัติแล้วดูได้ทุกรายการของสาขา ตั้งแต่ 24/12/2569 ครั้งละ 1 ชั่วโมง</div>
+    <div class="mvc"><b>ขอดูความเคลื่อนไหว · สาขา${docEsc(r.branch||'-')}</b><div class="hint" style="margin:6px 0 0;">บัญชีอนุมัติแล้วดูได้ทุกรายการของสาขา ตั้งแต่ 24/12/2569 ตามเวลาที่บัญชีกำหนด</div>
     <label>เหตุผล</label><select id="mvlWhy"><option>นับแล้วของขาด</option><option>นับแล้วของเกิน</option><option>ตรวจใบโอน</option><option>อื่นๆ</option></select><label>รายละเอียด (ถ้ามี)</label><input id="mvlDet" maxlength="300" placeholder="เช่น นับยาแล้วขาด 2 กล่อง"><div class="msg err hidden" id="mvlErr" role="alert"></div>
     <button type="button" class="btn" id="mvlSend" style="width:100%;min-height:48px;margin-top:12px;">ส่งคำขอให้บัญชี</button></div>`;
   document.getElementById('mvlSend').onclick = async e=>{
