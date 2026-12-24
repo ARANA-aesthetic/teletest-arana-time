@@ -5479,7 +5479,7 @@ async function loadStockHome(){
       { id:'low', title:'ใกล้หมด', col:'low', hdr, rows: sp.low },
       expB[1],
       { id:'out', title:'หมด · ห้ามขาย', col:'out', hdr, rows: sp.out },
-      { id:'none', title:'สาขานี้ไม่เคยมีของ · ห้ามขาย', col:'none', hdr, rows: sp.none },
+      { id:'none', title:'สาขานี้ไม่เคยมีของ (หลัง 1/10/2026)', col:'none', hdr, rows: sp.none },
     ])}</div>`;
   wireStockBars(card);
   wireStockFind(card, [{ branch: r.branch, items: stockAllItems(r), exp: myExp }], false);
@@ -5536,8 +5536,8 @@ async function openStockBranchView(branch, group, q){
       expB[1],
       ...(group === 'supplies' ? [] : [{ id:'out', title:'หมด · ห้ามขาย', col:'out', hdr, rows: sp.out, showEmpty: true }]),
       { id:'out2', title: group === 'supplies' ? 'หมด' : 'หมด (ของใช้ทำทรีตเมนต์)', col:'low', hdr, rows: sp.out2 },
-      { id:'none', title:'สาขานี้ไม่เคยมีของ · ห้ามขาย', col:'none', hdr, rows: sp.none },
-      { id:'none2', title: group === 'supplies' ? 'สาขานี้ไม่เคยมีของ' : 'สาขานี้ไม่เคยมีของ (ของใช้ทำทรีตเมนต์)', col:'none', hdr, rows: sp.none2 },
+      { id:'none', title:'สาขานี้ไม่เคยมีของ (หลัง 1/10/2026)', col:'none', hdr, rows: sp.none },
+      { id:'none2', title: group === 'supplies' ? 'สาขานี้ไม่เคยมีของ (หลัง 1/10/2026)' : 'ของใช้ที่ไม่เคยมี (หลัง 1/10/2026)', col:'none', hdr, rows: sp.none2 },
     ], true).replace(/<div class="stbar"/g, '<div style="height:8px;"></div><div class="stbar"') + '</div>';
   body.querySelectorAll('[data-svg]').forEach(b=> b.onclick = ()=> openStockBranchView(branch, b.dataset.svg, find));
   wireStockFind(body, [{ branch, items: stockAllItems((every && every.ok) ? every : r), exp: ((al && al.ok && al.expiry) || []).filter(x=> x.branch === branch) }], false, v=> { find = v; });
@@ -6049,7 +6049,7 @@ const STAFF_MANUAL = [
     'สาขาละครั้งต่อเดือน ใครทำก่อนก็ได้ · ถ่ายรูปทุกตัวเหมือนกัน',
     'ตั้งแต่วันที่ 25 ถ้ายังไม่ทำ จะมีเตือนในกลุ่มสาขา'] },
   { t:'ดูสต็อกวันนี้ก่อนขาย', img:[['stock-bc-1-home.png','① แตะแถบ "หมด" ดูว่าตัวไหนห้ามขาย ② แตะ "ขายได้" ดูของที่มี']], for:['Beauty Consult','ทรีทเม้นท์','ผู้ช่วยแพทย์'], steps:[
-    'การ์ด "สต็อกวันนี้" อยู่ใต้ปุ่มสแกน: แถบ ขายได้ (เขียว) / ใกล้หมดอายุ (ม่วง) / ใกล้หมด (เหลือง) / หมด · ห้ามขาย (แดง) / สาขานี้ไม่เคยมีของ · ห้ามขาย (เทา) · แตะแถบเพื่อเปิดตาราง แตะอีกครั้งเพื่อย่อ',
+    'การ์ด "สต็อกวันนี้" อยู่ใต้ปุ่มสแกน: แถบ ขายได้ (เขียว) / ใกล้หมดอายุ (ม่วง) / ใกล้หมด (เหลือง) / หมด · ห้ามขาย (แดง) / สาขานี้ไม่เคยมีของ (หลัง 1/10/2026) (เทา) · แตะแถบเพื่อเปิดตาราง แตะอีกครั้งเพื่อย่อ',
     'หาเร็ว: พิมพ์ชื่อบางส่วนในช่องค้นหา ภาษาไทยหรืออังกฤษก็ได้ ระบบบอกยอดเหลือและป้ายว่า ขายได้ / ใกล้หมด / หมด / ใกล้หมดอายุ',
     'ใกล้หมดอายุ: หยิบตัวที่ใกล้หมดอายุไปใช้ก่อน · ตัวที่อยู่ในกล่อง "หมดอายุแล้ว" ห้ามใช้ แจ้งบัญชี',
     'ตัวที่มีป้าย "รอตรวจ" = บัญชียังตรวจส่วนต่างไม่เสร็จ ถามผู้ช่วยแพทย์ก่อนขาย'] },
