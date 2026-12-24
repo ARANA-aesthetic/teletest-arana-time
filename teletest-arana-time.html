@@ -5291,7 +5291,7 @@ function stockBarsHTML(key, boxes, alwaysOpen){
   return boxes.filter(b=> b.rows.length || b.showEmpty).map(b=>{
     const [fg, bg] = STK_COL[b.col] || STK_COL.ok;
     const k = key + ':' + b.id, open = alwaysOpen || !!STK_OPEN[k];
-    const tbl = b.rows.length ? stockTblHTML(fg, b.hdr, b.rows, bg) : '<div class="hint" style="padding:6px 10px;">-</div>';
+    const tbl = b.rows.length ? stockTblHTML(fg, b.hdr, stockZoned(b.rows), bg) : '<div class="hint" style="padding:6px 10px;">-</div>';
     if(alwaysOpen) return `<div class="stbar" style="color:${fg};background:${bg};border-color:${fg}33;border-radius:10px 10px 0 0;cursor:default;">${b.title} (${b.rows.filter(x=> !x.head).length})</div>${tbl}`;
     return `<div class="stbar" data-stbar="${k}" style="color:${fg};background:${bg};border-color:${fg}33;${open?'border-radius:10px 10px 0 0;':''}">${b.title} (${b.rows.filter(x=> !x.head).length})<span class="tg">${open?'ย่อ ▲':'ดู ▼'}</span></div><div data-stbody="${k}"${open?'':' class="hidden"'}>${tbl}</div>`;
   }).join('');
@@ -5315,13 +5315,25 @@ function stockQtyTxt(q, unit){ return stockNum(Number(q||0)) + (unit ? ' ' + doc
 // ออม 23/12/2569: แยก 2 ส่วน (ของใช้ทั่วไป = supplies · ที่เหลือ = ยา/ของทรีตเมนต์/ครีมที่ขาย) แล้วเรียงสาขา > ชื่อสินค้า
 const STK_PARTS = [['main','ยา / ทรีตเมนต์ / ครีม'],['sup','ของใช้ทั่วไป']];
 const stockPart = x => x.grp === 'supplies' ? 'sup' : 'main';
+// ออม 24/12/2569: ลำดับหมวดสินค้า ใช้ทั้งตอนดูและตอนนับ (หมวดมาจากหมวดย่อยใน ERP)
+const STK_ZONES = ['Filler','Botox','Skin Booster','หน้าใส','Fat','ยกกระชับ','หัวเครื่องมือ','ปากกาลดน้ำหนัก','วิตามิน','ยา','ซิลิโคน','อุปกรณ์แพทย์','ครีม/เจล ทรีทเม้นท์','ครีมสำหรับขาย','อุปกรณ์ทรีทเม้นท์','น้ำหอม','โลชั่นน้ำหอม','วัสดุของใช้','อื่นๆ'];
+const STK_ZONE_OF = {};
+const stockZone = i => { const z = i.zone || STK_ZONE_OF[i.id]; return !z ? '' : STK_ZONES.includes(z) ? z : 'อื่นๆ'; };
+const stockZoneNo = i => { const z = stockZone(i); return z ? STK_ZONES.indexOf(z) : 99; };
+const stockByZone = (a,b)=> stockZoneNo(a) - stockZoneNo(b) || stockByName(a,b);
+// แทรกหัวหมวดในตาราง (เฉพาะแถวที่รู้หมวด)
+function stockZoned(rows){
+  const out = []; let z = null;
+  rows.forEach(r=>{ if(r.z && r.z !== z){ z = r.z; out.push({ head: `${docEsc(z)} (${rows.filter(x=> x.z === z).length})` }); } out.push(r); });
+  return out;
+}
 const stockByName = (a,b)=> String(a.name).localeCompare(String(b.name),'th',{numeric:true,sensitivity:'base'});
 // ออม 23/12/2569: ลำดับสาขาในกล่องสต็อก
 const STK_BRANCHES = ['พิษณุโลก','กำแพงเพชร','แม่สอด','นครสวรรค์'];
 const stockBranchCmp = (a,b)=> { const i = STK_BRANCHES.indexOf(a), j = STK_BRANCHES.indexOf(b); return (i<0?99:i) - (j<0?99:j) || String(a).localeCompare(String(b),'th'); };
 function stockBranchRows(list, rowFn, withBranch){
-  const L = [...(list||[])].sort((a,b)=> (withBranch ? stockBranchCmp(a.branch, b.branch) : 0) || stockByName(a,b));
-  if(!withBranch) return L.map(rowFn);
+  const L = [...(list||[])].sort((a,b)=> (withBranch ? stockBranchCmp(a.branch, b.branch) : 0) || stockByZone(a,b));
+  if(!withBranch) return L.map(x=> ({ ...rowFn(x), z: stockZone(x) }));
   const out = []; let br = null;
   L.forEach(x=>{ if(x.branch !== br){ br = x.branch; out.push({ head: 'สาขา' + docEsc(br) }); } out.push(rowFn(x)); });
   return out;
@@ -5333,15 +5345,15 @@ function stockSectionHTML(key, title, sub, list, boxFn, empty){
   return `<div class="stsec"><div class="sh${open?'':' shut'}" data-stsec="${k}">${title}<span>${(list||[]).length} รายการ · <b class="tg">${open?'ย่อ ▲':'ดู ▼'}</b></span></div><div class="sb${open?'':' hidden'}"><div class="sd">${body ? sub : empty}</div>${body}</div></div>`;
 }
 // รายการทั้งหมดของสาขา: ที่ต้องนับ + ครีม/น้ำหอมที่ขาย (แสดงอย่างเดียว)
-const stockAllItems = r => [...(r.items||[]), ...(r.sale_items||[])];
+const stockAllItems = r => { const L = [...(r.items||[]), ...(r.sale_items||[])]; L.forEach(i=>{ if(i.zone) STK_ZONE_OF[i.id] = i.zone; }); return L; };
 // out = หมดของที่ขาย (ยา/ครีม/น้ำหอม) · out2 = หมดของอย่างอื่น · none/none2 = สาขานี้ไม่เคยมีของ (ออม 24/12/2569 แยกจาก หมด)
 // exp = ล็อตใกล้/หมดอายุของสาขานั้น · ของที่หมดอายุทั้งหมดไม่อยู่ใน ขายได้/ใกล้หมด (ไปอยู่กล่อง หมดอายุแล้ว) · ออม 23/12/2569
 function stockSplit(items, pend, exp){
   const dead = {}; (exp||[]).forEach(e=> { if(Number(e.days) < 0) dead[e.id] = (dead[e.id]||0) + Number(e.qty||0); });
   const out = [], out2 = [], none = [], none2 = [], low = [], ok = [];
-  [...(items||[])].sort(stockByName).forEach(i=>{
+  [...(items||[])].sort(stockByZone).forEach(i=>{
     const q = Number(i.qty||0), mn = Number(i.min_qty||0);
-    const row = { cells: [docEsc(i.name) + (pend && pend.has(i.id) ? ' <span style="color:#B45309;font-weight:700;">(รอตรวจ)</span>' : ''), stockQtyTxt(q, i.unit)] };
+    const row = { z: stockZone(i), cells: [docEsc(i.name) + (pend && pend.has(i.id) ? ' <span style="color:#B45309;font-weight:700;">(รอตรวจ)</span>' : ''), stockQtyTxt(q, i.unit)] };
     if(q > 0 && dead[i.id]){ if(dead[i.id] >= q) return; row.cells[0] += ` <span style="color:#B91C1C;font-size:11px;font-weight:700;">หมดอายุแล้ว ${stockQtyTxt(dead[i.id], i.unit)}</span>`; }
     if(q <= 0) (i.had === false ? (i.sale === false ? none2 : none) : (i.sale === false ? out2 : out)).push(row); else if(mn > 0 && q <= mn) low.push(row); else ok.push(row);
   });
@@ -5440,6 +5452,7 @@ async function loadStockHome(){
   if(!r.branch){ card.classList.add('hidden'); return; }
   const st = r.status || {};
   const pend = new Set(((r.check && r.check.lines) || []).filter(l=> l.review_status === 'pending').map(l=> l.stock_item_id));
+  stockAllItems(r);
   const myExp = (alerts.expiry||[]).filter(e=> !e.branch || e.branch === r.branch), expB = stockExpiryBoxes(myExp, false);
   const sp = stockSplit(stockAllItems(r), pend, myExp);
   const stTxt = (label, v) => v ? `<span style="color:#15803D;">${label} เช็กแล้ว ${docEsc(v)}</span>` : `<span style="color:${stockLate()?'#B91C1C':'#B45309'};font-weight:700;">${label} ยังไม่เช็ก${stockLate()?' (เลย 11:30)':' (ก่อน 11:30 น.)'}</span>`;
@@ -5557,8 +5570,8 @@ function renderStockCheck(){
   }
   const can = stockCanSubmit();
   const withQty = items.filter(i=> Number(i.qty||0) > 0);
-  const ready = withQty.filter(i=>{ const L = s.lines[i.id]; return L && L.path && (L.ok === true || (L.ok === false && L.cnt !== '' && L.cnt != null && String(L.reason||'').trim())); }).length;
-  const rows = items.map(i=>{
+  const isDone = withQty.filter(i=>{ const L = s.lines[i.id]; return L && L.path && (L.ok === true || (L.ok === false && L.cnt !== '' && L.cnt != null && String(L.reason||'').trim())); }), ready = isDone.length;
+  const rowOf = i=>{
     const q = Number(i.qty||0), L = s.lines[i.id] || {};
     if(q <= 0 && L.ok !== false) return `<div class="docrow" style="cursor:default;opacity:.75;"><div class="t">${docEsc(i.name)}<span class="st r">หมด</span></div><div class="m">ระบบ 0${i.unit?' '+docEsc(i.unit):''}${can?` · <a href="#" data-stockbad="${i.id}">เจอของ (ไม่ตรง)</a>`:''}</div></div>`;
     const photo = L.busy ? '<span class="hint">กำลังส่งรูป…</span>' : L.path ? `<span style="color:#15803D;font-size:12px;font-weight:700;">ถ่ายแล้ว ${docEsc(L.at||'')}</span>` : '';
@@ -5570,6 +5583,14 @@ function renderStockCheck(){
         <button class="btn ${L.ok===false?'':'ghost'} sm" data-stockbad="${i.id}">ไม่ตรง</button>${photo}</div>
       ${L.ok===false?`<div style="display:flex;gap:6px;margin-top:6px;"><input type="number" inputmode="decimal" placeholder="นับได้จริง" value="${L.cnt??''}" data-stockcnt="${i.id}" style="flex:1;"><input type="text" maxlength="200" placeholder="เหตุผล" value="${docEsc(L.reason||'')}" data-stockwhy="${i.id}" style="flex:2;"></div>`:''}`:''}
     </div>`;
+  };
+  // ออม 24/12/2569: จัดกลุ่มตามหมวด เช็กทีละโซน · ในหมวดเดียวกัน ของที่มีขึ้นก่อน ของหมดไว้ท้าย
+  const has = i=> Number(i.qty||0) > 0 ? 0 : 1, okd = new Set(isDone.map(i=> i.id));
+  let zn = null;
+  const rows = [...items].sort((a,b)=> stockZoneNo(a) - stockZoneNo(b) || has(a) - has(b) || stockByName(a,b)).map(i=>{
+    const z = stockZone(i); if(!z || z === zn) return rowOf(i);
+    zn = z; const g = withQty.filter(x=> stockZone(x) === z);
+    return `<div class="stcat" style="margin:14px 0 8px;display:flex;justify-content:space-between;color:#9D174D;font-size:13.5px;">${docEsc(z)}<span>${!g.length ? 'ไม่มีของ' : can ? `ตรวจแล้ว ${g.filter(x=> okd.has(x.id)).length}/${g.length}` : `มีของ ${g.length}`}</span></div>` + rowOf(i);
   }).join('');
   body.innerHTML = head + (can ? `<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;"><b>ถ่ายรูป + ตรวจแล้ว ${ready}/${withQty.length}</b><button class="btn ghost sm" id="stockAllOk">ตรงทั้งหมด</button></div>` : '<div class="hint" style="margin:10px 0 6px;">ดูอย่างเดียว</div>')
     + rows + (can ? `<button class="btn" id="stockSubmitBtn" style="margin-top:12px;">${s.kind==='audit'?'ส่งผลตรวจสต็อก':'ส่งผลเช็กสต็อก'}</button><div class="msg" id="stockMsg">${docEsc(s.msg||'')}</div>` : '');
