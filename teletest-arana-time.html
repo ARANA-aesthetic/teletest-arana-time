@@ -5279,7 +5279,7 @@ async function loadExecOverview(emp){
     <div class="hint" style="margin-bottom:6px;">รออนุมัติทั้งบริษัท: ใบลา ${pd.leaves||0} · OT ${pd.ot||0} · สวัสดิการ ${pd.welfare||0}</div>${audits}${rows}`;
 }
 // ---- สต็อก: ตารางแถวเตี้ย แยกกล่อง ย่อได้ (ออม 20/12/2569) ----
-const STK_COL = { out:['#B91C1C','#FEF2F2'], low:['#B45309','#FFFBEB'], exp:['#6D28D9','#F5F3FF'], exp30:['#C2410C','#FFF7ED'], ok:['#15803D','#F0FDF4'] };
+const STK_COL = { out:['#B91C1C','#FEF2F2'], low:['#B45309','#FFFBEB'], exp:['#6D28D9','#F5F3FF'], exp30:['#C2410C','#FFF7ED'], ok:['#15803D','#F0FDF4'], none:['#6B7280','#F6F5F6'] };
 const STK_OPEN = {};
 function stockTblHTML(color, hdr, rows, bg){
   const th = hdr.map((h,i)=> `<th${i?' class="r"':''}${bg?` style="color:${color};"`:''}>${h}</th>`).join('');
@@ -5334,18 +5334,18 @@ function stockSectionHTML(key, title, sub, list, boxFn, empty){
 }
 // รายการทั้งหมดของสาขา: ที่ต้องนับ + ครีม/น้ำหอมที่ขาย (แสดงอย่างเดียว)
 const stockAllItems = r => [...(r.items||[]), ...(r.sale_items||[])];
-// out = หมดของที่ขาย (ยา/ครีม/น้ำหอม) · out2 = หมดของอย่างอื่น
+// out = หมดของที่ขาย (ยา/ครีม/น้ำหอม) · out2 = หมดของอย่างอื่น · none/none2 = สาขานี้ไม่เคยมีของ (ออม 24/12/2569 แยกจาก หมด)
 // exp = ล็อตใกล้/หมดอายุของสาขานั้น · ของที่หมดอายุทั้งหมดไม่อยู่ใน ขายได้/ใกล้หมด (ไปอยู่กล่อง หมดอายุแล้ว) · ออม 23/12/2569
 function stockSplit(items, pend, exp){
   const dead = {}; (exp||[]).forEach(e=> { if(Number(e.days) < 0) dead[e.id] = (dead[e.id]||0) + Number(e.qty||0); });
-  const out = [], out2 = [], low = [], ok = [];
+  const out = [], out2 = [], none = [], none2 = [], low = [], ok = [];
   [...(items||[])].sort(stockByName).forEach(i=>{
     const q = Number(i.qty||0), mn = Number(i.min_qty||0);
     const row = { cells: [docEsc(i.name) + (pend && pend.has(i.id) ? ' <span style="color:#B45309;font-weight:700;">(รอตรวจ)</span>' : ''), stockQtyTxt(q, i.unit)] };
     if(q > 0 && dead[i.id]){ if(dead[i.id] >= q) return; row.cells[0] += ` <span style="color:#B91C1C;font-size:11px;font-weight:700;">หมดอายุแล้ว ${stockQtyTxt(dead[i.id], i.unit)}</span>`; }
-    if(q <= 0) (i.sale === false ? out2 : out).push(row); else if(mn > 0 && q <= mn) low.push(row); else ok.push(row);
+    if(q <= 0) (i.had === false ? (i.sale === false ? none2 : none) : (i.sale === false ? out2 : out)).push(row); else if(mn > 0 && q <= mn) low.push(row); else ok.push(row);
   });
-  return { out, out2, low, ok };
+  return { out, out2, none, none2, low, ok };
 }
 function stockExpTxt(e){
   const d = Number(e.days);
@@ -5396,7 +5396,7 @@ function stockFindHTML(q, src, withBranch){
   const tags = i=>{
     const qty = Number(i.qty||0), mn = Number(i.min_qty||0), sup = i.grp === 'supplies', out = [];
     const dead = i.exp.filter(e=> Number(e.days) < 0).reduce((s,e)=> s + Number(e.qty||0), 0);
-    if(qty <= 0) out.push(tag('out', (sup || i.sale === false) ? 'หมด' : 'หมด · ห้ามขาย'));
+    if(qty <= 0) out.push(tag(i.had === false ? 'none' : 'out', (i.had === false ? 'สาขานี้ไม่เคยมีของ' : 'หมด') + ((sup || i.sale === false) ? '' : ' · ห้ามขาย')));
     else if(dead < qty) out.push(mn > 0 && qty <= mn ? tag('low', 'ใกล้หมด') : tag('ok', sup ? 'มีของ' : 'ขายได้'));
     if(dead > 0) out.push(tag('out', `หมดอายุแล้ว ${stockQtyTxt(dead, i.unit)} · ห้ามใช้`));
     i.exp.filter(e=> Number(e.days) >= 0).forEach(e=> out.push(tag('exp', `ใกล้หมดอายุ · ${stockExpTxt(e)} (${stockQtyTxt(e.qty, i.unit)})`)));
@@ -5454,6 +5454,7 @@ async function loadStockHome(){
       { id:'low', title:'ใกล้หมด', col:'low', hdr, rows: sp.low },
       expB[1],
       { id:'out', title:'หมด · ห้ามขาย', col:'out', hdr, rows: sp.out },
+      { id:'none', title:'สาขานี้ไม่เคยมีของ · ห้ามขาย', col:'none', hdr, rows: sp.none },
     ])}</div>`;
   wireStockBars(card);
   wireStockFind(card, [{ branch: r.branch, items: stockAllItems(r), exp: myExp }], false);
@@ -5478,7 +5479,7 @@ async function renderStockOverview(card, tok, branches, alerts){
   card.onclick = null;
   card.innerHTML = `<div class="sectitle" style="margin-bottom:6px;">สต็อกวันนี้ · ทุกสาขา</div>
     ${stockFindBox()}<div data-strest>${stockTblHTML('#DB2777', ['สาขา','หมด','ใกล้หมด','เช็กวันนี้'], rows)}
-    <div class="hint" style="margin-top:4px;">แตะสาขาเพื่อดูรายการ · ช่อง หมด นับเฉพาะ ยา/ครีม/น้ำหอม ที่ขาย</div>${reorder}${exp}</div>`;
+    <div class="hint" style="margin-top:4px;">แตะสาขาเพื่อดูรายการ · ช่อง หมด นับเฉพาะ ยา/ครีม/น้ำหอม ที่สาขาเคยมีแล้วหมด</div>${reorder}${exp}</div>`;
   card.querySelectorAll('[data-stockbr]').forEach(el=> el.onclick = ()=> openStockBranchView(el.dataset.stockbr, 'med'));
   wireStockBars(card);
   wireStockFind(card, branches.map((b, k)=> ({ branch: b, items: (res[k] && res[k].ok) ? stockAllItems(res[k]) : [], exp: (alerts.expiry||[]).filter(e=> e.branch === b) })), true);
@@ -5510,6 +5511,8 @@ async function openStockBranchView(branch, group, q){
       expB[1],
       ...(group === 'supplies' ? [] : [{ id:'out', title:'หมด · ห้ามขาย', col:'out', hdr, rows: sp.out, showEmpty: true }]),
       { id:'out2', title: group === 'supplies' ? 'หมด' : 'หมด (ของใช้ทำทรีตเมนต์)', col:'low', hdr, rows: sp.out2 },
+      { id:'none', title:'สาขานี้ไม่เคยมีของ · ห้ามขาย', col:'none', hdr, rows: sp.none },
+      { id:'none2', title: group === 'supplies' ? 'สาขานี้ไม่เคยมีของ' : 'สาขานี้ไม่เคยมีของ (ของใช้ทำทรีตเมนต์)', col:'none', hdr, rows: sp.none2 },
     ], true).replace(/<div class="stbar"/g, '<div style="height:8px;"></div><div class="stbar"') + '</div>';
   body.querySelectorAll('[data-svg]').forEach(b=> b.onclick = ()=> openStockBranchView(branch, b.dataset.svg, find));
   wireStockFind(body, [{ branch, items: stockAllItems((every && every.ok) ? every : r), exp: ((al && al.ok && al.expiry) || []).filter(x=> x.branch === branch) }], false, v=> { find = v; });
@@ -5873,7 +5876,7 @@ const STAFF_MANUAL = [
     'สาขาละครั้งต่อเดือน ใครทำก่อนก็ได้ · ถ่ายรูปทุกตัวเหมือนกัน',
     'ตั้งแต่วันที่ 25 ถ้ายังไม่ทำ จะมีเตือนในกลุ่มสาขา'] },
   { t:'ดูสต็อกวันนี้ก่อนขาย', img:[['stock-bc-1-home.png','① แตะแถบ "หมด" ดูว่าตัวไหนห้ามขาย ② แตะ "ขายได้" ดูของที่มี']], for:['Beauty Consult','ทรีทเม้นท์','ผู้ช่วยแพทย์'], steps:[
-    'การ์ด "สต็อกวันนี้" อยู่ใต้ปุ่มสแกน: แถบ ขายได้ (เขียว) / ใกล้หมดอายุ (ม่วง) / ใกล้หมด (เหลือง) / หมด · ห้ามขาย (แดง) · แตะแถบเพื่อเปิดตาราง แตะอีกครั้งเพื่อย่อ',
+    'การ์ด "สต็อกวันนี้" อยู่ใต้ปุ่มสแกน: แถบ ขายได้ (เขียว) / ใกล้หมดอายุ (ม่วง) / ใกล้หมด (เหลือง) / หมด · ห้ามขาย (แดง) / สาขานี้ไม่เคยมีของ · ห้ามขาย (เทา) · แตะแถบเพื่อเปิดตาราง แตะอีกครั้งเพื่อย่อ',
     'หาเร็ว: พิมพ์ชื่อบางส่วนในช่องค้นหา ภาษาไทยหรืออังกฤษก็ได้ ระบบบอกยอดเหลือและป้ายว่า ขายได้ / ใกล้หมด / หมด / ใกล้หมดอายุ',
     'ใกล้หมดอายุ: หยิบตัวที่ใกล้หมดอายุไปใช้ก่อน · ตัวที่อยู่ในกล่อง "หมดอายุแล้ว" ห้ามใช้ แจ้งบัญชี',
     'ตัวที่มีป้าย "รอตรวจ" = บัญชียังตรวจส่วนต่างไม่เสร็จ ถามผู้ช่วยแพทย์ก่อนขาย'] },
@@ -5882,7 +5885,7 @@ const STAFF_MANUAL = [
     'ทีละรายการ: ถ่ายรูปด้านหน้า (ชื่อ ยี่ห้อ จำนวน) + ด้านหลัง (วันหมดอายุ / Lot)',
     'AI กรอกให้ ตรวจให้ถูก แล้วกด "ส่งรายการรับของ" · ของยังไม่เข้าสต็อกจนกว่าบัญชียืนยัน'] },
   { t:'สต็อกทุกสาขา · ควรสั่งของ · ใกล้หมดอายุ', for:['กรรมการบริษัท','ผู้จัดการเขต','หัวหน้าฝ่ายปฏิบัติการ'], img:[['stock-boss-1-home.png','① แตะสาขาเพื่อดูรายการ ② ควรสั่งของ ③ ใกล้หมดอายุ']], steps:[
-    'การ์ด "สต็อกวันนี้ · ทุกสาขา": ตาราง 1 แถว = 1 สาขา บอกจำนวน หมด / ใกล้หมด และเช็กแล้วหรือยัง · แตะแถวเพื่อดูรายการของสาขานั้น',
+    'การ์ด "สต็อกวันนี้ · ทุกสาขา": ตาราง 1 แถว = 1 สาขา บอกจำนวน หมด / ใกล้หมด และเช็กแล้วหรือยัง · แตะแถวเพื่อดูรายการของสาขานั้น · ช่อง หมด = สาขาเคยมีแล้วหมด ส่วนของที่สาขาไม่เคยมี แยกเป็นอีกกล่อง',
     'ควรสั่งของ: ของที่ใช้บ่อย และเหลือใช้ไม่ถึง 14 วัน (คิดจากที่ใช้จริง 30 วันล่าสุด) · บอกเหลือเท่าไหร่ และพออีกกี่วัน',
     'เช็กวันหมดอายุ: หมดอายุแล้ว (ห้ามใช้) / ภายใน 30 วัน (รีบใช้) / 31–60 วัน (ใช้ก่อน) · แตะแถบเพื่อเปิด',
     'เห็นเฉพาะ กรรมการ · ผู้จัดการเขต · หัวหน้าฝ่ายปฏิบัติการ (บัญชีเห็นตารางทุกสาขาและใกล้หมดอายุ แต่ไม่เห็นควรสั่งของ)'] },
