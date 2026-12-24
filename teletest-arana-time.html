@@ -5316,7 +5316,7 @@ function stockQtyTxt(q, unit){ return stockNum(Number(q||0)) + (unit ? ' ' + doc
 const STK_PARTS = [['main','ยา / ทรีตเมนต์ / ครีม'],['sup','ของใช้ทั่วไป']];
 const stockPart = x => x.grp === 'supplies' ? 'sup' : 'main';
 // ออม 24/12/2569: ลำดับหมวดสินค้า ใช้ทั้งตอนดูและตอนนับ (หมวดมาจากหมวดย่อยใน ERP)
-const STK_ZONES = ['Filler','Botox','Skin Booster','หน้าใส','Fat','ยกกระชับ','หัวเครื่องมือ','ปากกาลดน้ำหนัก','วิตามิน','ยา','ซิลิโคน','อุปกรณ์แพทย์','ครีม/เจล ทรีทเม้นท์','ครีมสำหรับขาย','อุปกรณ์ทรีทเม้นท์','น้ำหอม','โลชั่นน้ำหอม','วัสดุของใช้','อื่นๆ'];
+const STK_ZONES = ['Filler','Botox','Skin Booster','หน้าใส','Fat','ยกกระชับ','หัวเครื่องมือ','ปากกาลดน้ำหนัก','วิตามิน','ยา','ซิลิโคน','อุปกรณ์แพทย์','ครีม/เจล ทรีทเม้นท์','ครีมสำหรับขาย','สินค้าศัลยกรรมสำหรับขาย','อุปกรณ์ทรีทเม้นท์','น้ำหอม','โลชั่นน้ำหอม','วัสดุของใช้','อื่นๆ'];
 const STK_ZONE_OF = {};
 const stockZone = i => { const z = i.zone || STK_ZONE_OF[i.id]; return !z ? '' : STK_ZONES.includes(z) ? z : 'อื่นๆ'; };
 const stockZoneNo = i => { const z = stockZone(i); return z ? STK_ZONES.indexOf(z) : 99; };
