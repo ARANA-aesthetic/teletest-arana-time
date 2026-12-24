@@ -249,7 +249,8 @@
   .sttbl tr[data-stockbr]{cursor:pointer;}
   .sttbl tr.brh td{background:#F3E8EE;font-weight:700;font-size:12px;padding:4px 10px;}
   .stsec{border:1px solid #F3D1E0;border-radius:14px;overflow:hidden;margin-top:16px;background:#fff;}
-  .stsec .sh{background:#FCE7F1;color:#9D174D;border-bottom:1px solid #F3D1E0;padding:9px 12px;font-weight:700;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;}
+  .stsec .sh{background:#FCE7F1;color:#9D174D;border-bottom:1px solid #F3D1E0;padding:9px 12px;font-weight:700;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+  .stsec .sh.shut{border-bottom:0;}
   .stsec .sh span{font-size:12.5px;font-weight:600;}
   .stsec .sb{padding:8px 10px 10px;}
   .stsec .sd{font-size:12px;color:var(--muted);}
@@ -5292,6 +5293,12 @@ function stockBarsHTML(key, boxes, alwaysOpen){
   }).join('');
 }
 function wireStockBars(root){
+  root.querySelectorAll('[data-stsec]').forEach(el=> el.onclick = (ev)=>{
+    ev.stopPropagation();
+    const k = el.dataset.stsec, open = !STK_OPEN[k]; STK_OPEN[k] = open;
+    el.classList.toggle('shut', !open); el.nextElementSibling.classList.toggle('hidden', !open);
+    el.querySelector('.tg').textContent = open ? 'ย่อ ▲' : 'ดู ▼';
+  });
   root.querySelectorAll('[data-stbar]').forEach(el=> el.onclick = (ev)=>{
     ev.stopPropagation();
     const k = el.dataset.stbar, open = !STK_OPEN[k]; STK_OPEN[k] = open;
@@ -5315,10 +5322,11 @@ function stockBranchRows(list, rowFn, withBranch){
   L.forEach(x=>{ if(x.branch !== br){ br = x.branch; out.push({ head: 'สาขา' + docEsc(br) }); } out.push(rowFn(x)); });
   return out;
 }
-// กล่องหัวข้อใหญ่โทนชมพู (ออม 23/12/2569): หัวกล่องบอกหัวข้อ ข้างในคั่นประเภทด้วยเส้น
+// กล่องหัวข้อใหญ่โทนชมพู (ออม 23/12/2569): หัวกล่องบอกหัวข้อ ข้างในคั่นประเภทด้วยเส้น · ออม 24/12/2569: หุบไว้ก่อน แตะหัวกล่องค่อยเปิด
 function stockSectionHTML(key, title, sub, list, boxFn, empty){
   const body = STK_PARTS.map(([p, label])=>{ const L = (list||[]).filter(x=> stockPart(x) === p); return L.length ? `<div class="stcat">${label} (${L.length})</div>` + stockBarsHTML(key + p, boxFn(L)) : ''; }).join('');
-  return `<div class="stsec"><div class="sh">${title}<span>${(list||[]).length} รายการ</span></div><div class="sb"><div class="sd">${body ? sub : empty}</div>${body}</div></div>`;
+  const k = 'sec:' + key, open = !!STK_OPEN[k];
+  return `<div class="stsec"><div class="sh${open?'':' shut'}" data-stsec="${k}">${title}<span>${(list||[]).length} รายการ · <b class="tg">${open?'ย่อ ▲':'ดู ▼'}</b></span></div><div class="sb${open?'':' hidden'}"><div class="sd">${body ? sub : empty}</div>${body}</div></div>`;
 }
 // รายการทั้งหมดของสาขา: ที่ต้องนับ + ครีม/น้ำหอมที่ขาย (แสดงอย่างเดียว)
 const stockAllItems = r => [...(r.items||[]), ...(r.sale_items||[])];
