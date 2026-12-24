@@ -5933,12 +5933,15 @@ async function mvPhotos(){
     s.photos = j.photos; s.photoTotal = j.total; s.photoMonth = want;
   }
   const kinds = ['receive','transfer_in','transfer_out','issue'], days = [...new Set(s.photos.map(p=> p.date))];
-  const a = s.photos.filter(p=> (!s.pk || p.kind===s.pk) && (!s.day || p.date===s.day));
+  const a = s.photos.filter(p=> (!s.pk || p.kind===s.pk) && (!s.day || p.date===s.day) && (!s.pb || p.branch===s.pb));
+  const brs = [...new Set([...(s.pb?[s.pb]:[]), ...s.photos.map(p=> p.branch)])].sort(); // มากกว่า 1 สาขา = ผู้บริหาร ผู้จัดการ บัญชี การเงิน (ERP 00502)
   mvBody().innerHTML = `<div class="mvtwo"><div><label style="margin-top:0;">เดือน</label><select id="mvMonth">${months.map(m=>`<option value="${m}" ${m===s.month?'selected':''}>${label(m)}</option>`).join('')}</select></div><div><label style="margin-top:0;">วันที่</label><select id="mvDaySel"><option value="">ทุกวัน</option>${[...new Set([...(s.day?[s.day]:[]),...days])].sort().reverse().map(d=>`<option value="${d}" ${d===s.day?'selected':''}>${mvBE(d)}</option>`).join('')}</select></div></div>
+    ${brs.length>1?`<label>สาขา</label><select id="mvBrSel"><option value="">ทุกสาขา</option>${brs.map(b=>`<option ${b===s.pb?'selected':''}>${docEsc(b)}</option>`).join('')}</select>`:''}
     <label>ประเภท</label><select id="mvKindSel"><option value="">ทั้งหมด</option>${kinds.map(k=>`<option value="${k}" ${k===s.pk?'selected':''}>${MV_KIND[k]}</option>`).join('')}</select>
     <div class="mvalb">${a.map(p=> p.url?`<a href="${docEsc(p.url)}" target="_blank" rel="noopener"><img src="${docEsc(p.url)}" loading="lazy" alt="${docEsc(p.name)}"><small>${docEsc(p.name)}</small></a>`:'').join('') || '<div class="empty">ยังไม่มีรูป</div>'}</div>${s.photoTotal>s.photos.length?`<div class="hint">แสดง ${s.photos.length} รูปล่าสุด จาก ${s.photoTotal}</div>`:''}`;
   document.getElementById('mvMonth').onchange = e=>{ s.month = e.target.value; s.day=''; mvPhotos(); };
   document.getElementById('mvDaySel').onchange = e=>{ s.day = e.target.value; mvPhotos(); };
+  if(document.getElementById('mvBrSel')) document.getElementById('mvBrSel').onchange = e=>{ s.pb = e.target.value; mvPhotos(); };
   document.getElementById('mvKindSel').onchange = e=>{ s.pk = e.target.value; mvPhotos(); };
 }
 /* ประกาศจากบริษัท + คู่มือตามตำแหน่ง (ออม 20/12/2569 · ERP 00488)
