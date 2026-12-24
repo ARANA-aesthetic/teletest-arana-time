@@ -254,8 +254,12 @@
   .stsec .sh span{font-size:12.5px;font-weight:600;}
   .stsec .sb{padding:8px 10px 10px;}
   .stsec .sd{font-size:12px;color:var(--muted);}
-  .stcat{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:12.5px;font-weight:700;color:#6B5560;}
-  .stcat::after{content:'';flex:1;border-top:1px dashed #E7C6D5;}
+  /* ออม 24/12/2569: แถบสีอยู่ที่หัวข้อย่อย (ชมพูอ่อนกว่าหัวกล่อง) · สถานะเหลือแค่ตัวอักษรสี */
+  .stcat{margin:10px 0 0;padding:6px 10px;border-radius:8px;background:#FFF5F9;font-size:12.5px;font-weight:700;color:#6B5560;}
+  .stsec .stbar{background:none !important;border:0 !important;border-radius:0 !important;margin-top:0;padding:10px;}
+  .stsec .stbar ~ .stbar{border-top:1px solid #F7EAF0 !important;}
+  .stsec .stcat ~ .stcat + .stbar{border-top:0 !important;}
+  .stsec .sttbl tr:first-child{background:none !important;}
   .stfind{margin:8px 0 4px;font-size:16px;}
   .sttag{display:inline-block;border:1px solid;border-radius:99px;padding:0 8px;font-size:11px;font-weight:700;margin:2px 4px 0 0;white-space:nowrap;}
   .schip{display:inline-block;border:1px solid var(--border);background:#fff;border-radius:99px;padding:2px 9px;font-size:12px;margin:2px 4px 2px 0;}
