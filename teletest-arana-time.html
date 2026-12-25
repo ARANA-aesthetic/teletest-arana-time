@@ -5964,7 +5964,7 @@ const mvLive = r => r.status!=='rejected' && r.status!=='returned';
 /* แก้ใบที่บัญชีส่งกลับ (ออม 25/12/2569 · ERP 00510): แก้ใบเดิม แล้วส่งใหม่ ไม่ต้องทำใบใหม่ */
 function mvFixOpen(id){
   const r = (mv.info.today||[]).find(x=> x.id===id); if(!r) return;
-  mv.view = 'fix'; mv.fix = { id, kind:r.kind, why:r.review_note||'', note:r.note||'', note0:r.note||'', by:r.by||'', to_branch:r.to_branch||'', from_branch:r.from_branch||'', msg:'', lines:(r.lines||[]).map(l=> ({ id:l.id, item:l.item||null, name:l.name, unit:l.unit||'', qty:mvNum(l.qty), sent:l.qty_sent, lot:l.lot||'', exp:l.exp||'', no_lot:!!l.no_lot })) };
+  mv.view = 'fix'; mv.fix = { id, date:r.doc_date||mv.info.date, date0:r.doc_date||mv.info.date, late:r.late_reason||'', sentDay:new Date(new Date(r.at).getTime()+252e5).toISOString().slice(0,10), kind:r.kind, why:r.review_note||'', note:r.note||'', note0:r.note||'', by:r.by||'', to_branch:r.to_branch||'', from_branch:r.from_branch||'', msg:'', lines:(r.lines||[]).map(l=> ({ id:l.id, item:l.item||null, name:l.name, unit:l.unit||'', qty:mvNum(l.qty), sent:l.qty_sent, lot:l.lot||'', exp:l.exp||'', no_lot:!!l.no_lot })) };
   mv.fix.lines.forEach(l=>{ l.was = { item:l.item, name:l.name, qty:l.qty, unit:l.unit, lot:l.lot, exp:l.exp, no_lot:l.no_lot }; });
   mvRender();
 }
@@ -5972,6 +5972,7 @@ function mvFix(){
   const s = mv, f = s.fix, io = f.kind==='transfer_in'; mvHead('แก้ใบที่ส่งกลับ', true);
   const left = f.lines.filter(l=> !l.remove).length;
   mvBody().innerHTML = `<div class="mvwarn mvacc" style="margin-top:0;font-size:15px;"><b>หมายเหตุจากบัญชี</b>${docEsc(f.why||'-')}</div>`
+    + `<label for="fxDate">วันที่ของใบ</label><input type="date" id="fxDate" style="margin-bottom:10px;" value="${docEsc(f.date)}" min="${mvFixMin(f)}" max="${mv.info.date}">${f.date!==f.date0?`<div class="hint" style="margin:-4px 0 8px;">เดิม ${mvBE(f.date0)}</div>`:''}${mvFixLate(f)?`<label for="fxLate">เหตุผลที่ลงย้อนหลัง</label><input type="text" id="fxLate" maxlength="300" style="margin-bottom:10px;" value="${docEsc(f.late)}" placeholder="เช่น ลืมลงเมื่อวาน">`:''}`
     + f.lines.map((l,k)=> l.remove ? `<div class="mvc" style="display:flex;opacity:.65;"><span style="text-decoration:line-through;">${docEsc(l.name)}</span><button type="button" class="mvlk" style="margin-left:auto;" data-fxback="${k}">ไม่ลบแล้ว</button></div>`
       : `<div class="mvc"><div style="display:flex;gap:8px;"><b style="flex:1;min-width:0;">${k+1}. ${docEsc(l.name)}</b>${!io && left>1?`<button type="button" class="mvlk" style="color:#B91C1C;" data-fxdel="${k}">ลบ</button>`:''}</div>
         ${io?'':l.finding?`<label>ค้นหาสินค้าในระบบ</label><input type="text" data-fxq="${k}" autocomplete="off" placeholder="พิมพ์ชื่อสินค้า"><div class="mvlist" id="fxlist-${k}"></div>`:`<button type="button" class="mvlk" data-fxfind="${k}">เปลี่ยนสินค้า</button>`}
@@ -5990,15 +5991,19 @@ function mvFix(){
   on('[data-fxshot]','onclick', e=>{ const [k,sd] = e.dataset.fxshot.split(':'), l = f.lines[k]; if(l.busy) return;
     openSimplePhotoCamera('environment', sd==='back'?'ถ่ายด้านหลัง ให้เห็น Lot และวันหมดอายุชัด ๆ':'ถ่ายให้เห็นชื่อสินค้าชัด ๆ', async raw=>{ if(!raw || mv!==s) return; l.busy = sd; f.msg = ''; mvRender();
       const blob = await shrinkImage(raw, 1600, 0.8), path = await mvUpload(s, blob); l.busy = null; if(path){ l[sd] = path; l[sd+'Data'] = await mvDataUrl(blob).catch(()=> null); } else f.msg = 'ส่งรูปไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วถ่ายใหม่'; if(mv===s && s.view==='fix') mvRender(); }); });
+  document.getElementById('fxDate').onchange = e=>{ const d = e.target.value, m = mvFixMin(f); f.date = !d ? f.date0 : d > s.info.date ? s.info.date : d < m ? m : d; f.dirty = true; mvRender(); };
+  const fl = document.getElementById('fxLate'); if(fl) fl.oninput = e=>{ f.late = e.target.value; f.dirty = true; };
   document.getElementById('fxNote').oninput = e=>{ f.note = e.target.value; f.dirty = true; };
   document.getElementById('fxSend').onclick = mvFixSend;
 }
 // สิ่งที่พนักงานแก้จริง เทียบกับใบก่อนแก้
+const mvFixMin = f=>{ const d = new Date(mv.info.date+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()-45); const m = d.toISOString().slice(0,10); return f.date0 < m ? f.date0 : m; };
+const mvFixLate = f=> f.date!==f.date0 && f.date < f.sentDay; // เปลี่ยนเป็นวันก่อนวันที่ส่งใบ = ต้องมีเหตุผล
 function mvFixDiff(f){
-  return f.lines.map((l,k)=>{ const w = l.was, n = `${k+1}. `, u = l.unit ? ' '+l.unit : ''; if(l.remove) return `${n}ลบ ${w.name}`;
+  return [f.date!==f.date0 ? `วันที่ ${mvBE(f.date0)} เป็น ${mvBE(f.date)}` : ''].concat(f.lines.map((l,k)=>{ const w = l.was, n = `${k+1}. `, u = l.unit ? ' '+l.unit : ''; if(l.remove) return `${n}ลบ ${w.name}`;
     const a = []; if(l.item!==w.item) a.push(`เปลี่ยนเป็น ${l.name}`); if(Number(l.qty)!==Number(w.qty)) a.push(`จำนวน ${mvNum(w.qty)} เป็น ${mvNum(l.qty)}${u}`);
     if(f.kind==='receive' && (l.lot!==w.lot || l.exp!==w.exp || l.no_lot!==w.no_lot)) a.push('แก้ Lot / วันหมดอายุ'); if(l.front || l.back) a.push('ถ่ายรูปใหม่');
-    return a.length ? `${n}${w.name}: ${a.join(', ')}` : ''; }).filter(Boolean);
+    return a.length ? `${n}${w.name}: ${a.join(', ')}` : ''; })).filter(Boolean);
 }
 // ข้อความแชร์เข้ากลุ่มไลน์หลังส่งใบที่แก้ (ออม 25/12/2569)
 function mvFixText(){
@@ -6009,7 +6014,7 @@ function mvFixText(){
     return a.join('\n    '); };
   return mvMsg([`แก้ไขแล้ว: ${MV_KIND[f.kind]}`, f.kind==='transfer_out' ? `${s.info.branch} > ${f.to_branch}` : f.kind==='transfer_in' ? `${f.from_branch} > ${s.info.branch}` : `สาขา${s.info.branch}`, `${mvBE(s.info.date)} เวลา ${mvHm(f.at)} น.`],
     ['บัญชีให้แก้', f.why||'-'],
-    [mvFixDiff(f).length ? 'แก้เป็น' : 'รายการ (ไม่ได้แก้)', ...live.map(row), ...gone.map(l=> `ลบออก: ${l.was.name}`), ...(note && note!==f.note0.trim() ? [`หมายเหตุ: ${note}`] : [])],
+    [mvFixDiff(f).length ? 'แก้เป็น' : 'รายการ (ไม่ได้แก้)', ...(f.date!==f.date0 ? [`วันที่ของใบ ${mvBE(f.date)}\n    (เดิม ${mvBE(f.date0)})${mvFixLate(f)?`\n    เหตุผล: ${f.late.trim()}`:''}`] : []), ...live.map(row), ...gone.map(l=> `ลบออก: ${l.was.name}`), ...(note && note!==f.note0.trim() ? [`หมายเหตุ: ${note}`] : [])],
     [`รวม ${live.length} รายการ`, 'รอบัญชีตรวจอีกครั้ง', `ผู้ส่ง: ${s.info.name}`]);
 }
 function mvRefixed(){
@@ -6021,9 +6026,10 @@ async function mvFixSend(){
   const s = mv, f = s.fix; if(f.sending) return;
   const bad = f.lines.some(l=> l.busy) ? 'รอส่งรูปให้เสร็จก่อน' : f.lines.map((l,k)=>{ if(l.remove) return ''; const q = Number(l.qty); return String(l.qty).trim()==='' || !Number.isFinite(q) || q<0 || (q===0 && f.kind!=='transfer_in') ? `รายการที่ ${k+1} ใส่จำนวน` : ''; }).find(Boolean);
   if(bad){ f.msg = bad; document.getElementById('fxMsg').textContent = bad; return; }
-  if(!mvFixDiff(f).length && (!f.note.trim() || f.note.trim()===f.note0.trim())){ f.msg = 'ยังไม่ได้แก้สินค้าหรือจำนวนในใบ ถ้าของเดิมถูกแล้ว ต้องใส่หมายเหตุบอกบัญชี'; document.getElementById('fxMsg').textContent = f.msg; document.getElementById('fxNote').focus(); return; }
+  if(mvFixLate(f) && !f.late.trim()){ f.msg = 'ลงย้อนหลัง ต้องใส่เหตุผล'; document.getElementById('fxMsg').textContent = f.msg; document.getElementById('fxLate').focus(); return; }
+  if(!mvFixDiff(f).length && (!f.note.trim() || f.note.trim()===f.note0.trim())){ f.msg = 'ยังไม่ได้แก้วันที่ สินค้า หรือจำนวนในใบ ถ้าของเดิมถูกแล้ว ต้องใส่หมายเหตุบอกบัญชี'; document.getElementById('fxMsg').textContent = f.msg; document.getElementById('fxNote').focus(); return; }
   f.sending = true; f.msg = ''; mvRender();
-  const r = await portalRpc('portal_stock_move_resend', { p_token:getStaffToken(), p_id:f.id, p_note:f.note||null, p_lines:f.lines.map(l=> l.remove ? { id:String(l.id), remove:true } : { id:String(l.id), item:l.item, qty:String(Number(l.qty)), lot:l.lot||null, exp:l.exp||null, no_lot:!!l.no_lot, front_path:l.front||null, back_path:l.back||null }) });
+  const r = await portalRpc('portal_stock_move_resend', { p_token:getStaffToken(), p_id:f.id, p_note:f.note||null, ...(f.date!==f.date0 ? { p_doc_date:f.date, p_late:mvFixLate(f) ? f.late.trim() : null } : {}), p_lines:f.lines.map(l=> l.remove ? { id:String(l.id), remove:true } : { id:String(l.id), item:l.item, qty:String(Number(l.qty)), lot:l.lot||null, exp:l.exp||null, no_lot:!!l.no_lot, front_path:l.front||null, back_path:l.back||null }) });
   if(mv!==s) return; f.sending = false;
   if(!r || !r.ok){ let why = { SESSION_EXPIRED:'หมดเวลาการเข้าสู่ระบบ กรุณาเข้าใหม่', NETWORK:'เชื่อมต่อไม่ได้ กดส่งอีกครั้งได้เลย' }[r && r.error] || ''; if(!why && r && r.detail){ try{ why = JSON.parse(r.detail).message || ''; }catch(_){} } f.msg = 'ส่งไม่สำเร็จ: '+(why||'ลองใหม่อีกครั้ง'); mvRender(); return; }
   try{ await logAudit('stock_move', 'stock', String(f.id), `แก้ใบที่บัญชีส่งกลับแล้วส่งใหม่ (${MV_KIND[f.kind]})`); }catch(_){}
@@ -6509,7 +6515,7 @@ const STAFF_MANUAL = [
     'AI หาชื่อไม่เจอ: พิมพ์ค้นหาในระบบก่อน ไม่มีจริง ๆ ค่อยกด "ไม่มีในรายการ พิมพ์ชื่อเอง" แล้วบัญชีจะเทียบกับระบบให้'] },
   { k:'returned', c:'move', t:'บัญชีส่งใบกลับให้แก้', img:[['guide-move-9.png','① เปลี่ยนสินค้า ② จำนวน ③ หมายเหตุถึงบัญชี ④ ส่งให้บัญชีตรวจอีกครั้ง']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
     'ใบที่บัญชีส่งกลับจะขึ้นในหน้า "รับเข้า/เบิกใช้" ของสาขา พร้อมหมายเหตุจากบัญชี',
-    'แก้สินค้าหรือจำนวนในใบเดิม แล้วส่งใหม่ ไม่ต้องทำใบใหม่ · ถ้าของเดิมถูกแล้ว ใส่หมายเหตุบอกบัญชี',
+    'แก้วันที่ สินค้า หรือจำนวนในใบเดิม แล้วส่งใหม่ ไม่ต้องทำใบใหม่ · ถ้าของเดิมถูกแล้ว ใส่หมายเหตุบอกบัญชี',
     'ส่งแล้วกด "แชร์เข้ากลุ่มไลน์" ให้บัญชีเห็นว่าแก้อะไร'] },
   { k:'opd-sum', c:'move', t:'ส่งสรุปเบิกใช้ในบริการ ก่อนกลับบ้าน', img:[['guide-move-8.png','แชร์เข้ากลุ่มไลน์ ส่งแล้วปุ่มขึ้นชื่อคนส่ง']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
     'รับของ โอน เบิกใช้ทั่วไป: กดแชร์เข้ากลุ่มไลน์ทันทีหลังส่งแต่ละใบ ไม่ต้องสรุปซ้ำตอนเย็น',
