@@ -1777,6 +1777,7 @@
       <div><label>วันที่เริ่ม</label><div id="leaveFrom_holder"></div></div>
       <div><label>ถึงวันที่</label><div id="leaveTo_holder"></div></div>
     </div>
+    <div id="leaveDaysNote" class="hidden" style="font-size:13px;margin:4px 0 8px;"></div>
 
     <!-- ลาประเพณี: เลือกวันหยุดที่ยังไม่ใช้สิทธิ์ (กันใช้ซ้ำ) — 12/11/2569 -->
     <div id="leaveHolidayPick" class="hidden">
@@ -2613,7 +2614,7 @@ const rowToCompany = r => ({ id:r.id, name:r.name||'', logoBase64:r.logo_base64|
 const companyToRow = c => ({ id:c.id, name:c.name||null, logo_base64:c.logoBase64||null, created_at:c.createdAt });
 
 const rowToLeave = r => ({ id:r.id, employeeId:r.employee_id, kind:r.kind, from:r.from_date, to:r.to_date, hourStart:r.from_time||null, hourEnd:r.to_time||null, reason:r.reason||'', status:r.status, requestedAt:r.requested_at, decidedAt:r.decided_at||null, evidenceSent:r.evidence_sent??null, evidenceFileId:r.evidence_file_id||null, evidencePath:r.evidence_path||null, editRequest:r.edit_request||null, locationLat:r.location_lat??null, locationLng:r.location_lng??null, locationAddress:r.location_address||null, holidayDates:r.holiday_dates||null });
-const leaveToRow = l => ({ id:l.id, employee_id:l.employeeId, kind:l.kind, from_date:l.from, to_date:l.to, from_time:l.hourStart||null, to_time:l.hourEnd||null, reason:l.reason||null, status:l.status, requested_at:l.requestedAt, decided_at:l.decidedAt||null, evidence_sent:l.evidenceSent??null, evidence_file_id:l.evidenceFileId||null, ...(l.evidencePath?{evidence_path:l.evidencePath}:{}), edit_request:l.editRequest||null, location_lat:l.locationLat??null, location_lng:l.locationLng??null, location_address:l.locationAddress||null, holiday_dates:(l.kind==='traditional' && l.holidayDates && l.holidayDates.length) ? l.holidayDates : null, days: (l.from && l.to) ? (Math.round((new Date(l.to)-new Date(l.from))/86400000)+1) : null });
+const leaveToRow = l => ({ id:l.id, employee_id:l.employeeId, kind:l.kind, from_date:l.from, to_date:l.to, from_time:l.hourStart||null, to_time:l.hourEnd||null, reason:l.reason||null, status:l.status, requested_at:l.requestedAt, decided_at:l.decidedAt||null, evidence_sent:l.evidenceSent??null, evidence_file_id:l.evidenceFileId||null, ...(l.evidencePath?{evidence_path:l.evidencePath}:{}), edit_request:l.editRequest||null, location_lat:l.locationLat??null, location_lng:l.locationLng??null, location_address:l.locationAddress||null, holiday_dates:(l.kind==='traditional' && l.holidayDates && l.holidayDates.length) ? l.holidayDates : null, days: (l.from && l.to) ? leaveWorkDays(l.employeeId, l.from, l.to) : null });
 
 const rowToOt = r => ({ id:r.id, employeeId:r.employee_id, date:r.date, hourStart:r.hour_start, hourEnd:r.hour_end, reason:r.reason||'', status:r.status, requestedAt:r.requested_at, decidedAt:r.decided_at||null, groupId:r.group_id||null, editRequest:r.edit_request||null, requestedByEmployeeId:r.requested_by_employee_id||null });
 const otToRow = o => ({ id:o.id, employee_id:o.employeeId, date:o.date, hour_start:o.hourStart, hour_end:o.hourEnd, reason:o.reason||null, status:o.status, requested_at:o.requestedAt, decided_at:o.decidedAt||null, group_id:o.groupId||null, edit_request:o.editRequest||null, requested_by_employee_id:o.requestedByEmployeeId||null });
@@ -3086,6 +3087,17 @@ function todayStatus(empId){
 const fmtTime = d => d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 const fmtDateShort = d => d.toLocaleDateString('th-TH',{day:'numeric',month:'short'});
 
+// วันหยุดประจำสัปดาห์ของพนักงาน: ตั้งรายคนไว้ใช้ของคน ไม่ได้ตั้งใช้ของสาขาต้นสังกัด
+function weeklyOffOf(empId){
+  const emp = db.employees.find(e=>e.id===empId);
+  if((emp?.weeklyOffDays||[]).length) return emp.weeklyOffDays;
+  return db.branches.find(b=>b.id===emp?.branchId)?.weeklyOffDays || [];
+}
+// จำนวนวันลาจริง ไม่นับวันหยุดประจำสัปดาห์ที่คร่อมอยู่ในใบลา (คุณออม 25/12/2569) — กติกาเดียวกับ leave_work_days ในฐานข้อมูล
+function leaveWorkDays(empId, from, to){
+  const off = weeklyOffOf(empId);
+  return dateRangeArray(from, to).filter(d=> !off.includes(d.getDay())).length;
+}
 function isApprovedLeaveOnDate(empId, date){
   return db.leaves.some(l => l.employeeId===empId && l.status==='approved' && new Date(l.from+'T00:00:00') <= date && date <= new Date(l.to+'T00:00:00'));
 }
@@ -4302,7 +4314,7 @@ function renderCalendar(){
     const inLog = db.logs.find(l=>l.employeeId===emp.id && l.type==='IN' && todayKey(new Date(l.time))===date.toDateString());
     if(isToday) cls += ' today';
     else if(isHoliday(date)) cls += ' holiday';
-    else if(isApprovedLeaveOnDate(emp.id, date)) cls += ' leave';
+    else if(isApprovedLeaveOnDate(emp.id, date) && !weeklyOffOf(emp.id).includes(date.getDay())) cls += ' leave';
     if(inLog && inLog.lateMinutes>0) cls += ' late';
     html += `<div class="${cls}">${d}</div>`;
   }
@@ -4411,7 +4423,7 @@ document.getElementById('leaveType').addEventListener('change', ()=>{
   const isHourly = HOURLY_KINDS.includes(document.getElementById('leaveType').value);
   document.getElementById('leaveDateRangeFields').classList.toggle('hidden', isHourly);
   document.getElementById('leaveHourlyFields').classList.toggle('hidden', !isHourly);
-  renderLeaveHolidayPick();
+  renderLeaveHolidayPick(); renderLeaveDaysNote();
 });
 // ── ลาประเพณี: วันหยุดยืดหยุ่นที่ยังไม่ใช้สิทธิ์ (12/11/2569) ──
 // ใบลาที่ระบุวันหยุด (holidayDates) หักวันนั้นตรงตัว · ใบลาเก่าที่ไม่ได้ระบุ หักวันหยุดที่เก่าที่สุดก่อน
@@ -4427,7 +4439,7 @@ function traditionalHolidayBalance(emp, year, excludeLeaveId){
     .forEach(l=>{
       const picked = (l.holidayDates||[]).filter(d=> pool.includes(d) && !used.has(d));
       picked.forEach(d=> used.add(d));
-      legacy += Math.max(0, daysBetweenInclusive(l.from, l.to) - picked.length);
+      legacy += Math.max(0, leaveWorkDays(emp.id, l.from, l.to) - picked.length);
     });
   for(const d of pool){ if(legacy<=0) break; if(!used.has(d)){ used.add(d); legacy--; } }
   return { pool, used, left: pool.filter(d=> !used.has(d)) };
@@ -4447,6 +4459,16 @@ function renderLeaveHolidayPick(preselect){
   document.getElementById('leaveHolidayList').innerHTML = list.length
     ? list.map(d=>`<label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;"><input type="checkbox" data-holdate="${d}" ${keep.has(d)?'checked':''}> ${ddmmyyyy(d)} · ${nameOf(d)}</label>`).join('')
     : '<div class="empty" style="padding:6px 0;">ไม่มีวันหยุดประเพณีคงเหลือในปีนี้</div>';
+}
+// บอกจำนวนวันลาจริงทันทีที่เลือกช่วงวันที่คร่อมวันหยุดประจำสัปดาห์
+function renderLeaveDaysNote(){
+  const el = document.getElementById('leaveDaysNote'), emp = currentEmployee();
+  const from = getDateVal('leaveFrom'), to = getDateVal('leaveTo');
+  const isHourly = HOURLY_KINDS.includes(document.getElementById('leaveType').value);
+  const off = emp ? weeklyOffOf(emp.id) : [];
+  const skipped = (!emp || isHourly || !from || !to || to < from) ? [] : dateRangeArray(from, to).filter(d=> off.includes(d.getDay()));
+  el.classList.toggle('hidden', !skipped.length);
+  if(skipped.length) el.textContent = `ลาจริง ${leaveWorkDays(emp.id, from, to)} วัน · ไม่นับวันหยุดประจำสัปดาห์ ${skipped.map(d=> ddmmyyyy(dateKey(d))).join(', ')}`;
 }
 function pickedHolidayDates(){
   return Array.from(document.querySelectorAll('#leaveHolidayList [data-holdate]:checked')).map(cb=>cb.dataset.holdate).sort();
@@ -4479,6 +4501,8 @@ function clearLeaveDraft(){
 });
 wireDateChange('leaveFrom', saveLeaveDraft);
 wireDateChange('leaveFrom', ()=> renderLeaveHolidayPick());
+wireDateChange('leaveFrom', renderLeaveDaysNote);
+wireDateChange('leaveTo', renderLeaveDaysNote);
 wireDateChange('leaveTo', saveLeaveDraft);
 wireDateChange('leaveSingleDate', saveLeaveDraft);
 
@@ -4694,7 +4718,7 @@ function openLeaveEditRequestForm(leaveId){
   document.getElementById('leaveEvidenceViewBtn').classList.toggle('hidden', !leave.evidenceFileId);
   document.getElementById('leaveEvidenceViewBtn').onclick = ()=> leave.evidenceFileId && viewTelegramPhoto(leave.evidenceFileId);
   document.getElementById('submitLeaveBtn').textContent = 'ส่งคำขอแก้ไข';
-  renderLeaveHolidayPick(leave.holidayDates || []);
+  renderLeaveHolidayPick(leave.holidayDates || []); renderLeaveDaysNote();
   document.getElementById('leaveOverlay').classList.add('show');
 }
 function openLeaveForm(leaveId){
@@ -4745,7 +4769,7 @@ function openLeaveForm(leaveId){
   viewBtn.classList.toggle('hidden', !(existing && existing.evidenceFileId));
   viewBtn.onclick = ()=> existing && existing.evidenceFileId && viewTelegramPhoto(existing.evidenceFileId);
   document.getElementById('submitLeaveBtn').textContent = existing ? 'บันทึกการแก้ไข' : 'ส่งใบลา';
-  renderLeaveHolidayPick(existing?.holidayDates || []);
+  renderLeaveHolidayPick(existing?.holidayDates || []); renderLeaveDaysNote();
   document.getElementById('leaveOverlay').classList.add('show');
 }
 document.getElementById('openLeaveFormBtn').onclick = ()=> openLeaveForm(null);
@@ -4794,12 +4818,14 @@ async function submitLeaveForm(){
     from = getDateVal('leaveFrom');
     to = getDateVal('leaveTo');
     if(!from || !to){ msg.className='msg err'; msg.textContent='กรุณาระบุวันที่'; return; }
+    if(to < from){ msg.className='msg err'; msg.textContent='วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม'; return; }
+    if(leaveWorkDays(emp.id, from, to) === 0){ msg.className='msg err'; msg.textContent='วันที่เลือกเป็นวันหยุดประจำสัปดาห์อยู่แล้ว ไม่ต้องยื่นใบลา'; return; }
   }
   // ลาประเพณี: ต้องเลือกวันหยุดที่ยังไม่ใช้สิทธิ์ ให้เท่ากับจำนวนวันที่ลา (12/11/2569)
   let holidayDates = null;
   if(kind==='traditional'){
     holidayDates = pickedHolidayDates();
-    const nDays = daysBetweenInclusive(from, to);
+    const nDays = leaveWorkDays(emp.id, from, to);
     if(holidayDates.length !== nDays){ msg.className='msg err'; msg.textContent=`กรุณาเลือกวันหยุดประเพณีที่จะใช้ ${nDays} วัน ให้เท่ากับจำนวนวันที่ลา (เลือกแล้ว ${holidayDates.length} วัน)`; return; }
   }
   const holidayLine = holidayDates && holidayDates.length ? `\n▪️ใช้สิทธิ์วันหยุด: ${holidayDates.map(ddmmyyyy).join(', ')}` : '';
@@ -8319,7 +8345,7 @@ function usedLeaveDaysThisYear(empId, kind){
   const y = new Date().getFullYear();
   return db.leaves
     .filter(l=>l.employeeId===empId && l.status==='approved' && l.kind===kind && new Date(l.from+'T00:00:00').getFullYear()===y)
-    .reduce((sum,l)=> sum + daysBetweenInclusive(l.from, l.to), 0);
+    .reduce((sum,l)=> sum + leaveWorkDays(empId, l.from, l.to), 0);
 }
 /* โควต้าวันลาของพนักงานหนึ่งคน — จุดคำนวณเดียวของทั้งระบบ ทั้งหน้าหลักพนักงานและที่อื่นๆ
    เรียกที่นี่ที่เดียว ไม่มีการเก็บยอดคงเหลือไว้ในฐานข้อมูล ทุกตัวเลขคำนวณสดจากใบลาที่อนุมัติแล้ว
@@ -8486,7 +8512,8 @@ document.getElementById('exportLeaveMatrixBtn').onclick = ()=>{
       else if(isHoliday(d) && !db.logs.some(l=>l.employeeId===e.id && l.type==='IN' && todayKey(new Date(l.time))===d.toDateString())) val = 'OFF';
       else {
         const leave = db.leaves.find(l=>l.employeeId===e.id && l.status==='approved' && new Date(l.from+'T00:00:00')<=d && d<=new Date(l.to+'T00:00:00'));
-        if(leave) val = leaveAbbrev(leave.kind);
+        if(leave && !(!HOURLY_KINDS.includes(leave.kind) && weeklyOffOf(e.id).includes(d.getDay()))) val = leaveAbbrev(leave.kind);
+        else if(weeklyOffOf(e.id).includes(d.getDay()) && !db.logs.some(l=>l.employeeId===e.id && l.type==='IN' && todayKey(new Date(l.time))===d.toDateString())) val = 'OFF';
         else if(d <= today){
           const inLog = db.logs.find(l=>l.employeeId===e.id && l.type==='IN' && todayKey(new Date(l.time))===d.toDateString());
           if(!inLog) val = 'AWOL';
@@ -9142,7 +9169,7 @@ function buildMonthReport(){
         }
         // ยังไม่ได้นำเข้าประวัติเข้า-ออกงานก่อนวันที่ตั้งไว้ (ถ้ามี) — ไม่นับเป็นขาดงาน ถือว่ายังไม่มีข้อมูล
         if(db.settings.attendanceStartDate && dateKey(d) < db.settings.attendanceStartDate && !inLog){ cell.na = true; return cell; }
-        if(leave){
+        if(leave && !(!HOURLY_KINDS.includes(leave.kind) && weeklyOffOf(e.id).includes(d.getDay()))){
           cell.code = leaveAbbrev(leave.kind); cell.leaveKind = leave.kind; cell.leaveHours = leaveHoursNum(leave);
           cell.leaveId = leave.id;
           cell.needsEvidence = EVIDENCE_REQUIRED_KINDS.includes(leave.kind);
@@ -9750,7 +9777,6 @@ async function decideLeaveEdit(id, decision){
   await pushNotification(leave.employeeId, decision==='approved'?'คำขอแก้ไขใบลาได้รับการอนุมัติ':'คำขอแก้ไขใบลาถูกปฏิเสธ', decision==='approved'?newText:oldText);
   renderLeaveLists(); renderOverviewStats(); renderEmpSummary();
 }
-function daysBetweenInclusive(from, to){ return Math.round((new Date(to)-new Date(from))/86400000)+1; }
 function noticeDays(requestedAt, from){ return Math.max(0, Math.round((new Date(from)-new Date(requestedAt))/86400000)); }
 function leaveHours(l){ return HOURLY_KINDS.includes(l.kind) && l.hourStart && l.hourEnd ? (( (l.hourEnd.split(':')[0]*60+ +l.hourEnd.split(':')[1]) - (l.hourStart.split(':')[0]*60+ +l.hourStart.split(':')[1]) )/60).toFixed(1) : ''; }
 document.getElementById('exportLeaveReportBtn').onclick = ()=>{
@@ -9763,7 +9789,7 @@ document.getElementById('exportLeaveReportBtn').onclick = ()=>{
       new Date(l.requestedAt).toLocaleString('th-TH'),
       noticeDays(l.requestedAt, l.from),
       emp?.name||'-', emp?.nickname||'-', emp?.department||br?.name||'-', emp?.jobTitle||'-',
-      l.from, l.to, isHourly ? '' : daysBetweenInclusive(l.from,l.to),
+      l.from, l.to, isHourly ? '' : leaveWorkDays(l.employeeId, l.from, l.to),
       leaveLabel(l.kind), leaveHours(l),
       isHourly ? l.hourStart : '', isHourly ? l.hourEnd : '',
       l.reason||'-', leaveStatusLabel(l.status)
@@ -9803,7 +9829,7 @@ async function decideLeave(id, status){
         `ลาวันที่ : ${leave.from}`,
         `ลาถึงวันที่ : ${leave.to}`
       ];
-      if(!isHourly) lines.push(`จำนวนวันที่ลา : ${daysBetweenInclusive(leave.from, leave.to)}`);
+      if(!isHourly) lines.push(`จำนวนวันที่ลา : ${leaveWorkDays(leave.employeeId, leave.from, leave.to)}`);
       if(isHourly){
         lines.push(`จำนวนชั่วโมง : ${leaveHours(leave)}`);
         lines.push(`ลาเป็นชั่วโมง เริ่มเวลา : ${leave.hourStart}`);
