@@ -5466,6 +5466,9 @@ async function loadStockHome(){
   const alerts = (al && al.ok) ? al : { expiry: [], reorder: [], can_reorder: false };
   if(!r.branch && r.role === 'all'){ return renderStockOverview(card, tok, r.branches || [], alerts); }
   if(!r.branch){ card.classList.add('hidden'); return; }
+  // Beauty Consult: มีคนขอให้ช่วยนับ → ตัวเลขบนปุ่ม + แถบในการ์ด
+  const nq = Number(r.spot_requests||0); let qb = document.getElementById('qaStockBadge');
+  if(nq){ if(!qb){ qb = document.createElement('div'); qb.className = 'qbadge'; qb.id = 'qaStockBadge'; qa.appendChild(qb); } qb.textContent = String(nq); } else if(qb) qb.remove();
   const st = r.status || {};
   const pend = new Set(((r.check && r.check.lines) || []).filter(l=> l.review_status === 'pending').map(l=> l.stock_item_id));
   stockAllItems(r);
@@ -5477,6 +5480,7 @@ async function loadStockHome(){
   card.onclick = null;
   card.innerHTML = `<div class="sectitle" style="margin-bottom:4px;">สต็อกวันนี้ · สาขา${docEsc(r.branch)}<span class="hlink" id="stkGoCheck" style="cursor:pointer;">เช็กสต็อก ›</span></div>
     <div class="hint">${stTxt('ยา', st.med)} · ${stTxt('ทรีตเมนต์', st.treatment)}${Number(st.pending||0)>0?` · <span style="color:#B45309;">รอบัญชีตรวจ ${st.pending} รายการ</span>`:''}</div>
+    ${nq?`<div class="hint" style="background:#EFF6FF;color:#1E40AF;border-radius:8px;padding:8px 10px;margin:6px 0;font-weight:700;cursor:pointer;" id="stkGoSpot">มีรายการขอให้ช่วยนับ ${nq} จุด ›</div>`:''}
     ${stockFindBox()}<div data-strest>${stockBarsHTML('home', [
       { id:'ok', title:'ขายได้', col:'ok', hdr, rows: sp.ok },
       expB[0],
@@ -5488,6 +5492,7 @@ async function loadStockHome(){
   wireStockBars(card);
   wireStockFind(card, [{ branch: r.branch, items: stockAllItems(r), exp: myExp }], false);
   document.getElementById('stkGoCheck').onclick = ()=> openStockCheck();
+  const gs = document.getElementById('stkGoSpot'); if(gs) gs.onclick = ()=> openStockCheck();
 }
 // ผู้บริหาร / ผู้จัดการ / บัญชี (ไม่มีสาขาประจำ): ตารางทุกสาขา + ควรสั่งของ (ผู้บริหาร/ผู้จัดการ) + ใกล้หมดอายุ
 async function renderStockOverview(card, tok, branches, alerts){
@@ -5546,9 +5551,236 @@ async function openStockBranchView(branch, group, q){
   body.querySelectorAll('[data-svg]').forEach(b=> b.onclick = ()=> openStockBranchView(branch, b.dataset.svg, find));
   wireStockFind(body, [{ branch, items: stockAllItems((every && every.ok) ? every : r), exp: ((al && al.ok && al.expiry) || []).filter(x=> x.branch === branch) }], false, v=> { find = v; });
 }
+// ---- นับสต๊อกหลายจุด (ออม 25/12/2569 · ERP 00511): บันทึกทีละจุดบนเซิร์ฟเวอร์ · ระบบรวมยอด · ขอให้หน้าร้านช่วยนับ ----
+let spotSt = null; // { r, view:'list'|'form', loc:{ [สินค้า]: { path, at, busy, ok, cnt } }, why, f, msg, okMsg }
+const SPOT_MAIN = 'จุดหลัก', SPOT_WD = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const SPOT_TAB = { med:'ยา', treatment:'ทรีตเมนต์', sale:'ครีม/น้ำหอมที่ขาย (สัปดาห์ละครั้ง)', supplies:'ของใช้ในร้าน (เดือนละครั้ง)' };
+const spotDay = d => `วัน${SPOT_WD[new Date(d + 'T00:00:00').getDay()]}ที่ ${mvBE(d)}`;
+const spotHm = ()=> new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+const spotWhyKey = r => `stkwhy|${r.date}|${r.branch}|${r.group}`;
+const spotCss = 'padding:9px 11px;border:1.5px solid var(--border,#E7CADB);border-radius:10px;width:100%;box-sizing:border-box;font-size:16px;';
+async function spotLoad(group, keep){
+  const old = keep && spotSt, seq = (spotLoad.n = (spotLoad.n||0) + 1);
+  const r = await portalRpc('portal_stock_spot', { p_token: getStaffToken(), p_group: group || null });
+  if(seq !== spotLoad.n) return true;
+  if(!r || !r.ok) return !!old && ((old.msg = 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'), spotRender(), true);
+  if(!r.role || r.role === 'none') return false;
+  let why = {}; try{ why = JSON.parse(localStorage.getItem(spotWhyKey(r)) || '{}') || {}; }catch(_){}
+  const same = old && old.r.group === r.group && old.r.date === r.date;
+  spotSt = { r, view: old ? old.view : 'list', f: old ? old.f : null, loc: same ? old.loc : {}, why: same ? { ...why, ...old.why } : why, msg: same ? old.msg : '', okMsg: same ? old.okMsg : '' };
+  spotRender();
+  return true;
+}
+function spotErr(res){
+  const T = { ALREADY_SUBMITTED:'สาขานี้ส่งผลเช็กแล้ว', NOT_ALLOWED:'ตำแหน่งนี้ทำรายการนี้ไม่ได้', NOT_DUE:'ยังไม่ถึงวันนับ', NO_BRANCH:'ไม่พบสาขา', SESSION_EXPIRED:'กรุณาเข้าสู่ระบบใหม่', NOT_FOUND:'รายการนี้เปลี่ยนไปแล้ว โหลดใหม่อีกครั้ง', EMPTY:'ยังไม่มีรายการที่นับ', NETWORK:'เน็ตหลุด ลองใหม่อีกครั้ง' };
+  if(res && res.error === 'REQUEST_OPEN') return `หน้าร้านยังนับไม่เสร็จ ${res.n||1} จุด รอให้นับ หรือกดยกเลิกคำขอ`;
+  if(res && T[res.error]) return T[res.error];
+  try{ return JSON.parse(res.detail).message || 'ลองใหม่อีกครั้ง'; }catch(_){ return 'ลองใหม่อีกครั้ง'; }
+}
+// ยอดรวมทุกจุดของสินค้า · base = ยอดในระบบตอนนับล่าสุด
+function spotSum(id){
+  const L = spotSt.r.spots.filter(p=> p.group === spotSt.r.group && p.lines[id] != null);
+  const total = Math.round(L.reduce((n,p)=> n + Number(p.lines[id]), 0) * 1000) / 1000, base = L.length ? Number(L[L.length-1].base[id]) : 0;
+  return { L, total, diff: Math.round((total - base) * 1000) / 1000 };
+}
+const spotWait = id => spotSt.r.requests.filter(q=> !q.spot_id && q.group === spotSt.r.group && (q.items||[]).some(i=> i.id === id));
+async function spotUpload(file, tag){
+  if(!file) return { msg:'' };
+  if(!file.lastModified || Date.now() - file.lastModified > 10*60*1000) return { msg:'รูปนี้ไม่ได้ถ่ายตอนนี้ กด "ถ่ายรูป" แล้วถ่ายจากกล้องใหม่' };
+  try{
+    const blob = await shrinkImage(file, 1000, 0.7);
+    const path = `${spotSt.r.date}/${tag}-${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/stock-check-photos/${path}`, {
+      method:'POST', headers:{ apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': blob.type || 'image/jpeg', 'x-upsert':'false' }, body: blob });
+    if(!res.ok){ console.error('spot photo', res.status, await res.text().catch(()=> '')); return { msg:'ส่งรูปไม่สำเร็จ ลองถ่ายใหม่' }; }
+    return { path, at: spotHm() };
+  }catch(e){ return { msg:'ส่งรูปไม่สำเร็จ ลองถ่ายใหม่' }; }
+}
+function spotRender(){
+  const body = document.getElementById('docsBody'); if(!body || !spotSt) return;
+  // วาดใหม่แล้วคืนช่องที่กำลังพิมพ์อยู่
+  const a = document.activeElement, key = a && body.contains(a) && a.dataset && a.dataset.sk, pos = key && a.type !== 'number' ? a.selectionStart : null;
+  const helper = spotSt.r.role === 'helper';
+  document.getElementById('docsTitle').textContent = helper ? 'ช่วยนับสต็อก' : 'เช็กสต็อก';
+  body.innerHTML = spotSt.view === 'form' ? spotFormHTML() : helper ? spotHelperHTML() : spotTabsHTML() + spotListHTML();
+  spotBind(body);
+  if(key){ const el = body.querySelector(`[data-sk="${key}"]`); if(el){ el.focus({ preventScroll:true }); if(pos != null) try{ el.setSelectionRange(pos, pos); }catch(_){} } }
+}
+const spotTabsHTML = ()=> `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${spotSt.r.groups.map(x=> `<button class="btn ${x.g === spotSt.r.group ? '' : 'ghost'} sm" data-sptab="${x.g}">${SPOT_TAB[x.g]}</button>`).join('')}</div>`;
+const spotBadge = (t, c)=> `<span class="st ${c}">${t}</span>`;
+function spotRowHTML(i){
+  const s = spotSt, q = Number(i.qty||0), { L, total, diff } = spotSum(i.id), W = spotWait(i.id), u = i.unit ? ' ' + docEsc(i.unit) : '', l = s.loc[i.id] || {};
+  if(!L.length && !W.length){
+    if(q <= 0 && l.ok !== false) return `<div class="docrow" style="cursor:default;opacity:.75;"><div class="t">${docEsc(i.name)}${spotBadge('หมด','r')}</div><div class="m">ระบบ 0${u} · <a href="#" data-spbad="${i.id}">เจอของ (ไม่ตรง)</a></div></div>`;
+    const ph = l.busy ? `<span class="hint">${docEsc(l.busy)}</span>` : l.path ? `<span style="color:#15803D;font-size:12px;font-weight:700;">ถ่ายแล้ว ${docEsc(l.at||'')}</span>` : '';
+    return `<div class="docrow" style="cursor:default;${l.ok===false?'border-color:#F87171;background:#FEF2F2;':''}"><div class="t">${docEsc(i.name)}</div><div class="m">ระบบ ${stockNum(q)}${u}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;">
+        <label class="btn ${l.path?'ghost':''} sm" style="margin:0;">ถ่ายรูป<input type="file" accept="image/*" capture="environment" data-spphoto="${i.id}" style="display:none;"></label>
+        <button class="btn ${l.ok===true?'':'ghost'} sm" data-spok="${i.id}">ตรง</button><button class="btn ${l.ok===false?'':'ghost'} sm" data-spbad="${i.id}">ไม่ตรง</button>
+        <button class="btn ghost sm" data-spmore="${i.id}">มีหลายจุด</button>${ph}</div>
+      ${l.ok===false?`<div style="display:flex;gap:6px;margin-top:6px;"><input type="number" min="0" inputmode="decimal" aria-label="นับได้จริง ${docEsc(i.name)}" placeholder="นับได้จริง" value="${docEsc(l.cnt??'')}" data-sk="c${i.id}" data-spcnt="${i.id}" style="flex:1;min-width:0;"><button class="btn sm" data-spsave="${i.id}">บันทึก</button></div>`:''}</div>`;
+  }
+  const st = W.length ? spotBadge('รอหน้าร้านนับ','r') : diff ? spotBadge(`ไม่ตรง ${diff<0?'ขาด':'เกิน'} ${stockNum(Math.abs(diff))}`,'p') : spotBadge('ตรง','s');
+  return `<div class="docrow" style="cursor:default;${W.length?'':diff?'border-color:#F87171;background:#FEF2F2;':'border-color:#86EFAC;'}"><div class="t">${docEsc(i.name)}${st}</div><div class="m">ระบบ ${stockNum(q)}${u}</div>
+    ${L.map(p=> `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--border,#eee);margin-top:6px;padding-top:6px;font-size:13px;"><span>${docEsc(p.place)}<br><span class="hint">${docEsc(p.by||'-')} (${docEsc(p.job||'-')}) ${p.at} · รูป ${p.n_photos}</span></span><span style="white-space:nowrap;"><b>${stockNum(p.lines[i.id])}</b>${p.mine && !p.request_id ? ` <button class="btn ghost sm" data-spedit="${p.id}">แก้</button>` : ''}</span></div>`).join('')}
+    ${W.map(w=> `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#EFF6FF;color:#1E40AF;border-radius:8px;padding:6px 9px;margin-top:6px;font-size:13px;"><span>ขอให้หน้าร้านนับที่ ${docEsc(w.place)}</span><button class="btn ghost sm" data-spunreq="${w.id}">ยกเลิก</button></div>`).join('')}
+    ${L.length?`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--border,#eee);margin-top:6px;padding-top:6px;font-weight:700;font-size:13.5px;"><span>รวม ${L.length} จุด</span><span>${stockNum(total)}${u}</span></div>`:''}
+    ${L.length && diff && !W.length?`<input type="text" maxlength="200" aria-label="เหตุผลที่ไม่ตรง ${docEsc(i.name)}" placeholder="เหตุผลที่ไม่ตรง" value="${docEsc(s.why[i.id]||'')}" data-sk="w${i.id}" data-spwhy="${i.id}" style="${spotCss}margin-top:6px;">`:''}
+    <button class="btn ghost sm" style="margin-top:6px;" data-spmore="${i.id}">+ เพิ่มจุดของสินค้านี้</button></div>`;
+}
+function spotState(){
+  const r = spotSt.r, need = r.items.filter(i=> Number(i.qty||0) > 0 || spotSum(i.id).L.length || spotWait(i.id).length);
+  const left = need.filter(i=> !spotSum(i.id).L.length && !spotWait(i.id).length).length, wait = r.requests.filter(q=> !q.spot_id && q.group === r.group).length;
+  const nw = need.filter(i=> { const x = spotSum(i.id); return x.L.length && !spotWait(i.id).length && x.diff && !String(spotSt.why[i.id]||'').trim(); }).length;
+  return { need, left, wait, nw, done: need.length - left, ok: need.length > 0 && !left && !wait && !nw };
+}
+const spotStateTxt = x => x.left ? `ยังไม่นับ ${x.left} รายการ` : x.wait ? `รอหน้าร้านนับ ${x.wait} จุด` : x.nw ? `ใส่เหตุผลอีก ${x.nw} รายการ` : x.need.length ? 'นับครบแล้ว' : 'ไม่มีของให้นับ';
+function spotListHTML(){
+  const s = spotSt, r = s.r, d = r.due || {};
+  const ok = s.okMsg ? `<div class="card" style="background:#F0FDF4;color:#166534;">${docEsc(s.okMsg)}</div>` : '';
+  if(r.check){
+    const c = r.check;
+    return ok + `<div class="card" style="background:#F0FDF4;"><b>ส่งแล้ว</b> โดย ${docEsc(c.by||'-')} · ${r.group==='supplies'||r.group==='sale'?mvBE(c.date)+' ':''}${mvHm(c.submitted_at)} น. · ไม่ตรง ${c.mismatch_count||0} รายการ${r.group==='supplies'||r.group==='sale'?`<br><span class="hint">รอบถัดไป ${spotDay(d.next)}</span>`:''}</div>`
+      + (c.lines||[]).map(l=> `<div class="docrow" style="cursor:default;"><div class="t">${docEsc(l.name||'-')}${spotBadge(l.review_status==='pending'?'รอบัญชีตรวจ':l.review_status==='adjusted'?'บัญชีปรับแล้ว':'บัญชีไม่ปรับ', l.review_status==='pending'?'p':'s')}</div><div class="m">ระบบ ${stockNum(l.system_qty)} · นับได้ ${stockNum(l.counted_qty)} · ${docEsc(l.reason||'')}</div></div>`).join('');
+  }
+  if(!d.open) return `<div class="card" style="text-align:center;padding:24px 14px;"><b>ยังไม่ถึงวันนับ${STOCK_GROUP_TXT[r.group]}</b><div class="hint" style="margin-top:6px;">รอบถัดไป ${spotDay(d.next)}<br>หน้านี้จะเปิดให้ลงเองเมื่อถึงวัน</div></div>`;
+  const has = i=> Number(i.qty||0) > 0 ? 0 : 1, x = spotState(); let zn = null;
+  const rows = [...r.items].sort((a,b)=> stockZoneNo(a) - stockZoneNo(b) || has(a) - has(b) || stockByName(a,b)).map(i=>{
+    const z = stockZone(i); if(!z || z === zn) return spotRowHTML(i);
+    zn = z; const g = x.need.filter(y=> stockZone(y) === z);
+    return `<div class="stcat" style="margin:14px 0 8px;display:flex;justify-content:space-between;color:#9D174D;font-size:13.5px;">${docEsc(z)}<span>${g.length ? `นับแล้ว ${g.filter(y=> spotSum(y.id).L.length).length}/${g.length}` : 'ไม่มีของ'}</span></div>` + spotRowHTML(i);
+  }).join('');
+  return ok + `<div class="hint">สาขา${docEsc(r.branch)} · ${docEsc(STOCK_GROUP_TXT[r.group])}${r.group==='med'||r.group==='treatment'?' · ส่งก่อน 11:30 น.':''} · นับแล้วบันทึกให้ทันที ส่งผลภายในวันนี้</div>
+    <button class="btn" style="width:100%;margin:8px 0;" data-spadd="1">+ นับเพิ่มอีกจุด</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0;"><b>นับแล้ว ${x.done}/${x.need.length}</b><button class="btn ghost sm" data-spall="1">ตรงทั้งหมด</button></div>
+    ${rows}<div style="position:sticky;bottom:0;background:#fff;padding:10px 0 4px;border-top:1px solid var(--border,#eee);margin-top:10px;"><div class="hint" id="spotStateTxt" style="margin-bottom:6px;">${spotStateTxt(x)}</div>
+    <button class="btn" id="spotSubmit" style="width:100%;" ${x.ok && !s.busy?'':'disabled'}>${s.busy?'กำลังส่ง…':'ส่งผลเช็กของสาขา'}</button><div class="msg err" role="alert">${docEsc(s.msg||'')}</div></div>`;
+}
+function spotHelperHTML(){
+  const s = spotSt, r = s.r, w = r.requests.filter(q=> !q.spot_id), d = r.requests.filter(q=> q.spot_id), names = q=> (q.items||[]).map(i=> docEsc(i.name));
+  return `<div class="hint">สาขา${docEsc(r.branch)}</div>${r.cover?'<div class="card" style="background:#FFFBEB;color:#92400E;">วันนี้ผู้ช่วยแพทย์ของสาขาไม่อยู่ หน้าร้านนับยาแทน (อยู่ด้านล่าง)</div>':''}
+    <div class="sectitle" style="margin:10px 0 6px;">รายการที่ขอให้ช่วยนับ</div>
+    ${w.map(q=> `<div class="docrow" style="cursor:default;"><div class="t">${docEsc(q.place)}${spotBadge('รอนับ','p')}</div><div class="m">ขอโดย ${docEsc(q.by||'-')} (${docEsc(q.job||'-')}) ${q.at}</div>${names(q).map(n=> `<div style="font-size:13.5px;margin-top:4px;">${n}</div>`).join('')}<button class="btn" style="width:100%;margin-top:8px;" data-spdo="${q.id}">นับรายการนี้</button></div>`).join('') || '<div class="card hint">ยังไม่มีใครขอให้ช่วยนับ</div>'}
+    ${d.map(q=> { const p = r.spots.find(x=> x.id === q.spot_id && x.mine); return `<div class="docrow" style="cursor:default;border-color:#86EFAC;"><div class="t">${docEsc(q.place)}${spotBadge('นับแล้ว','s')}</div><div class="m">${names(q).join(', ')}<br>โดย ${docEsc(q.done_by||'-')} ${q.done_at||''}</div>${p && !q.sent?`<button class="btn ghost sm" style="margin-top:6px;" data-spdo="${q.id}">แก้</button>`:''}</div>`; }).join('')}
+    <div class="msg err" role="alert">${r.cover?'':docEsc(s.msg||'')}</div>
+    ${r.cover?'<div class="sectitle" style="margin:16px 0 6px;">ยา (นับแทนวันนี้)</div>' + spotListHTML():''}`;
+}
+function spotOpenForm(o){ spotSt.f = { id: mvUuid(), place:'', neu:false, photos:[], q:{}, ask:false, ...o }; spotSt.view = 'form'; spotSt.msg = ''; spotSt.okMsg = ''; spotRender(); document.getElementById('docsBody').scrollIntoView({ block:'start' }); }
+const spotFormOk = f => !!(f.place.trim() && Object.keys(f.q).length && !f.busy && !f.upl && (f.ask || (f.photos.length && Object.values(f.q).every(v=> v !== '' && v != null && Number(v) >= 0))));
+function spotFormHTML(){
+  const s = spotSt, r = s.r, f = s.f, top = r.places.slice(0,3), rest = r.places.slice(3), neu = f.neu || (!!f.place && !r.places.includes(f.place)), ids = Object.keys(f.q), fixed = !!f.req || f.place === SPOT_MAIN;
+  const nm = id => (f.items||r.items).find(i=> i.id === id) || { name:'-' };
+  const step = (n,t)=> `<div style="font-weight:700;margin:14px 0 6px;">${n}${t}</div>`;
+  return `<button class="btn ghost sm" data-spback="1">‹ กลับ</button><div class="sectitle" style="margin:10px 0 4px;">${f.req?'ช่วยนับ: '+docEsc(f.place):f.edit?'แก้จุดที่นับ'+(fixed?': '+docEsc(f.place):''):'นับเพิ่มอีกจุด'}</div>
+    ${fixed?'':`${step('1. ','นับที่จุดไหน')}<div style="display:grid;grid-template-columns:repeat(${Math.max(top.length,1)},1fr);gap:6px;">${top.map(p=> `<button class="btn ${f.place===p&&!f.neu?'':'ghost'} sm" style="padding:8px 4px;" data-spplace="${docEsc(p)}">${docEsc(p)}</button>`).join('')}</div>
+      <select data-spother="1" aria-label="จุดอื่น" style="${spotCss}margin-top:6px;"><option value="">จุดอื่น…</option>${rest.map(p=> `<option value="${docEsc(p)}" ${f.place===p&&!f.neu?'selected':''}>${docEsc(p)}</option>`).join('')}<option value="+" ${neu?'selected':''}>+ เพิ่มชื่อจุดใหม่</option></select>
+      ${neu?`<input type="text" maxlength="60" data-sk="place" data-spname="1" aria-label="ชื่อจุดใหม่" placeholder="พิมพ์ชื่อจุดใหม่" value="${docEsc(f.place)}" style="${spotCss}margin-top:6px;">`:''}
+      ${!f.edit && r.role==='main'?`<label style="display:flex;gap:9px;align-items:flex-start;background:#EFF6FF;border:1px solid #93C5FD;color:#1E40AF;border-radius:10px;padding:9px 11px;margin-top:8px;font-size:13.5px;cursor:pointer;"><input type="checkbox" data-spask="1" ${f.ask?'checked':''} style="width:20px;height:20px;flex:none;"><span><b>ขอให้หน้าร้านช่วยนับจุดนี้</b><br>รายการจะไปขึ้นที่มือถือ Beauty Consult</span></label>`:''}
+      ${step('2. ','จุดนี้มีสินค้าอะไร'+(f.ask?'':' นับได้เท่าไร'))}<input type="text" autocomplete="off" data-sk="find" data-spfind="1" aria-label="ค้นหาสินค้า" placeholder="แตะเพื่อเลือก หรือพิมพ์ค้นหาสินค้า" value="${docEsc(f.find||'')}" style="${spotCss}"><div data-spres></div>`}
+    ${ids.length?`<div class="card" style="padding:4px 12px;margin-top:8px;">${ids.map(id=> `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border,#eee);"><span style="flex:1;font-size:14px;">${docEsc(nm(id).name)}</span>${f.ask?'':`<input type="number" min="0" inputmode="decimal" aria-label="จำนวน ${docEsc(nm(id).name)}" placeholder="${docEsc(nm(id).unit||'จำนวน')}" value="${docEsc(f.q[id])}" data-sk="q${id}" data-spq="${id}" style="${spotCss}width:96px;flex:none;">`}${fixed?'':`<button class="btn ghost sm" data-sprm="${id}">ลบ</button>`}</div>`).join('')}</div>`:''}
+    ${f.ask?'':`${step(fixed?'':'3. ','ถ่ายรูปจุดนี้')}<div class="hint">รูปเดียวใช้ได้กับทุกตัวที่เลือก ถ่ายเพิ่มได้ถ้าเห็นไม่ครบ</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;">${f.photos.map((p,k)=> `<span style="background:#F0FDF4;color:#15803D;border-radius:8px;padding:6px 10px;font-size:13px;">รูป ${k+1}${p.at?' ถ่าย '+docEsc(p.at):''} <a href="#" data-spphdel="${k}" aria-label="ลบรูป ${k+1}">ลบ</a></span>`).join('')}</div>
+      <label class="btn ghost" style="display:block;text-align:center;">${f.upl?'กำลังส่งรูป…':f.photos.length?'ถ่ายเพิ่ม':'ถ่ายรูป'}<input type="file" accept="image/*" capture="environment" data-spfphoto="1" style="display:none;" ${f.upl||f.photos.length>=10?'disabled':''}></label>`}
+    <div class="msg err" role="alert">${docEsc(s.msg||'')}</div>
+    <button class="btn" id="spotSave" style="width:100%;margin-top:12px;" ${spotFormOk(f)?'':'disabled'}>${f.busy?'กำลังบันทึก…':f.ask?'ส่งให้หน้าร้านนับ':'บันทึกจุดนี้'}</button>
+    ${f.edit && !f.req?'<button class="btn ghost" style="width:100%;margin-top:8px;" data-spdel="1">ลบจุดนี้ แล้วนับใหม่</button>':''}`;
+}
+async function spotPost(spots){
+  const s = spotSt, a = { p_token: getStaffToken(), p_group: s.f && s.f.group || s.r.group, p_spots: spots };
+  let res = await portalRpc('portal_stock_spot_save', a);
+  if(!res || !res.ok){ const m = spotErr(res); if(m.startsWith('ซ้ำ: ') && confirm(m.slice(5) + '\n\nบันทึกเพิ่มไหม')) res = await portalRpc('portal_stock_spot_save', { ...a, p_force: true }); }
+  return res;
+}
+// ช่องนับเร็ว: ถ่ายรูป + ตรง / ไม่ตรง+จำนวน ครบแล้วบันทึกเป็น "จุดหลัก" ทันที
+async function spotQuick(ids){
+  const s = spotSt, r = s.r, go = ids.filter(id=>{ const l = s.loc[id]; return l && l.path && !l.busy && (l.ok === true || (l.ok === false && l.cnt !== '' && l.cnt != null && Number(l.cnt) >= 0)); });
+  if(!go.length){ spotRender(); return; }
+  const g = r.group, spots = go.map(id=>{ const l = s.loc[id], i = r.items.find(x=> x.id === id); l.sid = l.sid || mvUuid(); l.busy = 'กำลังบันทึก…'; return { id: l.sid, place: SPOT_MAIN, photos: [l.path], lines: [{ id, qty: l.ok ? Number(i.qty||0) : Number(l.cnt) }] }; });
+  s.msg = ''; spotRender();
+  const res = await portalRpc('portal_stock_spot_save', { p_token: getStaffToken(), p_group: g, p_spots: spots });
+  go.forEach(id=>{ if(res && res.ok) delete s.loc[id]; else if(s.loc[id]) s.loc[id].busy = ''; });
+  if(!spotSt || spotSt.r.group !== g) return;
+  spotSt.msg = res && res.ok ? '' : 'บันทึกไม่สำเร็จ: ' + spotErr(res);
+  await spotLoad(g, true);
+}
+async function spotSaveForm(){
+  const s = spotSt, f = s.f; if(!spotFormOk(f)) return;
+  f.busy = true; s.msg = ''; spotRender();
+  const res = f.ask ? await portalRpc('portal_stock_spot_request', { p_token: getStaffToken(), p_group: s.r.group, p_id: f.id, p_place: f.place.trim(), p_items: Object.keys(f.q) })
+    : await spotPost([{ id: f.id, place: f.place.trim(), photos: f.photos.map(p=> p.path), request_id: f.req || null, lines: Object.entries(f.q).map(([id,q])=> ({ id, qty: Number(q) })) }]);
+  if(spotSt !== s && (!spotSt || spotSt.f !== f)) return;
+  f.busy = false;
+  if(!res || !res.ok){ spotSt.msg = (f.ask?'ส่งไม่สำเร็จ: ':'บันทึกไม่สำเร็จ: ') + spotErr(res); spotRender(); return; }
+  if(!f.req && !f.ask) Object.keys(f.q).forEach(id=> delete spotSt.loc[id]);
+  spotSt.view = 'list'; spotSt.f = null; spotSt.msg = ''; await spotLoad(spotSt.r.group, true); loadStockHome();
+}
+async function spotCancel(kind, id){
+  const res = await portalRpc('portal_stock_spot_cancel', { p_token: getStaffToken(), p_kind: kind, p_id: id });
+  spotSt.msg = res && res.ok ? '' : spotErr(res);
+  if(res && res.ok){ spotSt.view = 'list'; spotSt.f = null; }
+  await spotLoad(spotSt.r.group, true);
+}
+async function spotSubmit(){
+  const s = spotSt, r = s.r; if(s.busy || !spotState().ok) return;
+  s.busy = true; s.msg = ''; spotRender();
+  const why = {}; Object.entries(s.why).forEach(([k,v])=>{ if(String(v||'').trim()) why[k] = String(v).trim(); });
+  const res = await portalRpc('portal_stock_spot_submit', { p_token: getStaffToken(), p_group: r.group, p_reasons: why });
+  s.busy = false; if(spotSt) spotSt.busy = false;
+  if(!res || !res.ok){ s.msg = 'ส่งไม่สำเร็จ: ' + spotErr(res); await spotLoad(r.group, true); return; }
+  try{ localStorage.removeItem(spotWhyKey(r)); }catch(_){}
+  try{ await logAudit('stock_check', 'stock', r.branch, `เช็กสต็อก ${STOCK_GROUP_TXT[r.group]} สาขา${r.branch} ${res.items} รายการ · ไม่ตรง ${res.mismatch}`); }catch(_){}
+  s.okMsg = `ส่งแล้ว ${res.items} รายการ · ไม่ตรง ${res.mismatch} รายการ${res.mismatch?' (ส่งให้บัญชีตรวจแล้ว)':''}`; s.msg = '';
+  await spotLoad(r.group, true); loadStockHome();
+}
+function spotFind(body){
+  const s = spotSt, f = s.f, inp = body.querySelector('[data-spfind]'), res = body.querySelector('[data-spres]'); if(!inp) return;
+  const show = ()=>{
+    f.find = inp.value; const w = stockWords(inp.value), all = s.r.items.filter(i=> !(i.id in f.q)).sort(stockByName);
+    let hit = all.filter(i=> !w.length || stockMatch(w, i.name, false)); if(!hit.length) hit = all.filter(i=> stockMatch(w, i.name, true));
+    res.innerHTML = `<div style="border:1.5px solid var(--border,#E7CADB);border-radius:10px;margin-top:4px;max-height:228px;overflow:auto;background:#fff;">${hit.map(i=> `<button type="button" data-sppick="${i.id}" style="display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border,#eee);padding:11px;font:inherit;font-size:14px;color:inherit;cursor:pointer;">${docEsc(i.name)} <span class="hint">ระบบ ${stockNum(Number(i.qty||0))}</span></button>`).join('') || '<div class="hint" style="padding:11px;">ไม่พบสินค้า ลองพิมพ์สั้นลง</div>'}</div>`;
+    res.querySelectorAll('[data-sppick]').forEach(b=> b.onclick = ()=>{ f.q[b.dataset.sppick] = ''; f.find = ''; if(document.activeElement) document.activeElement.blur(); spotRender(); const x = document.querySelector(`#docsBody [data-spq="${b.dataset.sppick}"]`); if(x) x.focus(); });
+  };
+  inp.onfocus = show; inp.oninput = show;
+}
+function spotBind(body){
+  const s = spotSt, r = s.r, f = s.f, on = (sel, fn)=> body.querySelectorAll(sel).forEach(fn), L = id => (s.loc[id] = s.loc[id] || {});
+  on('[data-sptab]', b=> b.onclick = ()=>{ s.okMsg = ''; s.msg = ''; spotLoad(b.dataset.sptab, true); });
+  on('[data-spok]', b=> b.onclick = ()=>{ L(b.dataset.spok).ok = true; spotQuick([b.dataset.spok]); });
+  on('[data-spbad]', b=> b.onclick = e=>{ e.preventDefault(); L(b.dataset.spbad).ok = false; spotRender(); });
+  on('[data-spcnt]', i=> i.oninput = ()=>{ L(i.dataset.spcnt).cnt = i.value; });
+  on('[data-spsave]', b=> b.onclick = ()=>{ const l = L(b.dataset.spsave); s.msg = !l.path ? 'ถ่ายรูปก่อนบันทึก' : (l.cnt === '' || l.cnt == null || !(Number(l.cnt) >= 0)) ? 'ใส่จำนวนที่นับได้จริง' : ''; if(s.msg){ alert(s.msg); s.msg = ''; return; } spotQuick([b.dataset.spsave]); });
+  on('[data-spphoto]', i=> i.onchange = async ()=>{ const id = i.dataset.spphoto, l = L(id); l.busy = 'กำลังส่งรูป…'; spotRender(); const p = await spotUpload(i.files && i.files[0], id); l.busy = ''; if(p.path){ l.path = p.path; l.at = p.at; } if(!spotSt) return; if(p.msg){ spotRender(); alert(p.msg); return; } if(l.ok === true) spotQuick([id]); else spotRender(); });
+  on('[data-spall]', b=> b.onclick = ()=>{ const ids = r.items.filter(i=> Number(i.qty||0) > 0 && !spotSum(i.id).L.length && !spotWait(i.id).length && L(i.id).ok !== false).map(i=> i.id); ids.forEach(id=> L(id).ok = true); spotQuick(ids); });
+  on('[data-spwhy]', i=> i.oninput = ()=>{ s.why[i.dataset.spwhy] = i.value; try{ localStorage.setItem(spotWhyKey(r), JSON.stringify(s.why)); }catch(_){}
+    const x = spotState(); document.getElementById('spotStateTxt').textContent = spotStateTxt(x); document.getElementById('spotSubmit').disabled = !x.ok; });
+  on('[data-spadd]', b=> b.onclick = ()=> spotOpenForm({}));
+  on('[data-spmore]', b=> b.onclick = ()=> spotOpenForm({ q: { [b.dataset.spmore]: '' } }));
+  on('[data-spedit]', b=> b.onclick = ()=>{ const p = r.spots.find(x=> x.id === b.dataset.spedit); spotOpenForm({ id: p.id, edit: true, place: p.place, photos: (p.photos||[]).map(x=> ({ path: x })), q: { ...p.lines } }); });
+  on('[data-spunreq]', b=> b.onclick = ()=>{ if(confirm('ยกเลิกคำขอให้หน้าร้านนับไหม')) spotCancel('request', b.dataset.spunreq); });
+  on('[data-spdo]', b=> b.onclick = ()=>{ const q = r.requests.find(x=> x.id === b.dataset.spdo), p = q.spot_id && r.spots.find(x=> x.id === q.spot_id);
+    spotOpenForm({ ...(p ? { id: p.id, edit: true, photos: (p.photos||[]).map(x=> ({ path: x })) } : {}), req: q.id, group: q.group, place: q.place, items: q.items, q: Object.fromEntries(q.items.map(i=> [i.id, p ? p.lines[i.id] : ''])) }); });
+  const sb = document.getElementById('spotSubmit'); if(sb) sb.onclick = spotSubmit;
+  if(s.view !== 'form') return;
+  const chk = ()=>{ document.getElementById('spotSave').disabled = !spotFormOk(f); };
+  on('[data-spback]', b=> b.onclick = ()=>{ if(!f.edit && (f.photos.length || Object.values(f.q).some(v=> v !== '')) && !confirm('ยังไม่ได้บันทึกจุดนี้ ออกเลยไหม')) return; s.view = 'list'; s.f = null; s.msg = ''; spotRender(); });
+  on('[data-spplace]', b=> b.onclick = ()=>{ f.place = b.dataset.spplace; f.neu = false; spotRender(); });
+  on('[data-spother]', b=> b.onchange = ()=>{ f.neu = b.value === '+'; f.place = f.neu ? '' : b.value; spotRender(); if(f.neu) body.querySelector('[data-spname]').focus(); });
+  on('[data-spname]', i=> i.oninput = ()=>{ f.neu = true; f.place = i.value; chk(); });
+  on('[data-spask]', i=> i.onchange = ()=>{ f.ask = i.checked; spotRender(); });
+  on('[data-spq]', i=> i.oninput = ()=>{ f.q[i.dataset.spq] = i.value; chk(); });
+  on('[data-sprm]', b=> b.onclick = ()=>{ delete f.q[b.dataset.sprm]; spotRender(); });
+  on('[data-spphdel]', b=> b.onclick = e=>{ e.preventDefault(); f.photos.splice(Number(b.dataset.spphdel), 1); spotRender(); });
+  on('[data-spfphoto]', i=> i.onchange = async ()=>{ f.upl = true; s.msg = ''; spotRender(); const p = await spotUpload(i.files && i.files[0], 'spot'); f.upl = false; if(p.path) f.photos.push(p); if(!spotSt || spotSt.f !== f) return; spotSt.msg = p.msg || ''; spotRender(); });
+  on('[data-spdel]', b=> b.onclick = ()=>{ if(confirm('ลบจำนวนที่นับไว้ของจุดนี้ไหม')) spotCancel('spot', f.id); });
+  document.getElementById('spotSave').onclick = spotSaveForm;
+  spotFind(body);
+}
 async function openStockCheck(opts){
   opts = opts || {};
   openInfoOverlay('เช็กสต็อก', '<div class="hint">กำลังโหลด…</div>');
+  // ผู้ช่วยแพทย์ / ทรีทเม้นท์ / Beauty Consult ใช้หน้านับหลายจุด · ตำแหน่งอื่นใช้หน้าเดิม
+  spotSt = null;
+  if(opts.kind !== 'audit' && !opts.branch && await spotLoad(opts.group)) return;
   const tok = getStaffToken();
   const r = await portalRpc('portal_stock_daily', { p_token: tok, p_branch: opts.branch || null, p_group: opts.group || null });
   if(!r || !r.ok){ document.getElementById('docsBody').innerHTML = `<div class="hint">โหลดไม่สำเร็จ${r&&r.error==='SESSION_EXPIRED'?' — กรุณาเข้าสู่ระบบใหม่':''}</div>`; return; }
@@ -5702,25 +5934,72 @@ async function openRecv(branch, keepMsg){
   if(!r || !r.ok){ mv = null; mvBody().innerHTML = `<div class="hint">${docEsc(r && r.error==='SESSION_EXPIRED' ? 'หมดเวลาการเข้าสู่ระบบ กรุณาเข้าใหม่' : 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง')}</div>`; return; }
   mv = { info:r, view:'menu', msg: keepMsg||'' }; mvRender();
 }
-const mvBack = ()=>{ if(!mv) return; if(mv.view==='review'){ mv.view='form'; mvRender(); return; } if(!mvLeaveOk()) return; openRecv(mv.info.branch); };
+const mvBack = ()=>{ if(!mv) return; if(mv.view==='review'){ mv.view='form'; mvRender(); return; } if(mv.view==='fix' && mv.fix && mv.fix.dirty && !confirm('ยังไม่ได้ส่งที่แก้ ออกเลยไหม')) return; if(!mvLeaveOk()) return; openRecv(mv.info.branch); };
 function mvHead(title, back){ docsSetHead(title, back); }
 function mvRender(){
   if(!mv || !mvBody()) return; mvlWide(mv.view==='ledger');
-  ({ menu:mvMenu, form:mvForm, review:mvReview, sent:mvSent, day:mvDay, photos:mvPhotos, ledger:mvLedger }[mv.view])();
+  ({ menu:mvMenu, form:mvForm, fix:mvFix, review:mvReview, sent:mvSent, day:mvDay, photos:mvPhotos, ledger:mvLedger }[mv.view])();
 }
 function mvMenu(){
   const s = mv, i = s.info; mvHead('รับเข้า/เบิกใช้', false);
-  const mine = (i.today||[]).filter(r=> r.status!=='rejected'), wait = mine.filter(r=> !r.shared_at);
+  const back = (i.today||[]).filter(r=> r.status==='returned');
+  const mine = (i.today||[]).filter(mvLive), wait = mine.filter(r=> !r.shared_at);
   const count = a=> a.reduce((n,r)=> n + (r.lines||[]).length, 0);
   const big = (k, t, sub, n, hot)=> `<button type="button" class="mvbig${hot?' hot':''}" data-mvgo="${k}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MV_ICON[k]}</svg><span><b>${t}</b><small>${sub}</small></span>${n?`<i>${n}</i>`:''}</button>`;
   mvBody().innerHTML = `<label style="margin-top:0;">สาขา</label><select id="mvBranch"><option value="">— เลือกสาขา —</option>${(i.branches||[]).map(b=>`<option ${b===i.branch?'selected':''}>${docEsc(b)}</option>`).join('')}</select>
     ${s.msg?`<div class="msg err" role="alert">${docEsc(s.msg)}</div>`:''}
+    ${s.okMsg?`<div class="hint" role="status" style="margin-top:10px;color:#15803D;font-weight:700;">${docEsc(s.okMsg)}</div>`:''}${back.map(r=>`<div class="mvc" style="border-color:#1D4ED8;margin-top:12px;"><b>บัญชีส่งกลับให้แก้</b><div style="margin-top:4px;">${MV_KIND[r.kind]} ${(r.lines||[]).length} รายการ · ${docEsc(r.by||'-')} ส่ง ${mvBE(new Date(r.at).toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}))}</div><div class="mvwarn" style="margin:8px 0 10px;">${docEsc(r.review_note||'')}</div><button type="button" class="btn" style="width:100%;min-height:46px;" data-mvfix="${r.id}">แก้แล้วส่งใหม่</button></div>`).join('')}
     ${i.branch?`<div class="mvgh" style="color:#166534;">ของเข้า</div>${big('receive','รับของเข้า','ของจากผู้ขาย หรือพัสดุออนไลน์')}${big('transfer_in','รับโอนข้ามสาขา',(i.incoming||[]).length?'ของที่สาขาอื่นส่งมา รอรับอยู่':'ตอนนี้ไม่มีของรอรับ',(i.incoming||[]).length)}
     <div class="mvgh" style="color:#9A3412;">ของออก</div>${big('transfer_out','โอนออกข้ามสาขา','ส่งของออกจากสาขานี้')}${big('issue','เบิกใช้ทั่วไป','ของใช้ในสาขา ไม่ใช่ของที่ใช้กับลูกค้า')}
     <div class="mvgh" style="color:#6b6470;">ดูและสรุป</div>${big('photos','รูปที่ส่งแล้ว','รูปรับ เบิก โอน ของสาขาตัวเอง')}${big('ledger','ความเคลื่อนไหวที่พนักงานส่ง','ใช้ไล่ดูตอนนับของแล้วขาดหรือเกิน')}${big('day','สรุปส่งกลุ่มก่อนกลับบ้าน',mine.length?(wait.length?`วันนี้ ${count(mine)} รายการ ยังไม่ได้ส่ง ${count(wait)}`:`ส่งแล้วโดย ${docEsc(mine[mine.length-1].shared_by||'-')}`):'วันนี้ยังไม่มีรายการ',0,wait.length>0)}
-    ${mine.length||(i.today||[]).length?`<div class="mvgh" style="color:#6b6470;">วันนี้ของสาขานี้</div>`+(i.today||[]).slice().reverse().map(r=>`<div class="docrow" style="cursor:default;"><div class="t">${MV_KIND[r.kind]}${r.to_branch?' > '+docEsc(r.to_branch):''}${r.from_branch?' จาก'+docEsc(r.from_branch):''} · ${(r.lines||[]).length} รายการ<span class="st ${r.status==='pending'?'p':r.status==='received'?'s':'r'}">${r.status==='pending'?'รอบัญชีตรวจ':r.status==='received'?'บัญชียืนยันแล้ว':'ไม่รับ'}</span></div><div class="m">${docEsc(r.by||'-')} · ${mvHm(r.at)} น.${r.review_note?' · '+docEsc(r.review_note):''}</div></div>`).join(''):''}`:'<div class="hint" style="margin-top:10px;">เลือกสาขาก่อน</div>'}`;
+    ${mine.length||(i.today||[]).length?`<div class="mvgh" style="color:#6b6470;">วันนี้ของสาขานี้</div>`+(i.today||[]).slice().reverse().map(r=>`<div class="docrow" style="cursor:default;"><div class="t">${MV_KIND[r.kind]}${r.to_branch?' > '+docEsc(r.to_branch):''}${r.from_branch?' จาก'+docEsc(r.from_branch):''} · ${(r.lines||[]).length} รายการ<span class="st ${r.status==='pending'?'p':r.status==='received'?'s':'r'}">${r.status==='pending'?'รอบัญชีตรวจ':r.status==='received'?'บัญชียืนยันแล้ว':r.status==='returned'?'ส่งกลับให้แก้':'ไม่รับ'}</span></div><div class="m">${docEsc(r.by||'-')} · ${mvHm(r.at)} น.${r.review_note?' · '+docEsc(r.review_note):''}</div></div>`).join(''):''}`:'<div class="hint" style="margin-top:10px;">เลือกสาขาก่อน</div>'}`;
   document.getElementById('mvBranch').onchange = e=> openRecv(e.target.value);
   mvBody().querySelectorAll('[data-mvgo]').forEach(b=> b.onclick = ()=> mvStart(b.dataset.mvgo));
+  mvBody().querySelectorAll('[data-mvfix]').forEach(b=> b.onclick = ()=> mvFixOpen(Number(b.dataset.mvfix)));
+}
+// ใบที่นับว่าส่งแล้วจริง (ไม่รวมที่บัญชีไม่รับ หรือส่งกลับมาให้แก้)
+const mvLive = r => r.status!=='rejected' && r.status!=='returned';
+/* แก้ใบที่บัญชีส่งกลับ (ออม 25/12/2569 · ERP 00510): แก้ใบเดิม แล้วส่งใหม่ ไม่ต้องทำใบใหม่ */
+function mvFixOpen(id){
+  const r = (mv.info.today||[]).find(x=> x.id===id); if(!r) return;
+  mv.view = 'fix'; mv.fix = { id, kind:r.kind, why:r.review_note||'', note:r.note||'', msg:'', lines:(r.lines||[]).map(l=> ({ id:l.id, item:l.item||null, name:l.name, unit:l.unit||'', qty:mvNum(l.qty), sent:l.qty_sent, lot:l.lot||'', exp:l.exp||'', no_lot:!!l.no_lot })) };
+  mvRender();
+}
+function mvFix(){
+  const s = mv, f = s.fix, io = f.kind==='transfer_in'; mvHead('แก้ใบที่ส่งกลับ', true);
+  const left = f.lines.filter(l=> !l.remove).length;
+  mvBody().innerHTML = `<div class="mvwarn" style="margin-top:0;"><b>บัญชีให้แก้:</b> ${docEsc(f.why)}</div>`
+    + f.lines.map((l,k)=> l.remove ? `<div class="mvc" style="display:flex;opacity:.65;"><span style="text-decoration:line-through;">${docEsc(l.name)}</span><button type="button" class="mvlk" style="margin-left:auto;" data-fxback="${k}">ไม่ลบแล้ว</button></div>`
+      : `<div class="mvc"><div style="display:flex;gap:8px;"><b style="flex:1;min-width:0;">${k+1}. ${docEsc(l.name)}</b>${!io && left>1?`<button type="button" class="mvlk" style="color:#B91C1C;" data-fxdel="${k}">ลบ</button>`:''}</div>
+        ${io?'':l.finding?`<label>ค้นหาสินค้าในระบบ</label><input type="text" data-fxq="${k}" autocomplete="off" placeholder="พิมพ์ชื่อสินค้า"><div class="mvlist" id="fxlist-${k}"></div>`:`<button type="button" class="mvlk" data-fxfind="${k}">เปลี่ยนสินค้า</button>`}
+        <label>${io?'จำนวนที่ได้รับจริง':'จำนวน'}${l.unit?' ('+docEsc(l.unit)+')':''}${io && l.sent!=null?' · ส่งมา '+mvNum(l.sent):''}</label><input type="number" inputmode="decimal" min="0" data-fxf="${k}:qty" value="${docEsc(l.qty)}">
+        ${f.kind==='receive'?`${l.no_lot?'':`<div class="mvtwo"><div><label>Lot</label><input type="text" maxlength="100" data-fxf="${k}:lot" value="${docEsc(l.lot)}"></div><div><label>วันหมดอายุ</label><input type="date" data-fxf="${k}:exp" value="${docEsc(l.exp)}"></div></div>`}<label class="mvchk"><input type="checkbox" data-fxno="${k}" ${l.no_lot?'checked':''}> บนกล่องไม่มี Lot / วันหมดอายุ</label>`:''}
+        ${io?'':`<div class="mvshots">${['front',...(f.kind==='receive'?['back']:[])].map(sd=>`<button type="button" class="mvshot${l[sd+'Data']?' has':''}" data-fxshot="${k}:${sd}">${l[sd+'Data']?`<img src="${l[sd+'Data']}" alt="">`:''}<span>${l.busy===sd?'กำลังส่ง…':l[sd+'Data']?'ถ่ายใหม่':sd==='front'?'ถ่ายรูปใหม่ (ถ้าต้องแก้รูป)':'ถ่ายด้านหลังใหม่'}</span></button>`).join('')}</div>`}</div>`).join('')
+    + `<label>หมายเหตุถึงบัญชี (ถ้ามี)</label><input type="text" id="fxNote" maxlength="500" value="${docEsc(f.note)}"><div class="msg err" id="fxMsg" role="alert">${docEsc(f.msg||'')}</div><button type="button" class="btn" id="fxSend" style="width:100%;margin-top:12px;min-height:50px;" ${f.sending?'disabled':''}>${f.sending?'กำลังส่ง…':'ส่งให้บัญชีตรวจอีกครั้ง'}</button>`;
+  const b = mvBody(), on = (sel, ev, fn)=> b.querySelectorAll(sel).forEach(e=> e[ev] = ()=>{ f.dirty = true; fn(e); });
+  on('[data-fxf]','oninput', e=>{ const [k,x] = e.dataset.fxf.split(':'); f.lines[k][x] = e.value; });
+  on('[data-fxno]','onchange', e=>{ f.lines[e.dataset.fxno].no_lot = e.checked; mvRender(); });
+  on('[data-fxdel]','onclick', e=>{ f.lines[e.dataset.fxdel].remove = true; mvRender(); });
+  on('[data-fxback]','onclick', e=>{ f.lines[e.dataset.fxback].remove = false; mvRender(); });
+  on('[data-fxfind]','onclick', e=>{ const k = e.dataset.fxfind; f.lines[k].finding = true; mvRender(); mvBody().querySelector(`[data-fxq="${k}"]`).focus(); });
+  on('[data-fxq]','oninput', e=>{ const k = e.dataset.fxq, a = e.value.trim() ? mvFind(e.value) : []; document.getElementById('fxlist-'+k).innerHTML = a.slice(0,40).map(x=>`<button type="button" data-fxpick="${k}:${docEsc(x.id)}">${docEsc(x.name)}</button>`).join('') || (e.value.trim()?'<div class="hint" style="padding:10px;">ไม่พบชื่อนี้ในระบบ</div>':'');
+    on('[data-fxpick]','onclick', p=>{ const [n,id] = p.dataset.fxpick.split(':'), it = mvItem(id); Object.assign(f.lines[n], { item:id, name:it.name, unit:it.unit||'', finding:false }); mvRender(); }); });
+  on('[data-fxshot]','onclick', e=>{ const [k,sd] = e.dataset.fxshot.split(':'), l = f.lines[k]; if(l.busy) return;
+    openSimplePhotoCamera('environment', sd==='back'?'ถ่ายด้านหลัง ให้เห็น Lot และวันหมดอายุชัด ๆ':'ถ่ายให้เห็นชื่อสินค้าชัด ๆ', async raw=>{ if(!raw || mv!==s) return; l.busy = sd; f.msg = ''; mvRender();
+      const blob = await shrinkImage(raw, 1600, 0.8), path = await mvUpload(s, blob); l.busy = null; if(path){ l[sd] = path; l[sd+'Data'] = await mvDataUrl(blob).catch(()=> null); } else f.msg = 'ส่งรูปไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วถ่ายใหม่'; if(mv===s && s.view==='fix') mvRender(); }); });
+  document.getElementById('fxNote').oninput = e=>{ f.note = e.target.value; f.dirty = true; };
+  document.getElementById('fxSend').onclick = mvFixSend;
+}
+async function mvFixSend(){
+  const s = mv, f = s.fix; if(f.sending) return;
+  const bad = f.lines.some(l=> l.busy) ? 'รอส่งรูปให้เสร็จก่อน' : f.lines.map((l,k)=>{ if(l.remove) return ''; const q = Number(l.qty); return String(l.qty).trim()==='' || !Number.isFinite(q) || q<0 || (q===0 && f.kind!=='transfer_in') ? `รายการที่ ${k+1} ใส่จำนวน` : ''; }).find(Boolean);
+  if(bad){ f.msg = bad; document.getElementById('fxMsg').textContent = bad; return; }
+  f.sending = true; f.msg = ''; mvRender();
+  const r = await portalRpc('portal_stock_move_resend', { p_token:getStaffToken(), p_id:f.id, p_note:f.note||null, p_lines:f.lines.map(l=> l.remove ? { id:String(l.id), remove:true } : { id:String(l.id), item:l.item, qty:String(Number(l.qty)), lot:l.lot||null, exp:l.exp||null, no_lot:!!l.no_lot, front_path:l.front||null, back_path:l.back||null }) });
+  if(mv!==s) return; f.sending = false;
+  if(!r || !r.ok){ let why = { SESSION_EXPIRED:'หมดเวลาการเข้าสู่ระบบ กรุณาเข้าใหม่', NETWORK:'เชื่อมต่อไม่ได้ กดส่งอีกครั้งได้เลย' }[r && r.error] || ''; if(!why && r && r.detail){ try{ why = JSON.parse(r.detail).message || ''; }catch(_){} } f.msg = 'ส่งไม่สำเร็จ: '+(why||'ลองใหม่อีกครั้ง'); mvRender(); return; }
+  try{ await logAudit('stock_move', 'stock', String(f.id), `แก้ใบที่บัญชีส่งกลับแล้วส่งใหม่ (${MV_KIND[f.kind]})`); }catch(_){}
+  await openRecv(s.info.branch); if(mv){ mv.okMsg = 'ส่งให้บัญชีตรวจอีกครั้งแล้ว'; mvRender(); } initRecvQa().catch(()=>{});
 }
 function mvStart(k){
   if(k==='day'){ mv.view='day'; mvRender(); return; }
@@ -5908,7 +6187,7 @@ function mvSent(){
   mvBindShare({ one:t }); document.getElementById('mvHome').onclick = ()=> openRecv(mv.info.branch);
 }
 function mvDayText(){
-  const i = mv.info, all = (i.today||[]).filter(r=> r.status!=='rejected'), sent = all.filter(r=> r.shared_at), fresh = all.filter(r=> !r.shared_at);
+  const i = mv.info, all = (i.today||[]).filter(mvLive), sent = all.filter(r=> r.shared_at), fresh = all.filter(r=> !r.shared_at);
   const count = a=> a.reduce((n,r)=> n + r.lines.length, 0), now = mvHm(new Date().toISOString());
   const foot = `ผู้ส่งสรุป: ${i.name}  ${now} น.`, head = x=> `สรุปเบิก/รับของ ประจำวัน${x}\nสาขา${i.branch}  ${mvBE(i.date)}\n\n`;
   if(!all.length) return head('') + `วันนี้ไม่มีรายการเบิก รับของ หรือโอน\n\n${foot}`;
@@ -5925,11 +6204,11 @@ function mvOpdText(){
 }
 function mvDay(){
   const i = mv.info; mvHead(`สรุปวันนี้ · สาขา${i.branch}`, true);
-  const all = (i.today||[]).filter(r=> r.status!=='rejected'), last = all.filter(r=> r.shared_at).pop(), left = all.filter(r=> !r.shared_at);
+  const all = (i.today||[]).filter(mvLive), last = all.filter(r=> r.shared_at).pop(), left = all.filter(r=> !r.shared_at);
   const texts = { day:mvDayText(), opd:mvOpdText() };
   mvBody().innerHTML = `<div class="mvc"><b>1. เบิก / รับ / โอน</b><div class="hint" style="margin:4px 0 8px;">${last?`ส่งแล้วโดย ${docEsc(last.shared_by||'-')} ${mvHm(last.shared_at)} น.${left.length?' · มีรายการเพิ่มที่ยังไม่ได้ส่ง':' · ไม่ต้องส่งซ้ำ'}`:'ส่งวันละ 1 ครั้ง คนเดียวกดแทนทั้งสาขา'}</div>${mvShareHtml(texts.day,'day')}</div>
-    <div class="mvc"><b>2. เบิกตาม OPD</b><div class="hint" style="margin:4px 0 8px;">รวมทั้งสาขา ไม่แยกรายคน จากที่ตัดใช้บริการใน ERP วันนี้</div>${mvShareHtml(texts.opd,'opd')}</div>`;
-  mvBindShare(texts, async id=>{ if(id!=='day' || !left.length) return; const r = await portalRpc('portal_stock_move_shared', { p_token:getStaffToken(), p_ids:left.map(x=> x.id) }); if(r && r.ok) left.splice(0).forEach(x=>{ x.shared_at = new Date().toISOString(); x.shared_by = i.name; }); });
+    <div class="mvc"><b>2. เบิกตาม OPD</b><div class="hint" style="margin:4px 0 8px;">${i.opd_shared?`ส่งแล้วโดย ${docEsc(i.opd_shared.by||'-')} ${mvHm(i.opd_shared.at)} น. · ไม่ต้องส่งซ้ำ`:'ส่งวันละ 1 ครั้ง คนเดียวกดแทนทั้งสาขา'}</div>${mvShareHtml(texts.opd,'opd')}</div>`;
+  mvBindShare(texts, async id=>{ if(id==='opd'){ if(!i.opd_shared){ const o = await portalRpc('portal_stock_opd_shared', { p_token:getStaffToken(), p_branch:i.branch }); if(o && o.ok) i.opd_shared = { by:i.name, at:new Date().toISOString() }; } return; } if(id!=='day' || !left.length) return; const r = await portalRpc('portal_stock_move_shared', { p_token:getStaffToken(), p_ids:left.map(x=> x.id) }); if(r && r.ok) left.splice(0).forEach(x=>{ x.shared_at = new Date().toISOString(); x.shared_by = i.name; }); });
 }
 /* ความเคลื่อนไหวที่พนักงานส่ง (ออม 24/12/2569 · ERP 00508)
    พนักงานขอดู → บัญชีอนุมัติใน ERP → ดูได้ตามจำนวนชั่วโมงที่บัญชีให้ นับจากกดเปิดดู เฉพาะสาขาตัวเอง ตั้งแต่ 24/12/2569 · ผู้บริหาร ผู้จัดการเขต บัญชี ดูได้เลย
@@ -5988,7 +6267,7 @@ function mvlDraw(s){
     const q = n=> Number(n).toLocaleString('th-TH',{ maximumFractionDigits:3 }), dd = d=> `${d.slice(8,10)}/${d.slice(5,7)}/${Number(d.slice(0,4))+543}`, ds = d=> `${d.slice(8,10)}/${d.slice(5,7)}/${String(Number(d.slice(0,4))+543).slice(2)}`;
     g('mvlOut').innerHTML = `${it?`<div class="mvc" style="margin:12px 0 0;">${docEsc(it.name)} <b>ยกมา ${q(it.open)} · ควรเหลือ ${q(bal.get(it.id))} ${docEsc(it.unit||'')}</b></div>`:''}
       <div class="mvled"><table><thead><tr><th>วันที่</th><th class="pc">เวลาส่ง</th><th>ประเภท</th><th>สาขา</th><th class="pc">รหัสสินค้า</th><th>รายการ</th><th class="pc n">เข้า (+)</th><th class="pc n">ออก (−)</th><th class="pc n">คงเหลือ</th><th>ผู้ส่ง</th><th class="pc">สถานะ</th><th class="pc">หมายเหตุ</th></tr></thead><tbody>
-      ${a.slice(0,400).map(x=>{ const n = Number(x.qty), u = docEsc(x.i.unit||''); return `<tr><td class="nw"><span class="pc">${dd(x.d)}</span><span class="mb">${ds(x.d)}</span></td><td class="pc nw">${mvHm(x.at)}</td><td>${MVL_KIND[x.kind]||x.kind}</td><td>${docEsc(x.route)}</td><td class="pc nw">${docEsc(x.i.sku||'-')}</td><td>${docEsc(x.i.name||'-')}<span class="mb"><br><b class="${n>0?'in':'out'}">${n>0?'+':'−'}${q(Math.abs(n))} ${u}</b></span></td><td class="pc n in">${n>0?q(n):''}</td><td class="pc n out">${n<0?q(-n):''}</td><td class="pc n">${q(x.bal)}</td><td>${docEsc(x.by||'-')}</td><td class="pc nw">${x.status==='pending'?'รอบัญชีตรวจ':x.status==='received'?'บัญชียืนยันแล้ว':'ลงรายเคส'}</td><td class="pc">${docEsc(x.note||'')}</td></tr>`; }).join('') || '<tr><td colspan="12" style="text-align:center;padding:24px;color:#6b6470;">ไม่มีรายการในช่วงนี้</td></tr>'}</tbody></table></div>
+      ${a.slice(0,400).map(x=>{ const n = Number(x.qty), u = docEsc(x.i.unit||''); return `<tr><td class="nw"><span class="pc">${dd(x.d)}</span><span class="mb">${ds(x.d)}</span></td><td class="pc nw">${mvHm(x.at)}</td><td>${MVL_KIND[x.kind]||x.kind}</td><td>${docEsc(x.route)}</td><td class="pc nw">${docEsc(x.i.sku||'-')}</td><td>${docEsc(x.i.name||'-')}<span class="mb"><br><b class="${n>0?'in':'out'}">${n>0?'+':'−'}${q(Math.abs(n))} ${u}</b></span></td><td class="pc n in">${n>0?q(n):''}</td><td class="pc n out">${n<0?q(-n):''}</td><td class="pc n">${q(x.bal)}</td><td>${docEsc(x.by||'-')}</td><td class="pc nw">${x.status==='pending'?'รอบัญชีตรวจ':x.status==='received'?'บัญชียืนยันแล้ว':x.status==='returned'?'ส่งกลับให้แก้':'ลงรายเคส'}</td><td class="pc">${docEsc(x.note||'')}</td></tr>`; }).join('') || '<tr><td colspan="12" style="text-align:center;padding:24px;color:#6b6470;">ไม่มีรายการในช่วงนี้</td></tr>'}</tbody></table></div>
       ${a.length>400?`<div class="hint">แสดง 400 รายการล่าสุด จาก ${a.length} รายการ เลือกสินค้าหรือช่วงวันที่ให้แคบลง</div>`:''}<div class="hint" style="margin-top:8px;">ของที่ใช้กับลูกค้ารายเคสเริ่มนับ 26/12/2569 ก่อนหน้านั้นคงเหลือของยายังไม่หักส่วนนี้</div>`;
   };
   const list = ()=>{ const w = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean), m = r.items.filter(i=> w.every(k=> `${i.sku||''} ${i.name}`.toLowerCase().includes(k))).slice(0,40);
