@@ -6022,7 +6022,7 @@ const mvNoLot = L => !!L.no_lot || (mvIsGen(L) && !String(L.lot||'').trim());
 // วันที่ของใบ (ออม 25/12): เริ่มต้นวันนี้ เลือกย้อนหลังได้ ย้อนหลังต้องใส่เหตุผล
 const mvLate = ()=> !!mv.date && mv.date < mv.info.date;
 const mvMinDate = ()=>{ const d = new Date(mv.info.date+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()-45); const m = d.toISOString().slice(0,10), o = mv.kind==='transfer_in' && mv.inc && mv.inc.doc_date; return o && o > m ? o : m; };
-const mvDateHtml = ()=> `<label style="margin-top:0;">วันที่</label><input type="date" id="mvDate" value="${docEsc(mv.date)}" min="${mvMinDate()}" max="${mv.info.date}">${mvLate()?`<div class="mvwarn" style="margin:8px 0 0;">ลงย้อนหลังของวันที่ ${mvBE(mv.date)}</div><label>เหตุผลที่ลงย้อนหลัง</label><input type="text" id="mvLateWhy" maxlength="300" value="${docEsc(mv.late||'')}" placeholder="เช่น ลืมลงเมื่อวาน">`:''}`;
+const mvDateHtml = ()=> `<label style="margin-top:0;">วันที่</label><input type="date" id="mvDate" style="margin-bottom:10px;" value="${docEsc(mv.date)}" min="${mvMinDate()}" max="${mv.info.date}">${mvLate()?`<div class="mvwarn" style="margin:8px 0 0;">ลงย้อนหลังของวันที่ ${mvBE(mv.date)}</div><label>เหตุผลที่ลงย้อนหลัง</label><input type="text" id="mvLateWhy" maxlength="300" value="${docEsc(mv.late||'')}" placeholder="เช่น ลืมลงเมื่อวาน">`:''}`;
 function mvShot(L, k, side, label){
   const d = L[side+'Data'];
   return `<button type="button" class="mvshot${d?' has':''}" data-mvshot="${k}:${side}" aria-label="ถ่ายรูป${label}">${d?`<img src="${d}" alt="รูป${label}">`:''}<span>${L.busy===side?'กำลังส่ง…':d?'ถ่ายใหม่':'ถ่าย'+label}</span></button>`;
