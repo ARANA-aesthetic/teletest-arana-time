@@ -307,6 +307,8 @@
   .mvgh{font-size:13px;font-weight:700;margin:14px 2px 7px;} .mvc{border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff;}
   .mvshots{display:flex;gap:8px;margin-top:8px;} .mvshot{position:relative;flex:1;max-width:220px;height:118px;border:1.5px dashed var(--pink);border-radius:12px;background:var(--pink-pale);color:var(--pink-dark);font:600 13px inherit;font-family:inherit;cursor:pointer;overflow:hidden;padding:6px;}
   .mvshot.has{border-style:solid;} .mvshot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;} .mvshot.has span{position:absolute;left:0;right:0;bottom:0;background:#150a12b3;color:#fff;padding:5px;font-size:12px;}
+  .mnbox{margin-top:10px;border:1px solid var(--border);border-radius:14px;background:var(--card,#fff);padding:0 12px;} .mnbox[open]{padding-bottom:12px;} .mnbox summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:56px;} .mnbox summary::-webkit-details-marker{display:none;} .mnbox summary b{flex:1;font-size:16px;} .mnbox summary small{color:var(--muted);font-size:12px;text-align:right;} .mnbox summary::after{content:'▾';color:var(--pink-dark);} .mnbox[open] summary::after{content:'▴';}
+  .mncat{font-size:13px;font-weight:700;color:var(--pink-dark);margin:12px 0 2px;} .mnrow{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;text-align:left;background:none;border:0;border-top:1px solid var(--border);padding:8px 2px;font:inherit;font-size:15px;color:inherit;cursor:pointer;} .mnrow span{flex:1;} .mnrow i{font-style:normal;color:var(--muted);font-size:18px;}
   .mvask{margin-top:10px;border:2px solid var(--pink-dark);border-radius:12px;padding:11px;} .mvask button:not(.mvlk),.mvlist button{display:block;width:100%;text-align:left;margin-top:7px;padding:11px;border:1px solid var(--border);border-radius:10px;background:#fff;font-family:inherit;font-size:14px;color:inherit;cursor:pointer;min-height:44px;} .mvask button.y{background:var(--pink-pale);border-color:var(--pink-dark);font-weight:700;}
   .mvlist{max-height:240px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:0 8px 8px;margin-top:6px;} .mvlk{border:none;background:none;color:var(--pink-dark);text-decoration:underline;font-family:inherit;font-size:13px;padding:9px 0;cursor:pointer;}
   .mvsel{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;background:var(--pink-pale);border-radius:10px;padding:6px 12px;} .mvtag{display:inline-block;background:#FEE2E2;color:#B91C1C;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;}
@@ -3843,7 +3845,7 @@ document.getElementById('qaStock').onclick = ()=> openStockCheck();
 document.getElementById('qaRecv').onclick = ()=> openRecv();
 document.getElementById('docsBanner').onclick = openDocsList;
 document.getElementById('docsCloseBtn').onclick = ()=>{ if(docsMode==='stock-move'){ if(!mvLeaveOk()) return; mv = null; } document.getElementById('docsOverlay').classList.remove('show'); docsState.doc = null; };
-document.getElementById('docsBackBtn').onclick = ()=> docsMode === 'stock-move' ? mvBack() : docsMode === 'warn-detail' ? openMyWarnings() : renderDocsList();
+document.getElementById('docsBackBtn').onclick = ()=> docsMode === 'stock-move' ? mvBack() : docsMode === 'manual-topic' ? openStaffManual() : docsMode === 'warn-detail' ? openMyWarnings() : renderDocsList();
 document.getElementById('warnBanner').onclick = openMyWarnings;
 // เงินของฉัน แบ่งแท็บ ค่าคอม | เงินเดือน | หนี้ — แสดงครบ 3 แท็บเสมอ (ผู้บริหาร 07/11/2569)
 let moneyTab = 'comm';
@@ -3870,7 +3872,7 @@ const homeHm = (t)=>{ const d = new Date(t); return `${String(d.getHours()).padS
 function openInfoOverlay(title, html, mode){
   docsMode = mode || 'info';
   document.getElementById('docsOverlay').classList.add('show');
-  docsSetHead(title, mode === 'warn-detail');
+  docsSetHead(title, mode === 'warn-detail' || mode === 'manual-topic');
   document.getElementById('docsBody').innerHTML = html;
 }
 // วันหยุดบริษัทที่ยังไม่ถึง (รวมวันนี้) เรียงตามวันที่
@@ -6399,148 +6401,181 @@ function openAnnouncement(id){
 const MANUAL_ALL = 'ทุกตำแหน่ง';
 const MANUAL_EXEC = ['ผู้จัดการเขต','หัวหน้าฝ่ายปฏิบัติการ','บัญชี','การเงินและบัญชี'];
 const STAFF_MANUAL = [
-  { t:'เข้างาน: สแกนหน้า', img:[['scan-1.png','กดปุ่มสแกนใบหน้า']], for:[MANUAL_ALL], steps:[
+  { k:'scan', c:'work', t:'เข้างาน: สแกนหน้า', img:[['scan-1.png','กดปุ่มสแกนใบหน้า']], for:[MANUAL_ALL], steps:[
     'หน้าแรกกด "สแกนใบหน้าเพื่อเช็กอิน" ต้องอยู่ในพื้นที่สาขาของตัวเอง',
     'ออกงานกดสแกนอีกครั้งเพื่อเช็กเอาท์ · กดผิดภายใน 15 นาที กด "ยกเลิกรายการล่าสุด" ได้',
     'ผู้บริหาร (MVP1 / MVP2) ไม่ต้องสแกน'] },
-  { t:'ประกาศจากบริษัท', img:[['ann-1.png','หน้าแรก: ① แถบประกาศสีแดง ② ปุ่มประกาศ (ตัวเลขแดง = ยังไม่ได้อ่าน)'],['ann-2.png','อ่านแล้วกด ① รับทราบ']], for:[MANUAL_ALL], steps:[
+  { k:'ann', c:'info', t:'ประกาศจากบริษัท', img:[['ann-1.png','หน้าแรก: ① แถบประกาศสีแดง ② ปุ่มประกาศ (ตัวเลขแดง = ยังไม่ได้อ่าน)'],['ann-2.png','อ่านแล้วกด ① รับทราบ']], for:[MANUAL_ALL], steps:[
     'ประกาศใหม่จะขึ้นแถบแดงบนหน้าแรก และตัวเลขแดงที่ปุ่ม "ประกาศ"',
     'เปิดอ่านแล้วกด "รับทราบ" ทุกครั้ง HR เห็นว่าใครรับทราบแล้ว'] },
-  { t:'ใบลา', img:[['hr-1-menu.png','แท็บ ฝ่ายบุคคล: ① ใบลา ② ขอ OT'],['leave-1.png','① กด "+ ยื่นใบลาใหม่"'],['leave-2-form.png','เลือกประเภท วันที่ เหตุผล แนบหลักฐาน (ถ้ามี) แล้วกด "ส่งใบลา"']], for:[MANUAL_ALL], steps:[
+  { k:'leave', c:'work', t:'ใบลา', img:[['hr-1-menu.png','แท็บ ฝ่ายบุคคล: ① ใบลา ② ขอ OT'],['leave-1.png','① กด "+ ยื่นใบลาใหม่"'],['leave-2-form.png','เลือกประเภท วันที่ เหตุผล แนบหลักฐาน (ถ้ามี) แล้วกด "ส่งใบลา"']], for:[MANUAL_ALL], steps:[
     'แท็บ "ฝ่ายบุคคล" > "ใบลา" > "+ ยื่นใบลาใหม่" เลือกประเภทลา วันที่ (ลาเป็นชั่วโมงได้) และเหตุผล',
     'ลาป่วย/ลาที่ต้องมีหลักฐาน แนบรูปหลักฐานในใบลา (ไม่แนบจะมีเตือน)',
     'หัวหน้าอนุมัติใน Telegram/แอป · ดูสถานะและวันลาคงเหลือได้ที่หน้าใบลา'] },
-  { t:'ขอ OT', img:[['hr-1-menu.png','แท็บ ฝ่ายบุคคล: ② ขอ OT'],['ot-1.png','① กดส่งคำขอ OT แล้วเลือกวันและเวลา']], for:[MANUAL_ALL], steps:[
+  { k:'ot', c:'work', t:'ขอ OT', img:[['hr-1-menu.png','แท็บ ฝ่ายบุคคล: ② ขอ OT'],['ot-1.png','① กดส่งคำขอ OT แล้วเลือกวันและเวลา']], for:[MANUAL_ALL], steps:[
     'แท็บ "ฝ่ายบุคคล" > "ขอ OT" เลือกวันและช่วงเวลา ใส่เหตุผล แล้วส่ง',
     'ต้องได้รับอนุมัติก่อนถึงจะนับเป็น OT · ดูรายการที่อนุมัติแล้วได้ที่หน้าเดียวกัน'] },
-  { t:'ปิดแอร์ / ความสะอาด', img:[['home-qa.png','หน้าแรก: ① ปิดแอร์ ② ความสะอาด (ตัวเลขแดง = จุดที่ยังไม่ทำ)'],['ac-1.png','① แตะจุดที่จะสแกน แล้วถ่ายรูปให้เห็นว่าปิดแล้ว']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','แม่บ้าน','พี่เลี้ยง'], steps:[
+  { k:'ac', c:'shop', t:'ปิดแอร์ / ความสะอาด', img:[['home-qa.png','หน้าแรก: ① ปิดแอร์ ② ความสะอาด (ตัวเลขแดง = จุดที่ยังไม่ทำ)'],['ac-1.png','① แตะจุดที่จะสแกน แล้วถ่ายรูปให้เห็นว่าปิดแล้ว']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','แม่บ้าน','พี่เลี้ยง'], steps:[
     'ปุ่ม "ปิดแอร์": ก่อนกลับ สแกนจุดแอร์ทุกจุดของสาขา (ถ่ายรูปให้เห็นว่าปิดแล้ว)',
     'ปุ่ม "ความสะอาด": ทำความสะอาดแต่ละจุดแล้วถ่ายรูปส่ง',
     'ผู้บริหารเห็นว่าวันนี้ทำครบกี่จุด'] },
-  { t:'ความเรียบร้อย (หน้าร้าน)', img:[['home-qa.png','หน้าแรก: ③ ความเรียบร้อย']], for:['Beauty Consult'], steps:[
+  { k:'groom', c:'shop', t:'ความเรียบร้อย (หน้าร้าน)', img:[['home-qa.png','หน้าแรก: ③ ความเรียบร้อย']], for:['Beauty Consult'], steps:[
     'ปุ่ม "ความเรียบร้อย" ขึ้นเฉพาะแผนกหน้าร้าน: ถ่ายรูปการแต่งกาย/หน้าร้านตามที่บริษัทกำหนด'] },
-  { t:'ปฏิทินการทำงาน', img:[['cal-1.png','ปฏิทิน: วันทำงาน วันหยุด วันลา']], for:[MANUAL_ALL], steps:[
+  { k:'cal', c:'work', t:'ปฏิทินการทำงาน', img:[['cal-1.png','ปฏิทิน: วันทำงาน วันหยุด วันลา']], for:[MANUAL_ALL], steps:[
     'แท็บ "ฝ่ายบุคคล" > "ปฏิทินการทำงาน" ดูวันทำงาน วันหยุด และวันลาของตัวเอง',
     'การ์ด "วันหยุดถัดไป" หน้าแรก แตะเพื่อดูวันหยุดทั้งปี'] },
-  { t:'เงินของฉัน', img:[['money-1.png','แท็บ เงินของฉัน']], for:[MANUAL_ALL], steps:[
+  { k:'money', c:'pay', t:'เงินของฉัน', img:[['money-1.png','แท็บ เงินของฉัน']], for:[MANUAL_ALL], steps:[
     'หน้าแรกส่วน "เงินของฉัน": เงินเดือนประมาณ · หนี้บริษัท · สลิปล่าสุด (กดรูปตาเพื่อซ่อน/แสดงตัวเลข)',
     'แท็บ "ค่ามือ/ค่าคอม" ขึ้นเฉพาะคนที่รับค่ามือ/ค่าคอม เป็นยอดที่หน้าร้านบันทึกใน ERP ถ้าตัวเลขไม่ตรงกับที่ทำ แจ้งแก้ผ่านเมนู "เทียบกับ ERP" ในแอป Commission & Stock',
     'ปุ่ม "ค้างชำระบริษัท": ดูยอดที่ค้างและแจ้งชำระ'] },
-  { t:'ค้างชำระบริษัท (หนี้)', img:[['debt-1-home.png','หน้าแรก: ① ปุ่มค้างชำระบริษัท'],['debt-2.png','เงินของฉัน: ① แท็บหนี้']], for:[MANUAL_ALL], steps:[
+  { k:'debt', c:'pay', t:'ค้างชำระบริษัท (หนี้)', img:[['debt-1-home.png','หน้าแรก: ① ปุ่มค้างชำระบริษัท'],['debt-2.png','เงินของฉัน: ① แท็บหนี้']], for:[MANUAL_ALL], steps:[
     'หน้าแรกกดปุ่ม "ค้างชำระบริษัท" หรือแท็บล่าง "เงินของฉัน" แล้วเลือกแท็บ "หนี้"',
     'ถ้ายอดเงินถูกซ่อน กด "แสดงยอดเงิน" ก่อน',
     'ดูยอดที่ค้างกับบริษัท · ไม่มียอดค้างจะขึ้นว่า "ไม่มียอดค้าง" · ยอดไม่ตรง ถามฝ่ายบัญชี'] },
-  { t:'แจ้งเตือน', img:[['noti-1.png','แท็บล่าง ① แจ้งเตือน']], for:[MANUAL_ALL], steps:[
+  { k:'noti', c:'info', t:'แจ้งเตือน', img:[['noti-1.png','แท็บล่าง ① แจ้งเตือน']], for:[MANUAL_ALL], steps:[
     'แท็บล่างสุด "แจ้งเตือน": ผลอนุมัติใบลา / OT / สวัสดิการ และเรื่องอื่นที่ส่งถึงเรา',
     'เลือกช่วง (เดือนนี้ / ย้อนหลัง) เพื่อดูแจ้งเตือนเก่าได้'] },
-  { t:'เอกสารบริษัท / ใบเตือน', img:[['docs-1-menu.png','แท็บ ฝ่ายบุคคล: ① เอกสารบริษัท ② ใบเตือน']], for:[MANUAL_ALL], steps:[
+  { k:'docs', c:'info', t:'เอกสารบริษัท / ใบเตือน', img:[['docs-1-menu.png','แท็บ ฝ่ายบุคคล: ① เอกสารบริษัท ② ใบเตือน']], for:[MANUAL_ALL], steps:[
     'แท็บ "ฝ่ายบุคคล" > "เอกสารบริษัท": อ่านประกาศ HR แล้วเซ็นรับทราบด้วยนิ้ว · ขอหนังสือรับรองการทำงานได้',
     'ใบเตือน: มีแถบแดงหน้าแรกเมื่อมีใบเตือนรอเซ็น อ่านแล้วเซ็นรับทราบ (ถ้าเซ็นบนกระดาษแล้ว ไม่ต้องเซ็นซ้ำ)'] },
-  { t:'โปรไฟล์ / เปลี่ยน PIN / ใบหน้า', img:[['profile-1.png','โปรไฟล์: ① เปลี่ยน PIN ② ลงทะเบียนหน้าใหม่']], for:[MANUAL_ALL], steps:[
+  { k:'profile', c:'me', t:'โปรไฟล์ / เปลี่ยน PIN / ใบหน้า', img:[['profile-1.png','โปรไฟล์: ① เปลี่ยน PIN ② ลงทะเบียนหน้าใหม่']], for:[MANUAL_ALL], steps:[
     'แท็บ "ฝ่ายบุคคล" > "โปรไฟล์": ดูข้อมูลของตัวเอง และเปลี่ยน PIN (อย่าใช้ PIN ที่เดาง่าย)',
     'สแกนหน้าไม่ผ่านบ่อย ขอ "ลงทะเบียนหน้าใหม่" ได้ หัวหน้า/HR อนุมัติก่อนใช้'] },
-  { t:'บันทึกค่ามือ: ผู้ช่วยแพทย์ / ทรีทเม้นท์', img:[['guide-fee-1.png','แอป Commission & Stock: ① ส่งค่ามือ / ค่าคอม ② ผลงานของฉัน ③ เทียบกับ ERP ④ แบบร่างของฉัน'],['guide-fee-2.png','① วันที่ ② HN ③ ชื่อลูกค้า'],['guide-fee-3.png','① โปรแกรมที่ทำ ② ค่ามือ ③ เพิ่มบริการ'],['guide-fee-7.png','ถ่ายรูปใบ OPD อย่างน้อย 1 รูป'],['guide-fee-8.png','① ล้างฟอร์ม ② บันทึก OPD']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์'], steps:[
+  { k:'fee', c:'fee', t:'บันทึกค่ามือ: ผู้ช่วยแพทย์ / ทรีทเม้นท์', img:[['guide-fee-1.png','แอป Commission & Stock: ① ส่งค่ามือ / ค่าคอม ② ผลงานของฉัน ③ เทียบกับ ERP ④ แบบร่างของฉัน'],['guide-fee-2.png','① วันที่ ② HN ③ ชื่อลูกค้า'],['guide-fee-3.png','① โปรแกรมที่ทำ ② ค่ามือ ③ เพิ่มบริการ'],['guide-fee-7.png','ถ่ายรูปใบ OPD อย่างน้อย 1 รูป'],['guide-fee-8.png','① ล้างฟอร์ม ② บันทึก OPD']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์'], steps:[
     'เปิดแอป Commission & Stock กด "ส่งค่ามือ / ค่าคอม" ใส่ HN และชื่อลูกค้า · ลงย้อนหลังต้องใส่เหตุผล',
     'เลือกโปรแกรมที่ทำและใส่ค่ามือ ทำหลายโปรแกรมกดเพิ่มบริการ',
     'ใส่ของที่เบิกใช้ (ดูหัวข้อเบิกของ) ถ่ายรูปใบ OPD แล้วกด "บันทึก OPD"',
     'ยังไม่ครบกดบันทึกร่างได้ แต่ถ้ามีร่างค้าง จะยืนยันส่งสรุปประจำวันไม่ได้',
     'ทรีทเม้นท์ที่ขายได้ด้วย ใส่ค่าคอมในใบเดียวกัน ดูหัวข้อบันทึกค่าคอม'] },
-  { t:'บันทึกค่าคอมมิชชั่น', img:[['guide-fee-5.png','① อัพเซลส์ ② ขายเพิ่ม ③ ขายสินค้า'],['guide-fee-6.png','ตัวอย่างอัพเซลส์: ① โปรแกรมเดิม ② ราคาใหม่ ③ วิธีจ่าย ④ ยอดคิดคอม ⑤ เปอร์เซ็นต์'],['guide-fee-7.png','ถ่ายรูปใบ OPD อย่างน้อย 1 รูป'],['guide-fee-8.png','① ล้างฟอร์ม ② บันทึก OPD']], for:['ทรีทเม้นท์','Beauty Consult','CRM','แอดมิน'], steps:[
+  { k:'comm', c:'fee', t:'บันทึกค่าคอมมิชชั่น', img:[['guide-fee-5.png','① อัพเซลส์ ② ขายเพิ่ม ③ ขายสินค้า'],['guide-fee-6.png','ตัวอย่างอัพเซลส์: ① โปรแกรมเดิม ② ราคาใหม่ ③ วิธีจ่าย ④ ยอดคิดคอม ⑤ เปอร์เซ็นต์'],['guide-fee-7.png','ถ่ายรูปใบ OPD อย่างน้อย 1 รูป'],['guide-fee-8.png','① ล้างฟอร์ม ② บันทึก OPD']], for:['ทรีทเม้นท์','Beauty Consult','CRM','แอดมิน'], steps:[
     'แอป Commission & Stock กด "ส่งค่ามือ / ค่าคอม" ใส่ HN และชื่อลูกค้า แล้วเปิดส่วนการขาย',
     'เลือกแบบ: "อัพเซลส์" = เปลี่ยนเป็นโปรแกรมที่ราคาสูงขึ้น · "ขายเพิ่ม" = ขายโปรแกรมเพิ่ม · "ขายสินค้า" = ครีม ยา หรือสินค้า',
     'ตรวจ "ยอดคิดคอม" และเปอร์เซ็นต์ก่อนบันทึก · แก้ยอดคิดคอมเองต้องเขียนหมายเหตุถึง HR',
     'Beauty Consult · CRM · แอดมิน ใส่เฉพาะค่าคอม ไม่ต้องใส่ค่ามือ'] },
-  { t:'ส่งสรุปประจำวัน: ผู้ช่วยแพทย์ / ทรีทเม้นท์', img:[['guide-sum-1.png','ผลงานของฉัน: ① ยืนยันส่งสรุป ② ส่งสรุปเบิก'],['guide-sum-2.png','① คัดลอกข้อความ ② แชร์เข้ากลุ่มไลน์']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์'], steps:[
+  { k:'sum', c:'fee', t:'ส่งสรุปประจำวัน: ผู้ช่วยแพทย์ / ทรีทเม้นท์', img:[['guide-sum-1.png','ผลงานของฉัน: ① ยืนยันส่งสรุป ② ส่งสรุปเบิก'],['guide-sum-2.png','① คัดลอกข้อความ ② แชร์เข้ากลุ่มไลน์']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์'], steps:[
     'ก่อนกลับบ้าน เปิด "ผลงานของฉัน" ตรวจรายการของวันนี้ให้ครบ แล้วกด "ยืนยันส่งสรุป"',
     'กดไม่ได้ แปลว่ามีแบบร่างค้าง ให้ทำต่อให้จบหรือลบก่อน',
     'สรุปของที่เบิกตาม OPD ส่งวันละครั้งต่อสาขา คนเดียวกดแทนทั้งสาขาได้'] },
-  { t:'ส่งสรุปประจำวัน: Beauty Consult / CRM / แอดมิน', img:[['guide-sum-1.png','ผลงานของฉัน: ① ยืนยันส่งสรุป']], for:['Beauty Consult','CRM','แอดมิน'], steps:[
+  { k:'sum-bc', c:'fee', t:'ส่งสรุปประจำวัน: Beauty Consult / CRM / แอดมิน', img:[['guide-sum-1.png','ผลงานของฉัน: ① ยืนยันส่งสรุป']], for:['Beauty Consult','CRM','แอดมิน'], steps:[
     'ก่อนเลิกงาน เปิด "ผลงานของฉัน" ตรวจค่าคอมของวันนี้ แล้วกด "ยืนยันส่งสรุป"',
     'กดไม่ได้ แปลว่ามีแบบร่างค้าง ให้ทำต่อให้จบหรือลบก่อน'] },
-  { t:'ตรวจยอดของตัวเอง', img:[['guide-cmp-1.png','เทียบกับ ERP: ① ค่าคอม ② ค่ามือ ③ ฉันส่งผิดเอง ④ แจ้ง ERP ผิด']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','CRM','แอดมิน'], steps:[
+  { k:'check', c:'fee', t:'ตรวจยอดของตัวเอง', img:[['guide-cmp-1.png','เทียบกับ ERP: ① ค่าคอม ② ค่ามือ ③ ฉันส่งผิดเอง ④ แจ้ง ERP ผิด']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','CRM','แอดมิน'], steps:[
     '"ผลงานของฉัน" ใน Commission & Stock = ยอดที่เราส่งเอง · "เงินของฉัน" ในแอปนี้ = ยอดที่หน้าร้านบันทึกใน ERP',
     'เปิด "เทียบกับ ERP" ดูรายการที่ไม่ตรง แล้วแก้ให้ครบทุกรายการ · ดูทั้งค่าคอมและยอดคิดคอม',
     'แก้ครบแล้วกลับมาตรวจอีกครั้ง ยอดทั้งสองที่ควรตรงกัน'] },
-  { t:'ส่งขอแก้ไขค่ามือ / ค่าคอม', img:[['guide-cmp-2.png','ฉันส่งผิดเอง: ① ยอดคิดคอม ② เปอร์เซ็นต์ ③ ค่าคอมที่ถูก ④ เหตุผล ⑤ ส่งยอดที่แก้'],['guide-cmp-3.png','แจ้ง ERP ผิด: ① บอกว่าผิดตรงไหน ② ส่งเรื่อง'],['guide-cmp-4.png','ค่ามือแก้ทีละเคส: ① ฉันส่งผิดเอง ② แจ้ง ERP ผิด']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','CRM','แอดมิน'], steps:[
+  { k:'fix', c:'fee', t:'ส่งขอแก้ไขค่ามือ / ค่าคอม', img:[['guide-cmp-2.png','ฉันส่งผิดเอง: ① ยอดคิดคอม ② เปอร์เซ็นต์ ③ ค่าคอมที่ถูก ④ เหตุผล ⑤ ส่งยอดที่แก้'],['guide-cmp-3.png','แจ้ง ERP ผิด: ① บอกว่าผิดตรงไหน ② ส่งเรื่อง'],['guide-cmp-4.png','ค่ามือแก้ทีละเคส: ① ฉันส่งผิดเอง ② แจ้ง ERP ผิด']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','CRM','แอดมิน'], steps:[
     'เราส่งผิด: กด "ฉันส่งผิดเอง" ใส่ยอดที่ถูกและเหตุผล · ยอดเปลี่ยนทันที และขึ้นว่ารอยืนยัน',
     'หน้าร้านบันทึกผิด: กด "แจ้ง ERP ผิด" เขียนว่าผิดตรงไหน หน้าร้านจะแก้ใน ERP แล้วสถานะเปลี่ยนเป็น "แก้แล้ว" เอง',
     'ถ้าขึ้น "แก้แล้วยังไม่ตรง" ให้ดูยอดอีกครั้งแล้วแจ้งใหม่',
     'ส่งแก้ให้เสร็จก่อนปิดรอบเงินเดือนวันที่ 25'] },
-  { t:'นับสต๊อกรายวัน: ผู้ช่วยแพทย์ (ยา / หัตถการ)', img:[['guide-count-1.png','① แท็บยา/หัตถการ ② ถ่ายรูป ③ ตรง ④ ไม่ตรง ใส่จำนวนแล้วบันทึก ⑤ มีของหลายจุด ⑥ นับเพิ่มอีกจุด'],['guide-count-2.png','นับหลายจุด: ① เลือกจุด ② จุดอื่น ③ เลือกสินค้า ④ จำนวน ⑤ ถ่ายเพิ่ม ⑥ บันทึกจุดนี้'],['guide-count-3.png','① ขอให้หน้าร้านช่วยนับ ② เลือกสินค้า ③ ส่ง'],['guide-count-4.png','① แก้จุดที่นับแล้ว ② เหตุผลถ้าไม่ตรง ③ ส่งผลเช็กของสาขา']], for:['ผู้ช่วยแพทย์'], steps:[
+  { k:'count-med', c:'count', t:'นับสต๊อกรายวัน: ผู้ช่วยแพทย์ (ยา / หัตถการ)', img:[['guide-count-1.png','① แท็บยา/หัตถการ ② ถ่ายรูป ③ ตรง ④ ไม่ตรง ใส่จำนวนแล้วบันทึก ⑤ มีของหลายจุด ⑥ นับเพิ่มอีกจุด'],['guide-count-2.png','นับหลายจุด: ① เลือกจุด ② จุดอื่น ③ เลือกสินค้า ④ จำนวน ⑤ ถ่ายเพิ่ม ⑥ บันทึกจุดนี้'],['guide-count-3.png','① ขอให้หน้าร้านช่วยนับ ② เลือกสินค้า ③ ส่ง'],['guide-count-4.png','① แก้จุดที่นับแล้ว ② เหตุผลถ้าไม่ตรง ③ ส่งผลเช็กของสาขา']], for:['ผู้ช่วยแพทย์'], steps:[
     'หน้าแรกกด "เช็กสต็อก" แท็บ "ยา/หัตถการ" ทำทุกวันก่อน 11:30 น.',
     'ถ่ายรูปของจริงทุกตัวที่มีของ แล้วกด "ตรง" หรือ "ไม่ตรง" · ไม่ตรงให้ใส่จำนวนที่นับได้และเหตุผล',
     'ของตัวเดียววางหลายจุด: นับทีละจุดแล้วบันทึก ระบบรวมยอดทุกจุดให้เอง',
     'ของที่อยู่หน้าร้าน กด "ขอให้หน้าร้านช่วยนับ" Beauty Consult จะเห็นรายการนั้น · ใช้ได้เฉพาะภายในวันเดียวกัน',
     'ครบทุกตัวแล้วกดส่งผลเช็กของสาขา · ยอดสต๊อกไม่เปลี่ยนทันที บัญชีเป็นคนตรวจ'] },
-  { t:'นับสต๊อกรายวัน: ทรีทเม้นท์ (วิตามิน / ทรีตเมนต์)', img:[['guide-count-7.png','① แท็บทรีตเมนต์ (ทุกวัน) ② ครีม/น้ำหอมที่ขาย (ทุกวันอังคาร) ③ ของใช้ในร้าน (เดือนละครั้ง)'],['guide-count-2.png','นับหลายจุด: ① เลือกจุด ② จุดอื่น ③ เลือกสินค้า ④ จำนวน ⑤ ถ่ายเพิ่ม ⑥ บันทึกจุดนี้']], for:['ทรีทเม้นท์'], steps:[
+  { k:'count-treat', c:'count', t:'นับสต๊อกรายวัน: ทรีทเม้นท์ (วิตามิน / ทรีตเมนต์)', img:[['guide-count-7.png','① แท็บทรีตเมนต์ (ทุกวัน) ② ครีม/น้ำหอมที่ขาย (ทุกวันอังคาร) ③ ของใช้ในร้าน (เดือนละครั้ง)'],['guide-count-2.png','นับหลายจุด: ① เลือกจุด ② จุดอื่น ③ เลือกสินค้า ④ จำนวน ⑤ ถ่ายเพิ่ม ⑥ บันทึกจุดนี้']], for:['ทรีทเม้นท์'], steps:[
     'หน้าแรกกด "เช็กสต็อก" แท็บทรีตเมนต์ ทำทุกวันก่อน 11:30 น.',
     'ถ่ายรูปทุกตัวที่มีของ กด "ตรง" หรือ "ไม่ตรง" · ไม่ตรงใส่จำนวนที่นับได้และเหตุผล',
     'ของตัวเดียววางหลายจุด นับทีละจุดแล้วบันทึก ระบบรวมยอดให้เอง แล้วกดส่งผล'] },
-  { t:'นับสต๊อกรายสัปดาห์: ครีม / น้ำหอมที่ขาย', img:[['guide-count-7.png','② แท็บครีม/น้ำหอมที่ขาย']], for:['ทรีทเม้นท์'], steps:[
+  { k:'count-week', c:'count', t:'นับสต๊อกรายสัปดาห์: ครีม / น้ำหอมที่ขาย', img:[['guide-count-7.png','② แท็บครีม/น้ำหอมที่ขาย']], for:['ทรีทเม้นท์'], steps:[
     'เปิดให้นับทุกวันอังคาร · ถ้ายังไม่ส่ง รายการจะเปิดค้างไว้จนกว่าจะส่ง',
     'วิธีนับเหมือนรายวัน: ถ่ายรูป › ตรง/ไม่ตรง › ส่งผล'] },
-  { t:'นับสต๊อก: Beauty Consult ช่วยนับ', img:[['guide-count-5.png','① กด "นับรายการนี้"'],['guide-count-6.png','① ใส่จำนวน ② ถ่ายเพิ่ม ③ บันทึกจุดนี้']], for:['Beauty Consult'], steps:[
+  { k:'count-bc', c:'count', t:'นับสต๊อก: Beauty Consult ช่วยนับ', img:[['guide-count-5.png','① กด "นับรายการนี้"'],['guide-count-6.png','① ใส่จำนวน ② ถ่ายเพิ่ม ③ บันทึกจุดนี้']], for:['Beauty Consult'], steps:[
     'เห็นเฉพาะรายการที่ผู้ช่วยแพทย์ขอให้ช่วยนับ · กด "นับรายการนี้" ถ่ายรูป ใส่จำนวน แล้วบันทึก',
     'วันที่ผู้ช่วยแพทย์ของสาขาหยุดหรือลาทั้งวันทุกคน จะเห็นรายการยาทั้งหมด และเป็นคนนับและส่งแทน'] },
-  { t:'นับสต๊อกรายเดือน: ของใช้ในร้าน', img:[['guide-count-7.png','③ แท็บของใช้ในร้าน']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์'], steps:[
+  { k:'count-month', c:'count', t:'นับสต๊อกรายเดือน: ของใช้ในร้าน', img:[['guide-count-7.png','③ แท็บของใช้ในร้าน']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์'], steps:[
     'เปิดวันอังคารที่ 2 ของเดือน และเปิดถึงสิ้นเดือน (บัญชีเลื่อนวันได้)',
     'สาขาละครั้งต่อเดือน ใครทำก่อนก็ได้ · ถ่ายรูปทุกตัว ใส่จำนวน แล้วส่งผล'] },
-  { t:'ดูสต็อกวันนี้ก่อนขาย', img:[['stock-bc-1-home.png','① แตะแถบ "หมด" ดูว่าตัวไหนห้ามขาย ② แตะ "ขายได้" ดูของที่มี']], for:['Beauty Consult','ทรีทเม้นท์','ผู้ช่วยแพทย์'], steps:[
+  { k:'stock', c:'count', t:'ดูสต็อกวันนี้ก่อนขาย', img:[['stock-bc-1-home.png','① แตะแถบ "หมด" ดูว่าตัวไหนห้ามขาย ② แตะ "ขายได้" ดูของที่มี']], for:['Beauty Consult','ทรีทเม้นท์','ผู้ช่วยแพทย์'], steps:[
     'การ์ด "สต็อกวันนี้" อยู่ใต้ปุ่มสแกน: แถบ ขายได้ (เขียว) / ใกล้หมดอายุ (ม่วง) / ใกล้หมด (เหลือง) / หมด · ห้ามขาย (แดง) / สาขานี้ไม่เคยมีของ (หลัง 1/10/2026) (เทา) · แตะแถบเพื่อเปิดตาราง แตะอีกครั้งเพื่อย่อ',
     'หาเร็ว: พิมพ์ชื่อบางส่วนในช่องค้นหา ภาษาไทยหรืออังกฤษก็ได้ ระบบบอกยอดเหลือและป้ายว่า ขายได้ / ใกล้หมด / หมด / ใกล้หมดอายุ',
     'ใกล้หมดอายุ: หยิบตัวที่ใกล้หมดอายุไปใช้ก่อน · ตัวที่อยู่ในกล่อง "หมดอายุแล้ว" ห้ามใช้ แจ้งบัญชี',
     'ตัวที่มีป้าย "รอตรวจ" = บัญชียังตรวจส่วนต่างไม่เสร็จ ถามผู้ช่วยแพทย์ก่อนขาย'] },
-  { t:'รับของเข้า', img:[['guide-move-1.png','ปุ่มรับเข้า/เบิกใช้: ① รับของเข้า ② รับโอน ③ โอนออก ④ เบิกใช้ทั่วไป ⑤ สรุปเบิกใช้ในบริการ ก่อนกลับบ้าน'],['guide-move-2.png','① รูปด้านหน้า ② ชื่อที่ AI อ่านได้ถูกแล้ว กดใช่ ③ ไม่ใช่ กดค้นหาเอง ④ วันที่ ปกติคือวันนี้'],['guide-move-3.png','① รูปด้านหลังให้เห็น Lot ② ตรวจเลข Lot ③ จำนวน ④ รายการต่อไป ⑤ ตรวจข้อมูลก่อนส่ง'],['guide-move-4.png','① แก้ไข ② ยืนยันส่งบัญชี']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
+  { k:'receive', c:'move', t:'รับของเข้า', img:[['guide-move-1.png','ปุ่มรับเข้า/เบิกใช้: ① รับของเข้า ② รับโอน ③ โอนออก ④ เบิกใช้ทั่วไป ⑤ สรุปเบิกใช้ในบริการ ก่อนกลับบ้าน'],['guide-move-2.png','① รูปด้านหน้า ② ชื่อที่ AI อ่านได้ถูกแล้ว กดใช่ ③ ไม่ใช่ กดค้นหาเอง ④ วันที่ ปกติคือวันนี้'],['guide-move-3.png','① รูปด้านหลังให้เห็น Lot ② ตรวจเลข Lot ③ จำนวน ④ รายการต่อไป ⑤ ตรวจข้อมูลก่อนส่ง'],['guide-move-4.png','① แก้ไข ② ยืนยันส่งบัญชี']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
     'หน้าแรกกด "รับเข้า/เบิกใช้" › "รับของเข้า" › ถ่ายรูปด้านหน้า แล้วเลือกชื่อสินค้า',
     'ถ่ายด้านหลังให้เห็น Lot และวันหมดอายุ ตรวจตัวเลขให้ตรงกับของจริง แล้วใส่จำนวน · ของใช้ทั่วไปถ่ายด้านหน้าอย่างเดียว',
     'วันที่: ระบบใส่วันนี้ให้ · ลืมลงของวันก่อน แตะช่องวันที่เปลี่ยนเป็นวันที่รับของจริง แล้วบอกเหตุผล (ใช้ได้ทั้งรับ โอน และเบิก)',
     'กด "ตรวจข้อมูลก่อนส่ง" › ยืนยัน · บันทึกร่างไม่ได้ ต้องส่งให้จบ · สต๊อกเปลี่ยนเมื่อบัญชียืนยัน'] },
-  { t:'โอนออก / รับโอนระหว่างสาขา', img:[['guide-move-5.png','โอนออก: ① สาขาปลายทาง ② รูป ③ จำนวน ④ ตรวจ'],['guide-move-6.png','รับโอน: ① จำนวนที่ได้รับจริง ② รูป ③ หมายเหตุ ④ ตรวจ']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
+  { k:'transfer', c:'move', t:'โอนออก / รับโอนระหว่างสาขา', img:[['guide-move-5.png','โอนออก: ① สาขาปลายทาง ② รูป ③ จำนวน ④ ตรวจ'],['guide-move-6.png','รับโอน: ① จำนวนที่ได้รับจริง ② รูป ③ หมายเหตุ ④ ตรวจ']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
     'สาขาที่ส่งของ: เลือก "โอนออก" › เลือกสาขาปลายทาง ถ่ายรูป ใส่จำนวน แล้วยืนยัน',
     'สาขาที่รับของ: เลือก "รับโอน" ใบจะขึ้นเองหลังต้นทางส่ง นับของจริงแล้วใส่จำนวนที่ได้รับ ได้ไม่ครบให้เขียนหมายเหตุ'] },
-  { t:'เบิกของ: ของที่ใช้กับลูกค้า ใส่ใน OPD', img:[['guide-fee-4.png','ฟอร์มค่ามือใน Commission & Stock: ① เลือกของที่ใช้ ② จำนวน ③ เพิ่มรายการ'],['guide-fee-4b.png','ไม่ได้ใช้ของ ติ๊ก ① บริการนี้ไม่มีของเบิก']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์'], steps:[
+  { k:'issue-opd', c:'move', t:'เบิกของ: ของที่ใช้กับลูกค้า ใส่ใน OPD', img:[['guide-fee-4.png','ฟอร์มค่ามือใน Commission & Stock: ① เลือกของที่ใช้ ② จำนวน ③ เพิ่มรายการ'],['guide-fee-4b.png','ไม่ได้ใช้ของ ติ๊ก ① บริการนี้ไม่มีของเบิก']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์'], steps:[
     'ของที่ใช้กับลูกค้า เบิกพร้อมตอนส่งค่ามือในแอป Commission & Stock ไม่ต้องไปกดเบิกใช้ทั่วไปซ้ำ',
     'บริการที่ไม่ใช้ของ ให้ติ๊ก "บริการนี้ไม่มีของเบิก"'] },
-  { t:'เบิกใช้ทั่วไป (ไม่ได้ใช้กับลูกค้า)', img:[['guide-move-7.png','① ของที่ใช้กับลูกค้าให้ใส่ใน OPD ② รูป ③ จำนวน ④ เหตุผล ⑤ ตรวจ'],['guide-move-10.png','ลงย้อนหลัง และพิมพ์ชื่อเอง: ① วันที่ ② เหตุผลที่ลงย้อนหลัง ③ ชื่อสินค้า ④ จำนวน ⑤ หน่วย']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
+  { k:'issue', c:'move', t:'เบิกใช้ทั่วไป (ไม่ได้ใช้กับลูกค้า)', img:[['guide-move-7.png','① ของที่ใช้กับลูกค้าให้ใส่ใน OPD ② รูป ③ จำนวน ④ เหตุผล ⑤ ตรวจ'],['guide-move-10.png','ลงย้อนหลัง และพิมพ์ชื่อเอง: ① วันที่ ② เหตุผลที่ลงย้อนหลัง ③ ชื่อสินค้า ④ จำนวน ⑤ หน่วย']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
     '"รับเข้า/เบิกใช้" › "เบิกใช้ทั่วไป" ใช้กับของใช้ในร้าน ของแตกหรือเสีย',
     'ถ่ายรูป ใส่จำนวนและเหตุผล ตรวจแล้วกดยืนยัน',
     'AI หาชื่อไม่เจอ: พิมพ์ค้นหาในระบบก่อน ไม่มีจริง ๆ ค่อยกด "ไม่มีในรายการ พิมพ์ชื่อเอง" แล้วบัญชีจะเทียบกับระบบให้'] },
-  { t:'บัญชีส่งใบกลับให้แก้', img:[['guide-move-9.png','① เปลี่ยนสินค้า ② จำนวน ③ หมายเหตุถึงบัญชี ④ ส่งให้บัญชีตรวจอีกครั้ง']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
+  { k:'returned', c:'move', t:'บัญชีส่งใบกลับให้แก้', img:[['guide-move-9.png','① เปลี่ยนสินค้า ② จำนวน ③ หมายเหตุถึงบัญชี ④ ส่งให้บัญชีตรวจอีกครั้ง']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
     'ใบที่บัญชีส่งกลับจะขึ้นในหน้า "รับเข้า/เบิกใช้" ของสาขา พร้อมหมายเหตุจากบัญชี',
     'แก้สินค้าหรือจำนวนในใบเดิม แล้วส่งใหม่ ไม่ต้องทำใบใหม่ · ถ้าของเดิมถูกแล้ว ใส่หมายเหตุบอกบัญชี',
     'ส่งแล้วกด "แชร์เข้ากลุ่มไลน์" ให้บัญชีเห็นว่าแก้อะไร'] },
-  { t:'ส่งสรุปเบิกใช้ในบริการ ก่อนกลับบ้าน', img:[['guide-move-8.png','แชร์เข้ากลุ่มไลน์ ส่งแล้วปุ่มขึ้นชื่อคนส่ง']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
+  { k:'opd-sum', c:'move', t:'ส่งสรุปเบิกใช้ในบริการ ก่อนกลับบ้าน', img:[['guide-move-8.png','แชร์เข้ากลุ่มไลน์ ส่งแล้วปุ่มขึ้นชื่อคนส่ง']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
     'รับของ โอน เบิกใช้ทั่วไป: กดแชร์เข้ากลุ่มไลน์ทันทีหลังส่งแต่ละใบ ไม่ต้องสรุปซ้ำตอนเย็น',
     'ของที่เบิกใน OPD: กด "สรุปเบิกใช้ในบริการ ก่อนกลับบ้าน" ผู้ช่วยแพทย์ส่งของห้องหัตถการ ทรีทเม้นท์ส่งของห้องทรีทเม้นท์ อย่างละ 1 ครั้งต่อสาขา',
     'ตำแหน่งไหนหยุดหรือลาทั้งสาขา ปุ่มของตำแหน่งนั้นจะไปขึ้นให้คนที่ทำแทนกดส่ง',
     'มีคนในสาขาส่งแล้ว ปุ่มจะเปลี่ยนเป็น "ส่งแล้ว โดย (ชื่อ)" ไม่ต้องส่งซ้ำ'] },
-  { t:'สต็อกทุกสาขา · ควรสั่งของ · ใกล้หมดอายุ', for:['กรรมการบริษัท','ผู้จัดการเขต','หัวหน้าฝ่ายปฏิบัติการ'], img:[['stock-boss-1-home.png','① แตะสาขาเพื่อดูรายการ ② ควรสั่งของ ③ ใกล้หมดอายุ']], steps:[
+  { k:'stock-all', c:'boss', t:'สต็อกทุกสาขา · ควรสั่งของ · ใกล้หมดอายุ', for:['กรรมการบริษัท','ผู้จัดการเขต','หัวหน้าฝ่ายปฏิบัติการ'], img:[['stock-boss-1-home.png','① แตะสาขาเพื่อดูรายการ ② ควรสั่งของ ③ ใกล้หมดอายุ']], steps:[
     'การ์ด "สต็อกวันนี้ · ทุกสาขา": ตาราง 1 แถว = 1 สาขา บอกจำนวน หมด / ใกล้หมด และเช็กแล้วหรือยัง · แตะแถวเพื่อดูรายการของสาขานั้น · ช่อง หมด = สาขาเคยมีแล้วหมด ส่วนของที่สาขาไม่เคยมี แยกเป็นอีกกล่อง',
     'ควรสั่งของ: ของที่ใช้บ่อย และเหลือใช้ไม่ถึง 14 วัน (คิดจากที่ใช้จริง 30 วันล่าสุด) · บอกเหลือเท่าไหร่ และพออีกกี่วัน',
     'เช็กวันหมดอายุ: หมดอายุแล้ว (ห้ามใช้) / ภายใน 30 วัน (รีบใช้) / 31–60 วัน (ใช้ก่อน) · แตะแถบเพื่อเปิด',
     'เห็นเฉพาะ กรรมการ · ผู้จัดการเขต · หัวหน้าฝ่ายปฏิบัติการ (บัญชีเห็นตารางทุกสาขาและใกล้หมดอายุ แต่ไม่เห็นควรสั่งของ)'] },
-  { t:'ตรวจสต็อกประจำเดือน', img:[['stock-audit-1.png','① ตรวจประจำเดือน ② เลือกสาขาที่ไปตรวจ ③ ถ่ายรูปทีละตัว ④ ส่งผลตรวจ']], for:MANUAL_EXEC, steps:[
+  { k:'audit', c:'boss', t:'ตรวจสต็อกประจำเดือน', img:[['stock-audit-1.png','① ตรวจประจำเดือน ② เลือกสาขาที่ไปตรวจ ③ ถ่ายรูปทีละตัว ④ ส่งผลตรวจ']], for:MANUAL_EXEC, steps:[
     'ผู้จัดการเขต เดือนละ 2 ครั้ง · บัญชี เดือนละ 1 ครั้ง · พี่เจนหรือพี่ออม เดือนละ 1 ครั้ง',
     'เช็กสต็อก แท็บ "ตรวจประจำเดือน" เลือกสาขาที่ไปตรวจ ถ่ายรูปทุกตัว แล้วส่ง',
     'การ์ด "สต็อกวันนี้ · ทุกสาขา" ดูได้ว่าสาขาไหนเช็กแล้ว ใกล้หมด หมด รอบัญชีตรวจ'] },
-  { t:'ภาพรวมงานวันนี้', img:[['exec-1.png','การ์ดภาพรวมงานวันนี้ (ข้อมูลตัวอย่าง)']], for:['กรรมการบริษัท'], steps:[
+  { k:'overview', c:'boss', t:'ภาพรวมงานวันนี้', img:[['exec-1.png','การ์ดภาพรวมงานวันนี้ (ข้อมูลตัวอย่าง)']], for:['กรรมการบริษัท'], steps:[
     'การ์ด "ภาพรวมงานวันนี้": เข้างาน สาย ลา ยังไม่สแกน · ปิดแอร์ ความสะอาด · เช็กสต็อก · รับของรอยืนยัน',
     'เช็กลิสต์ตรวจสต็อกประจำเดือน: ผู้จัดการ x/2 · บัญชี x/1 · พี่เจน/พี่ออม x/1',
     'รออนุมัติทั้งบริษัท: ใบลา OT สวัสดิการ · ดูได้อย่างเดียว'] },
-  { t:'สวัสดิการ', img:[['welfare-1.png','① เลือกบริการ ② ส่งคำขอใช้สิทธิ์']], for:[MANUAL_ALL], steps:[
+  { k:'welfare', c:'pay', t:'สวัสดิการ', img:[['welfare-1.png','① เลือกบริการ ② ส่งคำขอใช้สิทธิ์']], for:[MANUAL_ALL], steps:[
     'ปุ่ม "สวัสดิการ" หน้าแรก: ทรีตเมนต์ฟรีรายเดือน และเช่ากล้อง',
     'เช่ากล้องได้ปีละ 4 ครั้ง (ไตรมาสละ 1 ครั้ง)',
     'คืนกล้อง: รูปกล้องด้านหน้า + ด้านหลัง และรูปที่ถ่าย 3 รูปสำหรับรีวิว → หัวหน้ายืนยันใน Telegram'] },
 ];
-function openStaffManual(showAll){
-  const emp = currentEmployee(); const job = String(emp?.jobTitle||'').trim();
-  const mine = s=> s.for.includes(MANUAL_ALL) || s.for.includes(job);
-  const list = showAll ? STAFF_MANUAL : STAFF_MANUAL.filter(mine);
-  const html = `<div class="hint">${showAll ? 'ทุกหัวข้อ' : `หัวข้อสำหรับตำแหน่ง ${docEsc(job||'-')}`} · มีอะไรเปลี่ยน ดูที่ "ประกาศ"</div>`
-    + list.map(s=> `<div class="card" style="margin-top:10px;"><div style="font-weight:700;">${docEsc(s.t)}</div><ol style="margin:6px 0 0;padding-left:1.2em;font-size:14px;">${s.steps.map(x=>`<li style="margin:3px 0;">${docEsc(x)}</li>`).join('')}</ol>${(s.img||[]).map(([f,c])=> `<figure style="margin:10px 0 0;"><img src="manual/${f}" alt="" loading="lazy" style="width:100%;max-width:390px;display:block;margin:0 auto;border:1px solid var(--border);border-radius:12px;"><figcaption class="hint" style="text-align:center;margin-top:4px;">${docEsc(c)}</figcaption></figure>`).join('')}${showAll && !mine(s) ? `<div class="hint">สำหรับ: ${docEsc(s.for.join(', '))}</div>` : ''}</div>`).join('')
-    + `<button class="btn ghost sm" id="manualToggle" style="margin-top:12px;">${showAll ? 'ดูเฉพาะตำแหน่งฉัน' : 'ดูทุกหัวข้อ'}</button>`;
-  openInfoOverlay('คู่มือการใช้งาน', html);
-  document.getElementById('manualToggle').onclick = ()=> openStaffManual(!showAll);
+// หน้ารวมคู่มือ (ออม 25/12/2569): ตำแหน่งของฉัน > เรื่องที่ทุกคนต้องรู้ > ตำแหน่งอื่น · ในแต่ละกลุ่มแบ่งหมวดย่อย · แตะเรื่องเพื่อเปิดอ่าน
+// ลิงก์ตรง ?manual=<k> เปิดได้โดยไม่ต้องเข้าสู่ระบบ (เนื้อหาเป็นวิธีใช้ รูปเป็นข้อมูลตัวอย่าง)
+const MANUAL_CAT = [['fee','ค่ามือ / ค่าคอม'],['count','นับสต๊อก'],['move','รับเข้า เบิก โอน'],['shop','งานดูแลร้าน'],['boss','ภาพรวมและตรวจสต๊อก'],['work','เวลาทำงาน และการลา'],['pay','เงินและสวัสดิการ'],['info','ประกาศและเอกสาร'],['me','บัญชีของฉัน']];
+const MANUAL_JOBS = ['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','พี่เลี้ยง','CRM','แอดมิน','แม่บ้าน','บัญชี','การเงินและบัญชี','ผู้จัดการเขต','หัวหน้าฝ่ายปฏิบัติการ','กรรมการบริษัท'];
+const MANUAL_LINK = { fee:['fee','comm'] }; // ลิงก์เดียวเปิดหลายเรื่อง
+let manualFind = '';
+const manualRow = s=> `<button type="button" class="mnrow" data-mnk="${s.k}"><span>${docEsc(s.t)}</span><i>›</i></button>`;
+const manualGroup = list=> MANUAL_CAT.map(([c,n])=>{ const l = list.filter(s=> s.c===c); return l.length ? `<div class="mncat">${n}</div>${l.map(manualRow).join('')}` : ''; }).join('');
+function manualListHTML(){
+  const q = manualFind.trim().toLowerCase();
+  if(q){
+    const l = STAFF_MANUAL.filter(s=> (s.t + ' ' + s.steps.join(' ') + ' ' + s.for.join(' ')).toLowerCase().includes(q));
+    return l.length ? `<div class="hint" style="margin:12px 0 0;">เจอ ${l.length} เรื่อง</div>${manualGroup(l)}` : '<div class="hint" style="margin-top:14px;">ไม่เจอเรื่องนี้ ลองใช้คำสั้นลง เช่น ค่ามือ ลา สต๊อก</div>';
+  }
+  let job = ''; try{ job = String(currentEmployee()?.jobTitle||'').trim(); }catch(e){}
+  const all = STAFF_MANUAL.filter(s=> s.for.includes(MANUAL_ALL)), of = j=> STAFF_MANUAL.filter(s=> s.for.includes(j));
+  const box = (t,l,open,sub)=> l.length ? `<details class="mnbox" ${open?'open':''}><summary><b>${docEsc(t)}</b><small>${sub?sub+' · ':''}${l.length} เรื่อง</small></summary>${manualGroup(l)}</details>` : '';
+  const mine = job ? of(job) : [], rest = MANUAL_JOBS.filter(j=> j!==job);
+  return box(job, mine, true, 'ตำแหน่งของฉัน') + box('เรื่องที่ทุกคนต้องรู้', all, !mine.length && !!job, 'ใช้เหมือนกันทั้งบริษัท')
+    + `<div class="mncat" style="margin-top:20px;">${job?'ตำแหน่งอื่น':'เลือกตามตำแหน่ง'}</div>` + rest.map(j=> box(j, of(j), false)).join('');
+}
+function openStaffManual(){
+  openInfoOverlay('คู่มือการใช้งาน', `<input id="mnFind" type="search" placeholder="ค้นหา เช่น ค่ามือ ใบลา เบิกของ" aria-label="ค้นหาคู่มือ" value="${docEsc(manualFind)}"><div id="mnList">${manualListHTML()}</div>`, 'manual');
+  document.getElementById('mnFind').oninput = e=>{ manualFind = e.target.value; document.getElementById('mnList').innerHTML = manualListHTML(); };
+  document.getElementById('mnList').onclick = e=>{ const b = e.target.closest('[data-mnk]'); if(b) openManualTopic([b.dataset.mnk]); };
+}
+function openManualTopic(ks){
+  const l = ks.map(k=> STAFF_MANUAL.find(s=> s.k===k)).filter(Boolean); if(!l.length){ openStaffManual(); return; }
+  const url = `${location.origin}${location.pathname}?manual=${l[0].k}`;
+  openInfoOverlay(l.length>1 ? MANUAL_CAT.find(c=> c[0]===l[0].c)[1] : 'คู่มือการใช้งาน',
+    (l.length>1 ? `<div style="display:flex;gap:8px;flex-wrap:wrap;">${l.map((s,i)=>`<button type="button" class="btn ghost sm" data-mnjump="${i}">${docEsc(s.t.split(':')[0])}</button>`).join('')}</div>` : '')
+    + l.map((s,i)=> `<div class="card" id="mnTopic${i}" style="margin-top:10px;"><div style="font-weight:700;">${docEsc(s.t)}</div>${s.for.includes(MANUAL_ALL)?'':`<div class="hint">สำหรับ ${docEsc(s.for.join(', '))}</div>`}<ol style="margin:6px 0 0;padding-left:1.2em;font-size:14px;">${s.steps.map(x=>`<li style="margin:3px 0;">${docEsc(x)}</li>`).join('')}</ol>${(s.img||[]).map(([f,c])=> `<figure style="margin:10px 0 0;"><img src="manual/${f}" alt="" loading="lazy" style="width:100%;max-width:390px;display:block;margin:0 auto;border:1px solid var(--border);border-radius:12px;"><figcaption class="hint" style="text-align:center;margin-top:4px;">${docEsc(c)}</figcaption></figure>`).join('')}</div>`).join('')
+    + '<button type="button" class="btn ghost sm" id="mnCopy" style="margin-top:12px;">คัดลอกลิงก์เรื่องนี้</button>', 'manual-topic');
+  document.querySelector('#docsOverlay .modal').scrollTop = 0;
+  document.querySelectorAll('[data-mnjump]').forEach(b=> b.onclick = ()=> document.getElementById('mnTopic'+b.dataset.mnjump).scrollIntoView({ behavior:'smooth', block:'start' }));
+  document.getElementById('mnCopy').onclick = async e=>{ try{ await navigator.clipboard.writeText(url); e.target.textContent = 'คัดลอกแล้ว'; }catch(err){ prompt('คัดลอกลิงก์นี้', url); } };
+}
+// เปิดจากลิงก์ ?manual=fee
+function openManualFromLink(){
+  const k = new URLSearchParams(location.search).get('manual'); if(k===null) return;
+  history.replaceState(null, '', location.pathname);
+  openManualTopic(Object.hasOwn(MANUAL_LINK, k) ? MANUAL_LINK[k] : [k]);
 }
 function openMyWelfare(){
   const emp = currentEmployee(); if(!emp) return;
@@ -11892,6 +11927,7 @@ async function captureEnrollment(fromAdmin){
   }catch(e){ document.getElementById('camStatusText').textContent = 'เกิดข้อผิดพลาด กรุณาลองใหม่'; }
 }
 
+openManualFromLink();
 // ================= INIT =================
 (async function init(){
   await loadDB();
