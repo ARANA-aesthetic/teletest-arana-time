@@ -5305,13 +5305,13 @@ function stockTblHTML(color, hdr, rows, bg){
   const tr = rows.map(r=> r.head ? `<tr class="brh"><td colspan="${hdr.length}">${r.head}</td></tr>` : `<tr${r.attr||''}>` + r.cells.map((c,i)=> `<td${i?' class="r"':''}>${c}</td>`).join('') + '</tr>').join('');
   return `<table class="sttbl"><tr style="background:${bg||color};">${th}</tr>${tr}</table>`;
 }
-// boxes: [{id, title, col:'out'|..., hdr:[...], rows:[{cells:[...], attr}]}] · ว่าง = ไม่แสดงกล่อง (ยกเว้น showEmpty)
+// boxes: [{id, title, col:'out'|..., hdr:[...], rows:[{cells:[...], attr}]}] · ว่าง = ไม่แสดงกล่อง (ยกเว้น showEmpty) · fold = หุบไว้ก่อนแม้หน้านั้นเปิดทุกกล่อง (ออม 25/12/2569)
 function stockBarsHTML(key, boxes, alwaysOpen){
   return boxes.filter(b=> b.rows.length || b.showEmpty).map(b=>{
     const [fg, bg] = STK_COL[b.col] || STK_COL.ok;
-    const k = key + ':' + b.id, open = alwaysOpen || !!STK_OPEN[k];
+    const k = key + ':' + b.id, fix = alwaysOpen && !b.fold, open = fix || !!STK_OPEN[k];
     const tbl = b.rows.length ? stockTblHTML(fg, b.hdr, stockZoned(b.rows), bg) : '<div class="hint" style="padding:6px 10px;">-</div>';
-    if(alwaysOpen) return `<div class="stbar" style="color:${fg};background:${bg};border-color:${fg}33;border-radius:10px 10px 0 0;cursor:default;">${b.title} (${b.rows.filter(x=> !x.head).length})</div>${tbl}`;
+    if(fix) return `<div class="stbar" style="color:${fg};background:${bg};border-color:${fg}33;border-radius:10px 10px 0 0;cursor:default;">${b.title} (${b.rows.filter(x=> !x.head).length})</div>${tbl}`;
     return `<div class="stbar" data-stbar="${k}" style="color:${fg};background:${bg};border-color:${fg}33;${open?'border-radius:10px 10px 0 0;':''}">${b.title} (${b.rows.filter(x=> !x.head).length})<span class="tg">${open?'ย่อ ▲':'ดู ▼'}</span></div><div data-stbody="${k}"${open?'':' class="hidden"'}>${tbl}</div>`;
   }).join('');
 }
@@ -5540,6 +5540,7 @@ async function openStockBranchView(branch, group, q){
   const chk = group === 'sale' ? '<div class="hint">น้ำหอมและครีมที่ขาย แสดงยอดคงเหลืออย่างเดียว</div>' : r.check ? `<div class="hint">เช็กแล้วโดย ${docEsc(r.check.by||'-')} ${new Date(r.check.submitted_at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น. · ไม่ตรง ${r.check.mismatch_count||0}</div>` : `<div class="hint" style="color:#B45309;">${group==='supplies'?'เดือนนี้':'วันนี้'}ยังไม่ได้เช็ก</div>`;
   const hdr = ['รายการ','เหลือ'];
   let find = q || '';
+  STK_OPEN['bv:none'] = STK_OPEN['bv:none2'] = false;
   body.innerHTML = `${stockFindBox(find)}<div data-strest><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">${tabs}</div>${chk}`
     + stockBarsHTML('bv', [
       { id:'ok', title: group === 'supplies' ? 'มีของ' : 'ขายได้', col:'ok', hdr, rows: sp.ok, showEmpty: true },
@@ -5548,9 +5549,10 @@ async function openStockBranchView(branch, group, q){
       expB[1],
       ...(group === 'supplies' ? [] : [{ id:'out', title:'หมด · ห้ามขาย', col:'out', hdr, rows: sp.out, showEmpty: true }]),
       { id:'out2', title: group === 'supplies' ? 'หมด' : 'หมด (ของใช้ทำทรีตเมนต์)', col:'low', hdr, rows: sp.out2 },
-      { id:'none', title:'สาขานี้ไม่เคยมีของ (หลัง 1/10/2026)', col:'none', hdr, rows: sp.none },
-      { id:'none2', title: group === 'supplies' ? 'สาขานี้ไม่เคยมีของ (หลัง 1/10/2026)' : 'ของใช้ที่ไม่เคยมี (หลัง 1/10/2026)', col:'none', hdr, rows: sp.none2 },
+      { id:'none', title:'สาขานี้ไม่เคยมีของ (หลัง 1/10/2026)', col:'none', hdr, rows: sp.none, fold: true },
+      { id:'none2', title: group === 'supplies' ? 'สาขานี้ไม่เคยมีของ (หลัง 1/10/2026)' : 'ของใช้ที่ไม่เคยมี (หลัง 1/10/2026)', col:'none', hdr, rows: sp.none2, fold: true },
     ], true).replace(/<div class="stbar"/g, '<div style="height:8px;"></div><div class="stbar"') + '</div>';
+  wireStockBars(body);
   body.querySelectorAll('[data-svg]').forEach(b=> b.onclick = ()=> openStockBranchView(branch, b.dataset.svg, find));
   wireStockFind(body, [{ branch, items: stockAllItems((every && every.ok) ? every : r), exp: ((al && al.ok && al.expiry) || []).filter(x=> x.branch === branch) }], false, v=> { find = v; });
 }
