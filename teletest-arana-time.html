@@ -5944,15 +5944,14 @@ function mvRender(){
 function mvMenu(){
   const s = mv, i = s.info; mvHead('รับเข้า/เบิกใช้', false);
   const back = (i.today||[]).filter(r=> r.status==='returned');
-  const mine = (i.today||[]).filter(mvLive), wait = mine.filter(r=> !r.shared_at);
-  const count = a=> a.reduce((n,r)=> n + (r.lines||[]).length, 0);
+  const mine = (i.today||[]).filter(mvLive);
   const big = (k, t, sub, n, hot)=> `<button type="button" class="mvbig${hot?' hot':''}" data-mvgo="${k}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MV_ICON[k]}</svg><span><b>${t}</b><small>${sub}</small></span>${n?`<i>${n}</i>`:''}</button>`;
   mvBody().innerHTML = `<label style="margin-top:0;">สาขา</label><select id="mvBranch"><option value="">— เลือกสาขา —</option>${(i.branches||[]).map(b=>`<option ${b===i.branch?'selected':''}>${docEsc(b)}</option>`).join('')}</select>
     ${s.msg?`<div class="msg err" role="alert">${docEsc(s.msg)}</div>`:''}
     ${s.okMsg?`<div class="hint" role="status" style="margin-top:10px;color:#15803D;font-weight:700;">${docEsc(s.okMsg)}</div>`:''}${back.map(r=>`<div class="mvc" style="border-color:#1D4ED8;margin-top:12px;"><b>บัญชีส่งกลับให้แก้</b><div style="margin-top:4px;">${MV_KIND[r.kind]} ${(r.lines||[]).length} รายการ · ${docEsc(r.by||'-')} ส่ง ${mvBE(new Date(r.at).toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}))}</div><div class="mvwarn mvacc" style="margin:8px 0 10px;"><b>หมายเหตุจากบัญชี</b>${docEsc(r.review_note||'-')}</div><button type="button" class="btn" style="width:100%;min-height:46px;" data-mvfix="${r.id}">แก้แล้วส่งใหม่</button></div>`).join('')}
     ${i.branch?`<div class="mvgh" style="color:#166534;">ของเข้า</div>${big('receive','รับของเข้า','ของจากผู้ขาย หรือพัสดุออนไลน์')}${big('transfer_in','รับโอนข้ามสาขา',(i.incoming||[]).length?'ของที่สาขาอื่นส่งมา รอรับอยู่':'ตอนนี้ไม่มีของรอรับ',(i.incoming||[]).length)}
     <div class="mvgh" style="color:#9A3412;">ของออก</div>${big('transfer_out','โอนออกข้ามสาขา','ส่งของออกจากสาขานี้')}${big('issue','เบิกใช้ทั่วไป','ของใช้ในสาขา ไม่ใช่ของที่ใช้กับลูกค้า')}
-    <div class="mvgh" style="color:#6b6470;">ดูและสรุป</div>${big('photos','รูปที่ส่งแล้ว','รูปรับ เบิก โอน ของสาขาตัวเอง')}${big('ledger','ความเคลื่อนไหวที่พนักงานส่ง','ใช้ไล่ดูตอนนับของแล้วขาดหรือเกิน')}${big('day','สรุปส่งกลุ่มก่อนกลับบ้าน',mine.length?(wait.length?`วันนี้ ${count(mine)} รายการ ยังไม่ได้ส่ง ${count(wait)}`:`ส่งแล้วโดย ${docEsc(mine[mine.length-1].shared_by||'-')}`):'วันนี้ยังไม่มีรายการ',0,wait.length>0)}
+    <div class="mvgh" style="color:#6b6470;">ดูและสรุป</div>${big('photos','รูปที่ส่งแล้ว','รูปรับ เบิก โอน ของสาขาตัวเอง')}${big('ledger','ความเคลื่อนไหวที่พนักงานส่ง','ใช้ไล่ดูตอนนับของแล้วขาดหรือเกิน')}${big('day','สรุปเบิกตาม OPD ก่อนกลับบ้าน',(i.opd_use||[]).length?MV_OPD.filter(x=> mvOpdItems(x[0]).length).map(([g,t])=>{ const st = (i.opd_shares||{})[g]; return st && !st.changed ? `${t} ส่งแล้ว` : `${t} ยังไม่ส่ง`; }).join(' · '):'วันนี้ยังไม่มีรายการ',0,MV_OPD.some(([g])=> mvOpdItems(g).length && !((i.opd_shares||{})[g] && !i.opd_shares[g].changed)))}
     ${mine.length||(i.today||[]).length?`<div class="mvgh" style="color:#6b6470;">วันนี้ของสาขานี้</div>`+(i.today||[]).slice().reverse().map(r=>`<div class="docrow" style="cursor:default;"><div class="t">${MV_KIND[r.kind]}${r.to_branch?' > '+docEsc(r.to_branch):''}${r.from_branch?' จาก'+docEsc(r.from_branch):''} · ${(r.lines||[]).length} รายการ<span class="st ${r.status==='pending'?'p':r.status==='received'?'s':'r'}">${r.status==='pending'?'รอบัญชีตรวจ':r.status==='received'?'บัญชียืนยันแล้ว':r.status==='returned'?'ส่งกลับให้แก้':'ไม่รับ'}</span></div><div class="m">${docEsc(r.by||'-')} · ${mvHm(r.at)} น.</div>${r.review_note||r.fix_note?`<div class="mvwarn mvacc" style="margin:7px 0 0;"><b>${r.status==='pending'?'บัญชีเคยให้แก้ (แก้แล้วส่งใหม่)':'หมายเหตุจากบัญชี'}</b>${docEsc(r.review_note||r.fix_note)}</div>`:''}</div>`).join(''):''}`:'<div class="hint" style="margin-top:10px;">เลือกสาขาก่อน</div>'}`;
   document.getElementById('mvBranch').onchange = e=> openRecv(e.target.value);
   mvBody().querySelectorAll('[data-mvgo]').forEach(b=> b.onclick = ()=> mvStart(b.dataset.mvgo));
@@ -5964,7 +5963,7 @@ const mvLive = r => r.status!=='rejected' && r.status!=='returned';
 function mvFixOpen(id){
   const r = (mv.info.today||[]).find(x=> x.id===id); if(!r) return;
   mv.view = 'fix'; mv.fix = { id, kind:r.kind, why:r.review_note||'', note:r.note||'', note0:r.note||'', by:r.by||'', to_branch:r.to_branch||'', from_branch:r.from_branch||'', msg:'', lines:(r.lines||[]).map(l=> ({ id:l.id, item:l.item||null, name:l.name, unit:l.unit||'', qty:mvNum(l.qty), sent:l.qty_sent, lot:l.lot||'', exp:l.exp||'', no_lot:!!l.no_lot })) };
-  mv.fix.lines.forEach(l=>{ l.was = { item:l.item, name:l.name, qty:l.qty, lot:l.lot, exp:l.exp, no_lot:l.no_lot }; });
+  mv.fix.lines.forEach(l=>{ l.was = { item:l.item, name:l.name, qty:l.qty, unit:l.unit, lot:l.lot, exp:l.exp, no_lot:l.no_lot }; });
   mvRender();
 }
 function mvFix(){
@@ -6001,9 +6000,15 @@ function mvFixDiff(f){
 }
 // ข้อความแชร์เข้ากลุ่มไลน์หลังส่งใบที่แก้ (ออม 25/12/2569)
 function mvFixText(){
-  const s = mv, f = s.fix, d = mvFixDiff(f), live = f.lines.filter(l=> !l.remove);
-  const place = f.kind==='transfer_out' ? `สาขา${s.info.branch} > สาขา${f.to_branch}` : f.kind==='transfer_in' ? `สาขา${f.from_branch} > สาขา${s.info.branch}` : `สาขา${s.info.branch}`;
-  return `แก้ไขแล้ว: ${MV_KIND[f.kind]}\n${place}  ${mvBE(s.info.date)}  ${mvHm(f.at)} น.\nโดย ${s.info.name}\n\nบัญชีให้แก้: ${f.why||'-'}\n\n${d.length?`ที่แก้\n${d.join('\n')}`:'ไม่ได้แก้รายการ'}${f.note.trim() && f.note.trim()!==f.note0.trim()?`\nหมายเหตุ: ${f.note.trim()}`:''}\n\nรายการหลังแก้\n${live.map((l,k)=> `${k+1}. ${l.name}  ${mvNum(l.qty)} ${l.unit}`.trimEnd()).join('\n')}\n\nรวม ${live.length} รายการ  รอบัญชีตรวจอีกครั้ง`;
+  const s = mv, f = s.fix, live = f.lines.filter(l=> !l.remove), gone = f.lines.filter(l=> l.remove), note = f.note.trim();
+  const row = (l,k)=>{ const w = l.was, a = [`${k+1}. ${l.name}`, `${mvNum(l.qty)} ${l.unit||''}`.trimEnd()];
+    if(l.item!==w.item) a.push(`(เดิม ${w.name} ${mvNum(w.qty)}${w.unit?' '+w.unit:''})`); else if(Number(l.qty)!==Number(w.qty)) a.push(`(เดิม ${mvNum(w.qty)}${w.unit?' '+w.unit:''})`);
+    if(f.kind==='receive' && (l.lot!==w.lot || l.exp!==w.exp || l.no_lot!==w.no_lot)) a.push('(แก้ Lot / วันหมดอายุ)'); if(l.front || l.back) a.push('(ถ่ายรูปใหม่)');
+    return a.join('\n    '); };
+  return mvMsg([`แก้ไขแล้ว: ${MV_KIND[f.kind]}`, f.kind==='transfer_out' ? `${s.info.branch} > ${f.to_branch}` : f.kind==='transfer_in' ? `${f.from_branch} > ${s.info.branch}` : `สาขา${s.info.branch}`, `${mvBE(s.info.date)} เวลา ${mvHm(f.at)} น.`],
+    ['บัญชีให้แก้', f.why||'-'],
+    [mvFixDiff(f).length ? 'แก้เป็น' : 'รายการ (ไม่ได้แก้)', ...live.map(row), ...gone.map(l=> `ลบออก: ${l.was.name}`), ...(note && note!==f.note0.trim() ? [`หมายเหตุ: ${note}`] : [])],
+    [`รวม ${live.length} รายการ`, 'รอบัญชีตรวจอีกครั้ง', `ผู้ส่ง: ${s.info.name}`]);
 }
 function mvRefixed(){
   const s = mv, t = mvFixText(); mvHead('ส่งให้บัญชีตรวจอีกครั้งแล้ว', false);
@@ -6203,12 +6208,20 @@ async function mvSend(){
 }
 const MV_APP = 'https://arana-aesthetic.github.io/teletest-arana-time/teletest-arana-time.html';
 const mvPhotoLink = d => `${MV_APP}?photos=${d}`;
+// ข้อความไลน์ทุกแบบ: แต่ละส่วนคั่นด้วยเส้น ชื่อของกับจำนวนคนละบรรทัด (ออม 25/12/2569)
+const mvMsg = (...parts)=> parts.filter(p=> p && p.length).map(p=> p.join('\n')).join('\n──────────\n');
 function mvOneText(){
   const s = mv, d = s.info.date;
   const top = { receive:'รับของเข้า', issue:'เบิกใช้ทั่วไป', transfer_out:'โอนของไปสาขาอื่น', transfer_in:'รับโอนข้ามสาขา' }[s.kind];
-  const place = s.kind==='transfer_out' ? `สาขา${s.info.branch} > สาขา${s.to}` : s.kind==='transfer_in' ? `สาขา${String(s.inc.from).replace(/^สาขา\s*/,'')} > สาขา${s.info.branch}` : `สาขา${s.info.branch}`;
-  const rows = s.lines.map((L,k)=>{ const q = Number(L.qty), t = Number(L.sent); return `${k+1}. ${mvLineName(L)}  ` + (s.kind==='transfer_in' ? `ส่งมา ${mvNum(t)}  ได้รับ ${mvNum(q)}${q<t?`  ** ขาด ${mvNum(Math.round((t-q)*1000)/1000)}`:q>t?`  ** เกิน ${mvNum(Math.round((q-t)*1000)/1000)}`:''}` : `${mvNum(q)} ${mvLineUnit(L)}`) + (s.kind==='receive' && !L.pick ? '\n    ** ของใหม่ ไม่พบใบสั่งซื้อ ใครสั่งแจ้งบัญชีด้วยค่ะ' : ''); }).join('\n');
-  return `${top}\n${place}  ${mvBE(d)}  ${mvHm(s.at)} น.\nโดย ${s.info.name}${mvLate()?`\nลงย้อนหลังของวันที่ ${mvBE(s.date)}: ${s.late}`:''}\n\n${rows}\n\nรวม ${s.lines.length} รายการ  รอบัญชีตรวจ${s.kind==='transfer_out'?`\nสาขา${s.to} ได้รับของแล้วกดรับในแอปด้วยค่ะ`:''}\nดูรูป: ${mvPhotoLink(d)}  (ต้องเข้าระบบ)`;
+  const place = s.kind==='transfer_out' ? `${s.info.branch} > ${s.to}` : s.kind==='transfer_in' ? `${String(s.inc.from).replace(/^สาขา\s*/,'')} > ${s.info.branch}` : `สาขา${s.info.branch}`;
+  const rows = s.lines.map((L,k)=>{ const q = Number(L.qty), t = Number(L.sent), a = [`${k+1}. ${mvLineName(L)}`];
+    if(s.kind==='transfer_in'){ a.push(`ส่งมา ${mvNum(t)} ได้รับ ${mvNum(q)}`); if(q<t) a.push(`** ขาด ${mvNum(Math.round((t-q)*1000)/1000)}`); if(q>t) a.push(`** เกิน ${mvNum(Math.round((q-t)*1000)/1000)}`); }
+    else a.push(`${mvNum(q)} ${mvLineUnit(L)}`.trimEnd());
+    if(s.kind==='receive' && !L.pick) a.push('** ของใหม่ ไม่พบใบสั่งซื้อ', 'ใครสั่ง แจ้งบัญชีด้วยค่ะ');
+    return a.join('\n    '); });
+  const note = String(s.note||'').trim();
+  return mvMsg([top, place, `${mvBE(d)} เวลา ${mvHm(s.at)} น.`, ...(mvLate() ? [`ลงย้อนหลังของวันที่ ${mvBE(s.date)}`, `เหตุผล: ${s.late}`] : [])], rows,
+    [...(note ? [`หมายเหตุ: ${note}`] : []), `รวม ${s.lines.length} รายการ`, 'รอบัญชีตรวจ', `ผู้ส่ง: ${s.info.name}`, ...(s.kind==='transfer_out' ? ['', `สาขา${s.to} ได้รับของแล้ว`, 'กดรับในแอปด้วยค่ะ'] : []), '', 'ดูรูป (ต้องเข้าระบบ)', mvPhotoLink(d)]);
 }
 function mvShareHtml(text, id){ return `<pre class="mvmsg">${docEsc(text)}</pre><button type="button" class="btn" style="width:100%;background:#06A94A;min-height:48px;" data-mvline="${id}">แชร์เข้ากลุ่มไลน์</button><button type="button" class="btn ghost" style="width:100%;margin-top:8px;" data-mvcopy="${id}">คัดลอกข้อความ</button>`; }
 function mvBindShare(texts, onShare){
@@ -6217,32 +6230,27 @@ function mvBindShare(texts, onShare){
 }
 function mvSent(){
   mvHead('ส่งให้บัญชีแล้ว', false); const t = mvOneText();
-  mvBody().innerHTML = `<div class="hint" style="color:#15803D;font-weight:700;">${MV_KIND[mv.kind]} ${mv.lines.length} รายการ · รอบัญชีตรวจ</div>${mvShareHtml(t,'one')}<button type="button" class="btn ghost" style="width:100%;margin-top:8px;" id="mvHome">ไม่แชร์ กลับหน้ารับเข้า/เบิกใช้</button><div class="hint" style="margin-top:10px;">ตอนเย็นส่งสรุปทั้งวันรวมทีเดียวได้ที่ "สรุปส่งกลุ่มก่อนกลับบ้าน"</div>`;
+  mvBody().innerHTML = `<div class="hint" style="color:#15803D;font-weight:700;">${MV_KIND[mv.kind]} ${mv.lines.length} รายการ · รอบัญชีตรวจ</div>${mvShareHtml(t,'one')}<button type="button" class="btn ghost" style="width:100%;margin-top:8px;" id="mvHome">ไม่แชร์ กลับหน้ารับเข้า/เบิกใช้</button>`;
   mvBindShare({ one:t }); document.getElementById('mvHome').onclick = ()=> openRecv(mv.info.branch);
 }
-function mvDayText(){
-  const i = mv.info, all = (i.today||[]).filter(mvLive), sent = all.filter(r=> r.shared_at), fresh = all.filter(r=> !r.shared_at);
-  const count = a=> a.reduce((n,r)=> n + r.lines.length, 0), now = mvHm(new Date().toISOString());
-  const foot = `ผู้ส่งสรุป: ${i.name}  ${now} น.`, head = x=> `สรุปเบิก/รับของ ประจำวัน${x}\nสาขา${i.branch}  ${mvBE(i.date)}\n\n`;
-  if(!all.length) return head('') + `วันนี้ไม่มีรายการเบิก รับของ หรือโอน\n\n${foot}`;
-  const fix = sent.length && fresh.length, use = fix ? fresh : all, people = [];
-  use.forEach(r=>{ const id = r.who || r.by; let p = people.find(x=> x.id===id); if(!p) people.push(p = { id, by:r.by||'-', g:[] }); const t = r.kind==='transfer_out' ? `โอนไป${r.to_branch}` : r.kind==='transfer_in' ? `รับโอนจาก${r.from_branch}` : MV_KIND[r.kind]; let g = p.g.find(x=> x.t===t); if(!g) p.g.push(g = { t, l:[] }); g.l.push(...(r.doc_date && r.doc_date < i.date ? r.lines.map(l=> ({ ...l, back:r.doc_date })) : r.lines)); });
-  const line = l=>{ const d = l.qty_sent==null ? 0 : Math.round((Number(l.qty_sent)-Number(l.qty))*1000)/1000; return `- ${l.name}  ${mvNum(l.qty)} ${l.unit||''}`.trimEnd() + (l.back?`  (ลงย้อนหลังของวันที่ ${mvBE(l.back)})`:'') + (l.is_new?'\n    ** ของใหม่ รอบัญชีเทียบกับระบบ':'') + (d>0?`\n    ** ขาด ${mvNum(d)}`:d<0?`\n    ** เกิน ${mvNum(-d)}`:''); };
-  return head(fix?' (ฉบับแก้ไข)':'') + (fix?`เพิ่มหลังส่งสรุปรอบแรก ${count(fresh)} รายการ\n\n`:'') + people.map(p=> `${p.by}\n` + p.g.map(g=> `${g.t}\n${g.l.map(line).join('\n')}`).join('\n')).join('\n\n')
-    + `\n\n${fix?`รวมทั้งวัน ${count(all)} รายการ`:`รวม ${people.length} คน ${count(all)} รายการ`}\nดูรูปวันนี้: ${mvPhotoLink(i.date)}  (ต้องเข้าระบบ)\n${foot}`;
-}
-function mvOpdText(){
-  const i = mv.info, u = i.opd_use||[];
-  const sec = (g,t)=>{ const a = u.filter(x=> x.grp===g); return a.length ? `[ ${t} ] ${a.length} รายการ\n${a.map(x=> `- ${x.name}  ${mvNum(x.qty)} ${x.unit||''}`.trimEnd()).join('\n')}\n\n` : ''; };
-  return `สรุปเบิกตาม OPD ประจำวัน\nสาขา${i.branch}  ${mvBE(i.date)}\n\n` + (sec('drug','ยา')+sec('device','อุปกรณ์แพทย์')+sec('treatment','ของทรีทเมนท์') || 'วันนี้ยังไม่มีรายการเบิกตาม OPD\n\n') + `ข้อมูลจากระบบ ERP ณ ${mvHm(new Date().toISOString())} น.\nผู้ส่งสรุป: ${i.name}`;
+// สรุปเบิกตาม OPD วันละ 2 ชุดต่อสาขา: ผู้ช่วยแพทย์ 1 ครั้ง ทรีทเม้นท์ 1 ครั้ง · ของใช้ทั่วไปแชร์ตอนส่งแต่ละใบแล้ว (ออม 25/12/2569 · ERP 00521)
+const MV_OPD = [['med','ผู้ช่วยแพทย์','ยา และอุปกรณ์แพทย์'],['treat','ทรีทเม้นท์','ของทรีทเมนท์']];
+const mvOpdItems = g=> (mv.info.opd_use||[]).filter(x=> (x.grp==='treatment')===(g==='treat'));
+function mvOpdText(g){
+  const i = mv.info, u = mvOpdItems(g), st = (i.opd_shares||{})[g];
+  const sec = (k,t)=>{ const a = u.filter(x=> x.grp===k); return a.length ? [t, ...a.map((x,n)=> `${n+1}. ${x.name}\n    ${mvNum(x.qty)} ${x.unit||''}`.trimEnd())] : null; };
+  return mvMsg([`สรุปเบิกตาม OPD${st && st.changed?' (ฉบับแก้ไข)':''}`, MV_OPD.find(x=> x[0]===g)[1], `สาขา${i.branch}`, mvBE(i.date)], sec('drug','ยา'), sec('device','อุปกรณ์แพทย์'), sec('treatment','ของทรีทเมนท์'),
+    [`รวม ${u.length} รายการ`, `ผู้ส่ง: ${i.name} ${mvHm(new Date().toISOString())} น.`]);
 }
 function mvDay(){
-  const i = mv.info; mvHead(`สรุปวันนี้ · สาขา${i.branch}`, true);
-  const all = (i.today||[]).filter(mvLive), last = all.filter(r=> r.shared_at).pop(), left = all.filter(r=> !r.shared_at);
-  const texts = { day:mvDayText(), opd:mvOpdText() };
-  mvBody().innerHTML = `<div class="mvc"><b>1. เบิก / รับ / โอน</b><div class="hint" style="margin:4px 0 8px;">${last?`ส่งแล้วโดย ${docEsc(last.shared_by||'-')} ${mvHm(last.shared_at)} น.${left.length?' · มีรายการเพิ่มที่ยังไม่ได้ส่ง':' · ไม่ต้องส่งซ้ำ'}`:'ส่งวันละ 1 ครั้ง คนเดียวกดแทนทั้งสาขา'}</div>${mvShareHtml(texts.day,'day')}</div>
-    <div class="mvc"><b>2. เบิกตาม OPD</b><div class="hint" style="margin:4px 0 8px;">${i.opd_shared?`ส่งแล้วโดย ${docEsc(i.opd_shared.by||'-')} ${mvHm(i.opd_shared.at)} น. · ไม่ต้องส่งซ้ำ`:'ส่งวันละ 1 ครั้ง คนเดียวกดแทนทั้งสาขา'}</div>${mvShareHtml(texts.opd,'opd')}</div>`;
-  mvBindShare(texts, async id=>{ if(id==='opd'){ if(!i.opd_shared){ const o = await portalRpc('portal_stock_opd_shared', { p_token:getStaffToken(), p_branch:i.branch }); if(o && o.ok) i.opd_shared = { by:i.name, at:new Date().toISOString() }; } return; } if(id!=='day' || !left.length) return; const r = await portalRpc('portal_stock_move_shared', { p_token:getStaffToken(), p_ids:left.map(x=> x.id) }); if(r && r.ok) left.splice(0).forEach(x=>{ x.shared_at = new Date().toISOString(); x.shared_by = i.name; }); });
+  const i = mv.info; mvHead(`สรุปเบิกตาม OPD · สาขา${i.branch}`, true);
+  const texts = { med:mvOpdText('med'), treat:mvOpdText('treat') };
+  mvBody().innerHTML = `<div class="hint">ส่งวันละ 1 ครั้งต่อชุด ตัวแทนของสาขาคนเดียวกดแทนได้</div>` + MV_OPD.map(([g,t,sub])=>{ const n = mvOpdItems(g).length, st = (i.opd_shares||{})[g], done = st && !st.changed;
+    return `<div class="mvc"><b>${t}</b><div class="hint" style="margin:2px 0 8px;">${sub}${n?` · ${n} รายการ`:''}</div>${!n ? '<div class="hint" style="margin:0;">วันนี้ยังไม่มีรายการเบิกตาม OPD</div>'
+      : done ? `<button type="button" class="btn ghost" style="width:100%;min-height:48px;color:#15803D;border-color:#15803D;" disabled>ส่งแล้ว โดย ${docEsc(st.by||'-')} ${mvHm(st.at)} น.</button>`
+      : (st?`<div class="mvwarn" style="margin:0 0 8px;">${docEsc(st.by||'-')} ส่งไปแล้ว ${mvHm(st.at)} น. แต่มีรายการเปลี่ยน ส่งฉบับแก้ไขอีกครั้ง</div>`:'')+mvShareHtml(texts[g],g)}</div>`; }).join('') + (mv.msg?`<div class="msg err" role="alert">${docEsc(mv.msg)}</div>`:'');
+  mvBindShare(texts, async g=>{ const s = mv, o = await portalRpc('portal_stock_opd_shared', { p_token:getStaffToken(), p_branch:i.branch, p_grp:g }); if(mv!==s) return;
+    if(o && o.ok){ i.opd_shares = o.shares||{}; s.msg = ''; } else s.msg = 'แชร์แล้ว แต่ระบบบันทึกว่า "ส่งแล้ว" ไม่สำเร็จ ลองกดอีกครั้ง'; if(s.view==='day') mvRender(); });
 }
 /* ความเคลื่อนไหวที่พนักงานส่ง (ออม 24/12/2569 · ERP 00508)
    พนักงานขอดู → บัญชีอนุมัติใน ERP → ดูได้ตามจำนวนชั่วโมงที่บัญชีให้ นับจากกดเปิดดู เฉพาะสาขาตัวเอง ตั้งแต่ 24/12/2569 · ผู้บริหาร ผู้จัดการเขต บัญชี ดูได้เลย
@@ -6480,7 +6488,7 @@ const STAFF_MANUAL = [
     'หาเร็ว: พิมพ์ชื่อบางส่วนในช่องค้นหา ภาษาไทยหรืออังกฤษก็ได้ ระบบบอกยอดเหลือและป้ายว่า ขายได้ / ใกล้หมด / หมด / ใกล้หมดอายุ',
     'ใกล้หมดอายุ: หยิบตัวที่ใกล้หมดอายุไปใช้ก่อน · ตัวที่อยู่ในกล่อง "หมดอายุแล้ว" ห้ามใช้ แจ้งบัญชี',
     'ตัวที่มีป้าย "รอตรวจ" = บัญชียังตรวจส่วนต่างไม่เสร็จ ถามผู้ช่วยแพทย์ก่อนขาย'] },
-  { t:'รับของเข้า', img:[['guide-move-1.png','ปุ่มรับเข้า/เบิกใช้: ① รับของเข้า ② รับโอน ③ โอนออก ④ เบิกใช้ทั่วไป ⑤ สรุปส่งกลุ่มก่อนกลับบ้าน'],['guide-move-2.png','① รูปด้านหน้า ② ชื่อที่ AI อ่านได้ถูกแล้ว กดใช่ ③ ไม่ใช่ กดค้นหาเอง ④ วันที่ ปกติคือวันนี้'],['guide-move-3.png','① รูปด้านหลังให้เห็น Lot ② ตรวจเลข Lot ③ จำนวน ④ รายการต่อไป ⑤ ตรวจข้อมูลก่อนส่ง'],['guide-move-4.png','① แก้ไข ② ยืนยันส่งบัญชี']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
+  { t:'รับของเข้า', img:[['guide-move-1.png','ปุ่มรับเข้า/เบิกใช้: ① รับของเข้า ② รับโอน ③ โอนออก ④ เบิกใช้ทั่วไป ⑤ สรุปเบิกตาม OPD ก่อนกลับบ้าน'],['guide-move-2.png','① รูปด้านหน้า ② ชื่อที่ AI อ่านได้ถูกแล้ว กดใช่ ③ ไม่ใช่ กดค้นหาเอง ④ วันที่ ปกติคือวันนี้'],['guide-move-3.png','① รูปด้านหลังให้เห็น Lot ② ตรวจเลข Lot ③ จำนวน ④ รายการต่อไป ⑤ ตรวจข้อมูลก่อนส่ง'],['guide-move-4.png','① แก้ไข ② ยืนยันส่งบัญชี']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
     'หน้าแรกกด "รับเข้า/เบิกใช้" › "รับของเข้า" › ถ่ายรูปด้านหน้า แล้วเลือกชื่อสินค้า',
     'ถ่ายด้านหลังให้เห็น Lot และวันหมดอายุ ตรวจตัวเลขให้ตรงกับของจริง แล้วใส่จำนวน · ของใช้ทั่วไปถ่ายด้านหน้าอย่างเดียว',
     'วันที่: ระบบใส่วันนี้ให้ · ลืมลงของวันก่อน แตะช่องวันที่เปลี่ยนเป็นวันที่รับของจริง แล้วบอกเหตุผล (ใช้ได้ทั้งรับ โอน และเบิก)',
@@ -6496,11 +6504,13 @@ const STAFF_MANUAL = [
     'ถ่ายรูป ใส่จำนวนและเหตุผล ตรวจแล้วกดยืนยัน',
     'AI หาชื่อไม่เจอ: พิมพ์ค้นหาในระบบก่อน ไม่มีจริง ๆ ค่อยกด "ไม่มีในรายการ พิมพ์ชื่อเอง" แล้วบัญชีจะเทียบกับระบบให้'] },
   { t:'บัญชีส่งใบกลับให้แก้', img:[['guide-move-9.png','① เปลี่ยนสินค้า ② จำนวน ③ หมายเหตุถึงบัญชี ④ ส่งให้บัญชีตรวจอีกครั้ง']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
-    'ใบที่บัญชีส่งกลับจะขึ้นในหน้า "รับเข้า/เบิกใช้" ของคนที่ส่งใบนั้น พร้อมเหตุผล',
-    'แก้สินค้าหรือจำนวนในใบเดิม แล้วส่งใหม่ ไม่ต้องทำใบใหม่'] },
-  { t:'ส่งสรุปเบิก / รับ / โอน ก่อนกลับบ้าน', img:[['guide-move-8.png','① แชร์สรุปเบิก/รับ/โอน ② แชร์สรุปเบิกตาม OPD']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
-    'กด "สรุปส่งกลุ่มก่อนกลับบ้าน" แล้วเลือกกลุ่มไลน์ของสาขา',
-    'ส่งวันละครั้งต่อสาขา คนเดียวกดแทนทั้งสาขาได้'] },
+    'ใบที่บัญชีส่งกลับจะขึ้นในหน้า "รับเข้า/เบิกใช้" ของสาขา พร้อมหมายเหตุจากบัญชี',
+    'แก้สินค้าหรือจำนวนในใบเดิม แล้วส่งใหม่ ไม่ต้องทำใบใหม่ · ถ้าของเดิมถูกแล้ว ใส่หมายเหตุบอกบัญชี',
+    'ส่งแล้วกด "แชร์เข้ากลุ่มไลน์" ให้บัญชีเห็นว่าแก้อะไร'] },
+  { t:'ส่งสรุปเบิกตาม OPD ก่อนกลับบ้าน', img:[['guide-move-8.png','① ชุดผู้ช่วยแพทย์ ② ชุดทรีทเม้นท์ ส่งแล้วขึ้นชื่อคนส่ง']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
+    'รับของ โอน เบิกใช้ทั่วไป: กดแชร์เข้ากลุ่มไลน์ทันทีหลังส่งแต่ละใบ ไม่ต้องสรุปซ้ำตอนเย็น',
+    'ของที่เบิกใน OPD: กด "สรุปเบิกตาม OPD ก่อนกลับบ้าน" ผู้ช่วยแพทย์ส่ง 1 ครั้ง ทรีทเม้นท์ส่ง 1 ครั้ง ต่อสาขา',
+    'มีคนในสาขาส่งแล้ว ปุ่มจะเปลี่ยนเป็น "ส่งแล้ว โดย (ชื่อ)" ไม่ต้องส่งซ้ำ'] },
   { t:'สต็อกทุกสาขา · ควรสั่งของ · ใกล้หมดอายุ', for:['กรรมการบริษัท','ผู้จัดการเขต','หัวหน้าฝ่ายปฏิบัติการ'], img:[['stock-boss-1-home.png','① แตะสาขาเพื่อดูรายการ ② ควรสั่งของ ③ ใกล้หมดอายุ']], steps:[
     'การ์ด "สต็อกวันนี้ · ทุกสาขา": ตาราง 1 แถว = 1 สาขา บอกจำนวน หมด / ใกล้หมด และเช็กแล้วหรือยัง · แตะแถวเพื่อดูรายการของสาขานั้น · ช่อง หมด = สาขาเคยมีแล้วหมด ส่วนของที่สาขาไม่เคยมี แยกเป็นอีกกล่อง',
     'ควรสั่งของ: ของที่ใช้บ่อย และเหลือใช้ไม่ถึง 14 วัน (คิดจากที่ใช้จริง 30 วันล่าสุด) · บอกเหลือเท่าไหร่ และพออีกกี่วัน',
