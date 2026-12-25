@@ -6550,13 +6550,13 @@ function manualListHTML(){
   }
   let job = ''; try{ job = String(currentEmployee()?.jobTitle||'').trim(); }catch(e){}
   const all = STAFF_MANUAL.filter(s=> s.for.includes(MANUAL_ALL)), of = j=> STAFF_MANUAL.filter(s=> s.for.includes(j));
-  const box = (t,l,open,sub)=> l.length ? `<details class="mnbox" ${open?'open':''}><summary><b>${docEsc(t)}</b><small>${sub?sub+' · ':''}${l.length} เรื่อง</small></summary>${manualGroup(l)}</details>` : '';
+  const box = (t,l,sub)=> l.length ? `<details class="mnbox"><summary><b>${docEsc(t)}</b><small>${sub?sub+' · ':''}${l.length} เรื่อง</small></summary>${manualGroup(l)}</details>` : '';
   const mine = job ? of(job) : [], rest = MANUAL_JOBS.filter(j=> j!==job);
-  return box(job, mine, true, 'ตำแหน่งของฉัน') + box('เรื่องที่ทุกคนต้องรู้', all, !mine.length && !!job, 'ใช้เหมือนกันทั้งบริษัท')
-    + `<div class="mncat" style="margin-top:20px;">${job?'ตำแหน่งอื่น':'เลือกตามตำแหน่ง'}</div>` + rest.map(j=> box(j, of(j), false)).join('');
+  return box(job, mine, 'ตำแหน่งของฉัน') + box('เรื่องที่ทุกคนต้องรู้', all)
+    + `<div class="mncat" style="margin-top:20px;">${job?'ตำแหน่งอื่น':'เลือกตามตำแหน่ง'}</div>` + rest.map(j=> box(j, of(j))).join('');
 }
 function openStaffManual(){
-  openInfoOverlay('คู่มือการใช้งาน', `<input id="mnFind" type="search" placeholder="ค้นหา เช่น ค่ามือ ใบลา เบิกของ" aria-label="ค้นหาคู่มือ" value="${docEsc(manualFind)}"><div id="mnList">${manualListHTML()}</div>`, 'manual');
+  openInfoOverlay('คู่มือการใช้งาน', `<input id="mnFind" type="search" style="width:100%;min-height:46px;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--border);border-radius:12px;" placeholder="ค้นหา เช่น ค่ามือ ใบลา เบิกของ" aria-label="ค้นหาคู่มือ" value="${docEsc(manualFind)}"><div id="mnList">${manualListHTML()}</div>`, 'manual');
   document.getElementById('mnFind').oninput = e=>{ manualFind = e.target.value; document.getElementById('mnList').innerHTML = manualListHTML(); };
   document.getElementById('mnList').onclick = e=>{ const b = e.target.closest('[data-mnk]'); if(b) openManualTopic([b.dataset.mnk]); };
 }
