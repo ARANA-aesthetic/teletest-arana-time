@@ -2484,9 +2484,36 @@ const EMP_PUBLIC_COLS = 'id,name,branch_id,shift_start,shift_end,created_at,nick
 const STAFF_TOKEN_KEY = 'aranaStaffToken';
 function getStaffToken(){ try{ return localStorage.getItem(STAFF_TOKEN_KEY)||''; }catch(e){ return ''; } }
 function setStaffToken(t){ try{ if(t) localStorage.setItem(STAFF_TOKEN_KEY, t); else localStorage.removeItem(STAFF_TOKEN_KEY); }catch(e){} }
+// แจ้งผลบันทึกทุกปุ่ม (ออม 26/12/2569): ระหว่างรอบังจอไม่ให้กดซ้ำ บันทึกได้ขึ้นแถบเขียว
+const PORTAL_SAVE = { portal_stock_spot_save:'บันทึกเรียบร้อย', portal_stock_spot_why:'บันทึกเรียบร้อย', portal_stock_spot_cancel:'ยกเลิกเรียบร้อย', portal_stock_spot_request:'ส่งให้หน้าร้านช่วยนับแล้ว',
+  portal_stock_spot_submit:'ส่งผลเช็กเรียบร้อย', portal_stock_daily_submit:'ส่งผลเช็กเรียบร้อย', portal_stock_move_submit:'ส่งเรียบร้อย', portal_stock_move_resend:'ส่งใหม่เรียบร้อย', portal_stock_view_request:'ส่งคำขอเรียบร้อย',
+  portal_document_sign:'เซ็นรับทราบเรียบร้อย', portal_announcement_ack:'รับทราบเรียบร้อย', portal_debt_pay:'ส่งแจ้งชำระเรียบร้อย', portal_set_home:'บันทึกเรียบร้อย', portal_change_pin:'เปลี่ยน PIN เรียบร้อย' };
+const saveBusy = { n:0, slow:null,
+  show(){ this.n++; if(document.getElementById('saveBusy')) return;
+    const e = document.createElement('div'); e.id = 'saveBusy'; e.setAttribute('role','status');
+    e.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(40,20,28,.28);display:flex;align-items:center;justify-content:center;touch-action:none;';
+    e.innerHTML = '<div style="background:#fff;border-radius:16px;padding:20px 26px;text-align:center;max-width:280px;box-shadow:0 10px 30px rgba(0,0,0,.2);"><b style="font-size:16px;color:#1F2937;">กำลังบันทึก…</b><div style="font-size:14px;color:#4B5563;margin-top:6px;">รอสักครู่ ไม่ต้องกดซ้ำ</div></div>';
+    document.body.appendChild(e);
+    this.slow = setTimeout(()=>{ e.querySelector('div div').textContent = 'เน็ตช้า ระบบยังบันทึกอยู่ อย่าเพิ่งปิดหน้านี้'; }, 10000); },
+  hide(){ if(--this.n > 0) return; this.n = 0; clearTimeout(this.slow); const e = document.getElementById('saveBusy'); if(e) e.remove(); } };
+function showToast(t){
+  const old = document.getElementById('saveToast'); if(old) old.remove();
+  const e = document.createElement('div'); e.id = 'saveToast'; e.setAttribute('role','status'); e.textContent = '✓ ' + t;
+  e.style.cssText = 'position:fixed;left:16px;right:16px;top:calc(14px + env(safe-area-inset-top));z-index:100001;max-width:420px;margin:0 auto;background:#F0FDF4;border:1.5px solid #86EFAC;border-left:6px solid #16A34A;color:#166534;font-weight:700;font-size:16px;border-radius:12px;padding:13px 15px;box-shadow:0 8px 24px rgba(0,0,0,.16);';
+  e.onclick = ()=> e.remove(); document.body.appendChild(e); setTimeout(()=> e.remove(), 4500);
+}
 async function portalRpc(fn, args){
+  const word = PORTAL_SAVE[fn]; if(!word) return portalCall(fn, args);
+  saveBusy.show(); let r;
+  try{ r = await portalCall(fn, args, 60000); } finally { saveBusy.hide(); }
+  if(r && r.ok !== false) showToast(word);
+  return r;
+}
+async function portalCall(fn, args, ms){
+  const ac = ms ? new AbortController() : null, t = ac && setTimeout(()=> ac.abort(), ms);
   try{
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+      signal: ac ? ac.signal : undefined,
       method:'POST',
       headers:{ apikey: SUPABASE_ANON_KEY, Authorization:`Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type':'application/json',
         'Accept-Profile':'public', 'Content-Profile':'public' },
@@ -2496,6 +2523,7 @@ async function portalRpc(fn, args){
     const data = await res.json().catch(()=> null);
     return (data && typeof data === 'object') ? data : { ok:true };
   }catch(e){ return { ok:false, error:'NETWORK' }; }
+  finally{ clearTimeout(t); }
 }
 const PORTAL_ERR = { WRONG_PIN:'PIN ไม่ถูกต้อง', LOCKED:'ใส่ PIN ผิดหลายครั้ง ล็อกไว้ 30 นาที หรือให้ HR ล้าง PIN ให้', BLOCKED:'บัญชีนี้ถูกปิดใช้งาน กรุณาติดต่อ HR',
   NOT_LINKED:'ยังไม่ได้ผูกกับทะเบียนพนักงาน กรุณาติดต่อ HR', NOT_FOUND:'ไม่พบพนักงาน', SESSION_EXPIRED:'หมดเวลาการเข้าสู่ระบบ กรุณาใส่ PIN ใหม่',
@@ -3820,7 +3848,6 @@ async function openDocRead(id){
         return;
       }
       refreshMyDocs(true);
-      if(typeof showToast === 'function') showToast('เซ็นรับทราบเรียบร้อย');
       openDocRead(d.id);
     };
   } else {
@@ -5018,7 +5045,7 @@ async function handleAcPhoto(blob){
   renderAcTab(); renderEmployeeHome();
   const anyOk = await gatedTelegramPhoto('ac', br?.chatIdFacility, blob, caption);
   logEntry.sent = anyOk; await saveLogRow(logEntry);
-  await pushNotification(emp.id, isCorrection?'แก้ไขรูปปิดแอร์แล้ว':'แจ้งปิดแอร์สำเร็จ', `${point?.name||'-'} ${isCorrection?'อัปเดตรูปเรียบร้อย':'ปิดแอร์เรียบร้อย'}`);
+  await pushNotification(emp.id, isCorrection?'แก้ไขรูปปิดแอร์แล้ว':'แจ้งปิดแอร์สำเร็จ', `${point?.name||'-'} ${isCorrection?'อัปเดตรูปเรียบร้อย':'ปิดแอร์เรียบร้อย'}`); showToast('ส่งรูปเรียบร้อย');
   renderAcTab(); renderEmployeeHome();
 }
 
@@ -5089,7 +5116,7 @@ async function handleGroomPhoto(blob){
   renderEmployeeHome();
   const anyOk = await gatedTelegramPhoto('groom', br?.chatIdFacility, blob, caption);
   logEntry.sent = anyOk; await saveLogRow(logEntry);
-  await pushNotification(emp.id, 'ส่งรูปความเรียบร้อยสำเร็จ', 'บันทึกความเรียบร้อยประจำวันเรียบร้อย');
+  await pushNotification(emp.id, 'ส่งรูปความเรียบร้อยสำเร็จ', 'บันทึกความเรียบร้อยประจำวันเรียบร้อย'); showToast('ส่งรูปเรียบร้อย');
   renderEmployeeHome();
 }
 
@@ -5605,16 +5632,20 @@ async function spotLoad(group, keep, quiet){
   spotRender();
   return true;
 }
-// นับพร้อมกันหลายเครื่อง (ออม 26/12/2569 · ERP 00528): เช็กของใหม่ทุก 10 วินาที ใครบันทึกแล้วหายจากทุกเครื่อง
-let spotTimer = null, spotPickAt = 0;
+// นับพร้อมกันหลายเครื่อง (ออม 26/12/2569 · ERP 00528): ถามว่ามีของใหม่ไหมทุก 2 วินาที (เบา) มีคนบันทึกถึงโหลดรายการ
+let spotTimer = null, spotPickAt = 0, spotVer = '', spotAsk = false;
 const spotPicking = ()=> Date.now() - spotPickAt < 90000 || Object.values((spotSt && spotSt.loc) || {}).some(l=> l.busy); // เปิดกล้องค้างอยู่ ห้ามวาดหน้าใหม่ทับ
 function spotAuto(){
   clearInterval(spotTimer);
-  spotTimer = setInterval(()=>{
+  spotTimer = setInterval(async ()=>{
     if(!spotSt || !document.getElementById('docsOverlay').classList.contains('show')){ clearInterval(spotTimer); return; }
-    if(document.hidden || spotSt.view !== 'list' || spotSt.busy || spotPicking()) return;
-    spotLoad(spotSt.r.group, true, true);
-  }, 10000);
+    if(document.hidden || spotAsk || spotSt.view !== 'list' || spotSt.busy || spotPicking()) return;
+    const s = spotSt; spotAsk = true;
+    const x = await portalRpc('portal_stock_spot_ver', { p_token: getStaffToken(), p_group: s.r.group }); spotAsk = false;
+    if(!x || !x.ok || spotSt !== s) return;
+    const key = s.r.group + x.v; if(key === spotVer) return;
+    spotVer = key; spotLoad(s.r.group, true, true);
+  }, 2000);
 }
 // รายการที่เรากรอกค้างไว้ แต่เพื่อนบันทึกไปแล้ว → เอาที่ค้างออก แล้วบอกว่าใครนับ
 function spotMerge(was){
@@ -6551,14 +6582,14 @@ const STAFF_MANUAL = [
   { k:'count-med', c:'count', t:'นับสต๊อกรายวัน: ผู้ช่วยแพทย์ (ยา / หัตถการ)', img:[['guide-count-1.png','① แท็บยา/หัตถการ ② ถ่ายรูป ③ ตรง ④ ไม่ตรง ใส่จำนวน+เหตุผล แล้วบันทึก ⑤ มีของหลายจุด ⑥ นับเพิ่มอีกจุด'],['guide-count-2.png','นับหลายจุด: ① เลือกจุด ② จุดอื่น ③ เลือกสินค้า ④ จำนวน ⑤ ถ่ายเพิ่ม ⑥ บันทึกจุดนี้'],['guide-count-3.png','① ขอให้หน้าร้านช่วยนับ ② เลือกสินค้า ③ ส่ง'],['guide-count-4.png','① แก้จุดที่นับแล้ว ② เหตุผลถ้าไม่ตรง แล้วกดบันทึก ③ ส่งผลเช็กของสาขา']], for:['ผู้ช่วยแพทย์'], steps:[
     'หน้าแรกกด "เช็กสต็อก" แท็บ "ยา/หัตถการ" ทำทุกวันก่อน 11:30 น.',
     'ถ่ายรูปของจริงทุกตัวที่มีของ แล้วกด "ตรง" หรือ "ไม่ตรง" · ไม่ตรงให้ใส่จำนวนที่นับได้และเหตุผล แล้วกดบันทึก',
-    'แบ่งกันนับหลายเครื่องได้: ใครบันทึกรายการไหน รายการนั้นหายจากหน้าจอทุกเครื่องภายใน 10 วินาที เหลือเฉพาะที่ยังไม่เสร็จ · ดูที่นับแล้วกดแถบ "นับแล้ว"',
+    'แบ่งกันนับหลายเครื่องได้: ใครบันทึกรายการไหน รายการนั้นหายจากหน้าจอทุกเครื่องภายในไม่กี่วินาที เหลือเฉพาะที่ยังไม่เสร็จ · ดูที่นับแล้วกดแถบ "นับแล้ว"',
     'ของตัวเดียววางหลายจุด: นับทีละจุดแล้วบันทึก ระบบรวมยอดทุกจุดให้เอง',
     'ของที่อยู่หน้าร้าน กด "ขอให้หน้าร้านช่วยนับ" Beauty Consult จะเห็นรายการนั้น · ใช้ได้เฉพาะภายในวันเดียวกัน',
     'ครบทุกตัวแล้วกดส่งผลเช็กของสาขา · ยอดสต๊อกไม่เปลี่ยนทันที บัญชีเป็นคนตรวจ'] },
   { k:'count-treat', c:'count', t:'นับสต๊อกรายวัน: ทรีทเม้นท์ (วิตามิน / ทรีตเมนต์)', img:[['guide-count-7.png','① แท็บทรีตเมนต์ (ทุกวัน) ② ครีม/น้ำหอมที่ขาย (ทุกวันอังคาร) ③ ของใช้ในร้าน (เดือนละครั้ง)'],['guide-count-2.png','นับหลายจุด: ① เลือกจุด ② จุดอื่น ③ เลือกสินค้า ④ จำนวน ⑤ ถ่ายเพิ่ม ⑥ บันทึกจุดนี้']], for:['ทรีทเม้นท์'], steps:[
     'หน้าแรกกด "เช็กสต็อก" แท็บทรีตเมนต์ ทำทุกวันก่อน 11:30 น.',
     'ถ่ายรูปทุกตัวที่มีของ กด "ตรง" หรือ "ไม่ตรง" · ไม่ตรงใส่จำนวนที่นับได้และเหตุผล แล้วกดบันทึก',
-    'แบ่งกันนับหลายเครื่องได้: ใครบันทึกรายการไหน รายการนั้นหายจากหน้าจอทุกเครื่องภายใน 10 วินาที · ดูที่นับแล้วกดแถบ "นับแล้ว"',
+    'แบ่งกันนับหลายเครื่องได้: ใครบันทึกรายการไหน รายการนั้นหายจากหน้าจอทุกเครื่องภายในไม่กี่วินาที · ดูที่นับแล้วกดแถบ "นับแล้ว"',
     'ของตัวเดียววางหลายจุด นับทีละจุดแล้วบันทึก ระบบรวมยอดให้เอง แล้วกดส่งผล'] },
   { k:'count-week', c:'count', t:'นับสต๊อกรายสัปดาห์: ครีม / น้ำหอมที่ขาย', img:[['guide-count-7.png','② แท็บครีม/น้ำหอมที่ขาย']], for:['ทรีทเม้นท์'], steps:[
     'เปิดให้นับทุกวันอังคาร · ถ้ายังไม่ส่ง รายการจะเปิดค้างไว้จนกว่าจะส่ง',
