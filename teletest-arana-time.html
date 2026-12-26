@@ -2486,7 +2486,7 @@ function getStaffToken(){ try{ return localStorage.getItem(STAFF_TOKEN_KEY)||'';
 function setStaffToken(t){ try{ if(t) localStorage.setItem(STAFF_TOKEN_KEY, t); else localStorage.removeItem(STAFF_TOKEN_KEY); }catch(e){} }
 // แจ้งผลบันทึกทุกปุ่ม (ออม 26/12/2569): ระหว่างรอบังจอไม่ให้กดซ้ำ บันทึกได้ขึ้นแถบเขียว
 const PORTAL_SAVE = { portal_stock_spot_save:'บันทึกเรียบร้อย', portal_stock_spot_why:'บันทึกเรียบร้อย', portal_stock_spot_cancel:'ยกเลิกเรียบร้อย', portal_stock_spot_request:'ส่งให้หน้าร้านช่วยนับแล้ว',
-  portal_stock_spot_submit:'ส่งผลเช็กเรียบร้อย', portal_stock_daily_submit:'ส่งผลเช็กเรียบร้อย', portal_stock_move_submit:'ส่งเรียบร้อย', portal_stock_move_resend:'ส่งใหม่เรียบร้อย', portal_stock_view_request:'ส่งคำขอเรียบร้อย',
+  portal_stock_spot_submit:'ส่งผลเช็กเรียบร้อย', portal_stock_daily_submit:'ส่งผลเช็กเรียบร้อย', portal_stock_move_submit:'ส่งเรียบร้อย', portal_stock_move_recall:'เรียบร้อย', portal_stock_move_flag:'แจ้งบัญชีแล้ว', portal_stock_move_resend:'ส่งใหม่เรียบร้อย', portal_stock_view_request:'ส่งคำขอเรียบร้อย',
   portal_document_sign:'เซ็นรับทราบเรียบร้อย', portal_announcement_ack:'รับทราบเรียบร้อย', portal_debt_pay:'ส่งแจ้งชำระเรียบร้อย', portal_set_home:'บันทึกเรียบร้อย', portal_change_pin:'เปลี่ยน PIN เรียบร้อย' };
 const saveBusy = { n:0, slow:null,
   show(){ this.n++; if(document.getElementById('saveBusy')) return;
@@ -6050,14 +6050,51 @@ function mvMenu(){
   const big = (k, t, sub, n, hot)=> `<button type="button" class="mvbig${hot?' hot':''}" data-mvgo="${k}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MV_ICON[k]}</svg><span><b>${t}</b><small>${sub}</small></span>${n?`<i>${n}</i>`:''}</button>`;
   mvBody().innerHTML = `<label style="margin-top:0;">สาขา</label><select id="mvBranch"><option value="">— เลือกสาขา —</option>${(i.branches||[]).map(b=>`<option ${b===i.branch?'selected':''}>${docEsc(b)}</option>`).join('')}</select>
     ${s.msg?`<div class="msg err" role="alert">${docEsc(s.msg)}</div>`:''}
-    ${s.okMsg?`<div class="hint" role="status" style="margin-top:10px;color:#15803D;font-weight:700;">${docEsc(s.okMsg)}</div>`:''}${back.map(r=>`<div class="mvc" style="border-color:#1D4ED8;margin-top:12px;"><b>บัญชีส่งกลับให้แก้</b><div style="margin-top:4px;">${MV_KIND[r.kind]} ${(r.lines||[]).length} รายการ · ${docEsc(r.by||'-')} ส่ง ${mvBE(new Date(r.at).toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}))}</div><div class="mvwarn mvacc" style="margin:8px 0 10px;"><b>หมายเหตุจากบัญชี</b>${docEsc(r.review_note||'-')}</div><button type="button" class="btn" style="width:100%;min-height:46px;" data-mvfix="${r.id}">แก้แล้วส่งใหม่</button></div>`).join('')}
+    ${s.okMsg?`<div class="hint" role="status" style="margin-top:10px;color:#15803D;font-weight:700;">${docEsc(s.okMsg)}</div>`:''}${back.map(r=>`<div class="mvc" style="border-color:#1D4ED8;margin-top:12px;"><b>${r.self?'ดึงกลับมาแก้เอง ยังไม่ได้ส่งใหม่':'บัญชีส่งกลับให้แก้'}</b><div style="margin-top:4px;">${MV_KIND[r.kind]} ${(r.lines||[]).length} รายการ · ${docEsc(r.by||'-')} ส่ง ${mvBE(new Date(r.at).toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}))}</div><div class="mvwarn mvacc" style="margin:8px 0 10px;"><b>หมายเหตุจากบัญชี</b>${docEsc(r.review_note||'-')}</div><button type="button" class="btn" style="width:100%;min-height:46px;" data-mvfix="${r.id}">แก้แล้วส่งใหม่</button></div>`).join('')}
     ${i.branch?`<div class="mvgh" style="color:#166534;">ของเข้า</div>${big('receive','รับของเข้า','ของจากผู้ขาย หรือพัสดุออนไลน์')}${big('transfer_in','รับโอนข้ามสาขา',(i.incoming||[]).length?'ของที่สาขาอื่นส่งมา รอรับอยู่':'ตอนนี้ไม่มีของรอรับ',(i.incoming||[]).length)}
     <div class="mvgh" style="color:#9A3412;">ของออก</div>${big('transfer_out','โอนออกข้ามสาขา','ส่งของออกจากสาขานี้')}${big('issue','เบิกใช้ทั่วไป','ของใช้ในสาขา ไม่ใช่ของที่ใช้กับลูกค้า')}
     <div class="mvgh" style="color:#6b6470;">ดูและสรุป</div>${big('photos','รูปที่ส่งแล้ว','รูปรับ เบิก โอน ของสาขาตัวเอง')}${big('ledger','ความเคลื่อนไหวที่พนักงานส่ง','ใช้ไล่ดูตอนนับของแล้วขาดหรือเกิน')}${!mvOpdMine().length?'':big('day','สรุปเบิกใช้ในบริการ ก่อนกลับบ้าน',mvOpdMine().some(x=> mvOpdItems(x[0]).length)?mvOpdMine().filter(x=> mvOpdItems(x[0]).length).map(([g,t])=>{ const st = (i.opd_shares||{})[g]; return st && !st.changed ? `${t} ส่งแล้ว` : `${t} ยังไม่ส่ง`; }).join(' · '):'วันนี้ยังไม่มีรายการ',0,mvOpdMine().some(([g])=> mvOpdItems(g).length && !((i.opd_shares||{})[g] && !i.opd_shares[g].changed)))}
-    ${mine.length||(i.today||[]).length?`<div class="mvgh" style="color:#6b6470;">วันนี้ของสาขานี้</div>`+(i.today||[]).slice().reverse().map(r=>`<div class="docrow" style="cursor:default;"><div class="t">${MV_KIND[r.kind]}${r.to_branch?' > '+docEsc(r.to_branch):''}${r.from_branch?' จาก'+docEsc(r.from_branch):''} · ${(r.lines||[]).length} รายการ<span class="st ${r.status==='pending'?'p':r.status==='received'?'s':'r'}">${r.status==='pending'?'รอบัญชีตรวจ':r.status==='received'?'บัญชียืนยันแล้ว':r.status==='returned'?'ส่งกลับให้แก้':'ไม่รับ'}</span></div><div class="m">${docEsc(r.by||'-')} · ${mvHm(r.at)} น.</div>${r.review_note||r.fix_note?`<div class="mvwarn mvacc" style="margin:7px 0 0;"><b>${r.status==='pending'?'บัญชีเคยให้แก้ (แก้แล้วส่งใหม่)':'หมายเหตุจากบัญชี'}</b>${docEsc(r.review_note||r.fix_note)}</div>`:''}</div>`).join(''):''}`:'<div class="hint" style="margin-top:10px;">เลือกสาขาก่อน</div>'}`;
+    ${mine.length||(i.today||[]).length?`<div class="mvgh" style="color:#6b6470;">${s.old?'7 วันล่าสุดของสาขานี้':'วันนี้ของสาขานี้'}</div>`+(i.today||[]).slice().reverse().filter(r=> s.old || r.status==='returned' || mvDayOf(r)===i.date).map(r=>`<div class="docrow" style="cursor:default;position:relative;">${mvMoreHtml(r, s)}<div class="t" style="padding-right:34px;">${s.old?mvBE(mvDayOf(r)).slice(0,5)+' · ':''}${MV_KIND[r.kind]}${r.to_branch?' > '+docEsc(r.to_branch):''}${r.from_branch?' จาก'+docEsc(r.from_branch):''} · ${(r.lines||[]).length} รายการ<span class="st ${r.status==='pending'?'p':r.status==='received'?'s':'r'}">${r.status==='pending'?'รอบัญชีตรวจ':r.status==='received'?'บัญชียืนยันแล้ว':r.status==='returned'?'ส่งกลับให้แก้':'ไม่รับ'}</span></div><div class="m">${docEsc(r.by||'-')} · ${mvHm(r.at)} น.</div>${r.review_note||r.fix_note?`<div class="mvwarn mvacc" style="margin:7px 0 0;"><b>${r.status==='pending'?'บัญชีเคยให้แก้ (แก้แล้วส่งใหม่)':'หมายเหตุจากบัญชี'}</b>${docEsc(r.review_note||r.fix_note)}</div>`:''}${r.flag?`<div class="mvwarn" style="margin:7px 0 0;"><b>แจ้งบัญชีแล้วว่าลงผิด</b>${docEsc(r.flag.note||'')}</div>`:''}</div>`).join('')+((i.today||[]).some(r=> r.status!=='returned' && mvDayOf(r)!==i.date) ? `<button type="button" class="btn ghost" id="mvOld" style="width:100%;min-height:42px;margin-top:4px;">${s.old?'ดูเฉพาะวันนี้':'ดูย้อนหลัง 7 วัน'}</button>` : ''):''}`:'<div class="hint" style="margin-top:10px;">เลือกสาขาก่อน</div>'}`;
   document.getElementById('mvBranch').onchange = e=> openRecv(e.target.value);
   mvBody().querySelectorAll('[data-mvgo]').forEach(b=> b.onclick = ()=> mvStart(b.dataset.mvgo));
   mvBody().querySelectorAll('[data-mvfix]').forEach(b=> b.onclick = ()=> mvFixOpen(Number(b.dataset.mvfix)));
+  const old = document.getElementById('mvOld'); if(old) old.onclick = ()=>{ mv.old = !mv.old; mv.more = null; mvRender(); };
+  mvBody().querySelectorAll('[data-mvmore]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); const id = Number(b.dataset.mvmore); mv.more = mv.more===id ? null : id; mvRender(); });
+  mvBody().querySelectorAll('[data-mvact]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); mvSelfAct(b.dataset.mvact, Number(b.dataset.id)); });
+}
+/* พนักงานแก้ / ลบ ใบของสาขาตัวเองได้เอง (ออม 26/12/2569 · ERP 00541): จุดสามจุดท้ายแถว
+   รอตรวจ = แก้ไข (ดึงกลับมาแก้) / ลบ · บัญชียืนยันแล้ว = แจ้งว่าลงผิด ให้บัญชียกเลิกอนุมัติ */
+const mvDayOf = r => new Date(r.at).toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'});
+function mvMoreHtml(r, s){
+  if(r.status==='rejected') return '';
+  const locked = r.status==='received' || r.part;
+  const item = (k, t, red)=> `<button type="button" data-mvact="${k}" data-id="${r.id}" style="display:block;width:100%;text-align:left;border:0;background:none;padding:11px 14px;min-height:44px;font:inherit;font-size:14px;cursor:pointer;${red?'color:#B91C1C;':''}">${t}</button>`;
+  return `<button type="button" data-mvmore="${r.id}" aria-label="ตัวเลือกของใบนี้" aria-expanded="${s.more===r.id}" style="position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;font-size:22px;line-height:1;color:#6b6470;cursor:pointer;border-radius:10px;">&#8942;</button>`
+    + (s.more===r.id ? `<div role="menu" style="position:absolute;top:42px;right:6px;z-index:5;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.14);min-width:170px;overflow:hidden;">${locked ? item('flag','แจ้งว่าลงผิด') : item('edit','แก้ไข') + item('del','ลบ', true)}</div>` : '');
+}
+async function mvSelfAct(act, id){
+  const r = (mv.info.today||[]).find(x=> x.id===id); if(!r) return; mv.more = null;
+  const fail = res => { let why = { SESSION_EXPIRED:'หมดเวลาการเข้าสู่ระบบ กรุณาเข้าใหม่', NETWORK:'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง' }[res && res.error] || ''; if(!why && res && res.detail){ try{ why = JSON.parse(res.detail).message || ''; }catch(_){} } mv.okMsg = ''; mv.msg = why || 'ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง'; mvRender(); };
+  const br = mv.info.branch, tok = getStaffToken();
+  if(act==='edit'){
+    if(r.status==='returned'){ mvFixOpen(id); return; }
+    if(!confirm('ดึงใบนี้กลับมาแก้ไหม\nบัญชีจะยังไม่ตรวจใบนี้ จนกว่าจะแก้แล้วกดส่งใหม่')){ mvRender(); return; }
+    const res = await portalRpc('portal_stock_move_recall', { p_token:tok, p_id:id });
+    if(!res || !res.ok){ fail(res); return; }
+    await openRecv(br); if(mv) mvFixOpen(id); return;
+  }
+  if(act==='del'){
+    const why = prompt('ลบใบนี้ เพราะอะไร (เช่น ลงซ้ำ ลงผิดสาขา)', ''); if(why===null){ mvRender(); return; }
+    if(!why.trim()){ mv.msg = 'ต้องใส่เหตุผลที่ลบ'; mvRender(); return; }
+    const res = await portalRpc('portal_stock_move_recall', { p_token:tok, p_id:id, p_delete:true, p_reason:why.trim() });
+    if(!res || !res.ok){ fail(res); return; }
+    await openRecv(br); if(mv){ mv.okMsg = 'ลบใบแล้ว'; mvRender(); } return;
+  }
+  const why = prompt('บัญชียืนยันใบนี้แล้ว บอกบัญชีว่าลงผิดตรงไหน\n(เช่น จำนวนจริง 5 ไม่ใช่ 50 · สต็อกจะแก้เมื่อบัญชียกเลิกอนุมัติ)', ''); if(why===null){ mvRender(); return; }
+  if(!why.trim()){ mv.msg = 'ต้องบอกว่าลงผิดตรงไหน'; mvRender(); return; }
+  const res = await portalRpc('portal_stock_move_flag', { p_token:tok, p_id:id, p_reason:why.trim() });
+  if(!res || !res.ok){ fail(res); return; }
+  await openRecv(br); if(mv){ mv.okMsg = 'แจ้งบัญชีแล้ว รอบัญชีตรวจ'; mvRender(); }
 }
 // ใบที่นับว่าส่งแล้วจริง (ไม่รวมที่บัญชีไม่รับ หรือส่งกลับมาให้แก้)
 const mvLive = r => r.status!=='rejected' && r.status!=='returned';
