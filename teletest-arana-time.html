@@ -5590,17 +5590,51 @@ const spotDay = d => `วัน${SPOT_WD[new Date(d + 'T00:00:00').getDay()]}ท
 const spotHm = ()=> new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
 const spotWhyKey = r => `stkwhy|${r.date}|${r.branch}|${r.group}`;
 const spotCss = 'padding:9px 11px;border:1.5px solid var(--border,#E7CADB);border-radius:10px;width:100%;box-sizing:border-box;font-size:16px;';
-async function spotLoad(group, keep){
+async function spotLoad(group, keep, quiet){
   const old = keep && spotSt, seq = (spotLoad.n = (spotLoad.n||0) + 1);
   const r = await portalRpc('portal_stock_spot', { p_token: getStaffToken(), p_group: group || null });
   if(seq !== spotLoad.n) return true;
+  if(quiet && (!r || !r.ok || !r.role || r.role === 'none' || spotSt !== old || spotPicking() || old.view !== 'list' || JSON.stringify(r) === JSON.stringify(old.r))) return true;
   if(!r || !r.ok) return !!old && ((old.msg = 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'), spotRender(), true);
   if(!r.role || r.role === 'none') return false;
   let why = {}; try{ why = JSON.parse(localStorage.getItem(spotWhyKey(r)) || '{}') || {}; }catch(_){}
   const same = old && old.r.group === r.group && old.r.date === r.date;
-  spotSt = { r, view: old ? old.view : 'list', f: old ? old.f : null, loc: same ? old.loc : {}, why: same ? { ...why, ...old.why } : why, msg: same ? old.msg : '', okMsg: same ? old.okMsg : '' };
+  spotSt = { r, view: old ? old.view : 'list', f: old ? old.f : null, loc: same ? old.loc : {}, why: same ? { ...why, ...old.why } : why, msg: same ? old.msg : '', okMsg: same ? old.okMsg : '', doneOpen: same && old.doneOpen, outOpen: same && old.outOpen };
+  if(same) spotMerge(old.r);
+  spotAuto();
   spotRender();
   return true;
+}
+// นับพร้อมกันหลายเครื่อง (ออม 26/12/2569 · ERP 00528): เช็กของใหม่ทุก 10 วินาที ใครบันทึกแล้วหายจากทุกเครื่อง
+let spotTimer = null, spotPickAt = 0;
+const spotPicking = ()=> Date.now() - spotPickAt < 90000 || Object.values((spotSt && spotSt.loc) || {}).some(l=> l.busy); // เปิดกล้องค้างอยู่ ห้ามวาดหน้าใหม่ทับ
+function spotAuto(){
+  clearInterval(spotTimer);
+  spotTimer = setInterval(()=>{
+    if(!spotSt || !document.getElementById('docsOverlay').classList.contains('show')){ clearInterval(spotTimer); return; }
+    if(document.hidden || spotSt.view !== 'list' || spotSt.busy || spotPicking()) return;
+    spotLoad(spotSt.r.group, true, true);
+  }, 10000);
+}
+// รายการที่เรากรอกค้างไว้ แต่เพื่อนบันทึกไปแล้ว → เอาที่ค้างออก แล้วบอกว่าใครนับ
+function spotMerge(was){
+  const s = spotSt, had = new Set((was.spots||[]).map(p=> p.id)), hit = [];
+  Object.keys(s.loc).forEach(id=>{
+    const l = s.loc[id], p = !l.busy && spotSum(id).L.find(x=> !had.has(x.id)); if(!p) return;
+    if(!p.mine && (l.path || l.ok != null)) hit.push(`${(s.r.items.find(i=> i.id === id)||{}).name||''} (${p.by||'-'} นับแล้ว)`);
+    delete s.loc[id];
+  });
+  if(hit.length) s.okMsg = 'เพื่อนนับให้แล้ว: ' + hit.join(', ');
+}
+const spotWhyOf = id => String((spotSt.r.whys && spotSt.r.whys[id] && spotSt.r.whys[id].t) || '').trim();
+const spotNeed = i => Number(i.qty||0) > 0 || spotSum(i.id).L.length || spotWait(i.id).length || (spotSt.loc[i.id]||{}).ok === false;
+const spotDone = i => { const x = spotSum(i.id); return !!x.L.length && !spotWait(i.id).length && (!x.diff || !!spotWhyOf(i.id)); };
+async function spotWhySave(id){
+  const s = spotSt, t = String(s.why[id]||'').trim(); if(!t){ alert('ใส่เหตุผลที่ไม่ตรง'); return; }
+  const res = await portalRpc('portal_stock_spot_why', { p_token: getStaffToken(), p_group: s.r.group, p_item: id, p_reason: t });
+  if(!spotSt) return;
+  spotSt.msg = res && res.ok ? '' : 'บันทึกเหตุผลไม่สำเร็จ: ' + spotErr(res);
+  await spotLoad(spotSt.r.group, true);
 }
 function spotErr(res){
   const T = { ALREADY_SUBMITTED:'สาขานี้ส่งผลเช็กแล้ว', NOT_ALLOWED:'ตำแหน่งนี้ทำรายการนี้ไม่ได้', NOT_DUE:'ยังไม่ถึงวันนับ', NO_BRANCH:'ไม่พบสาขา', SESSION_EXPIRED:'กรุณาเข้าสู่ระบบใหม่', NOT_FOUND:'รายการนี้เปลี่ยนไปแล้ว โหลดใหม่อีกครั้ง', EMPTY:'ยังไม่มีรายการที่นับ', NETWORK:'เน็ตหลุด ลองใหม่อีกครั้ง' };
@@ -5649,20 +5683,20 @@ function spotRowHTML(i){
         <label class="btn ${l.path?'ghost':''} sm" style="margin:0;">ถ่ายรูป<input type="file" accept="image/*" capture="environment" data-spphoto="${i.id}" style="display:none;"></label>
         <button class="btn ${l.ok===true?'':'ghost'} sm" data-spok="${i.id}">ตรง</button><button class="btn ${l.ok===false?'':'ghost'} sm" data-spbad="${i.id}">ไม่ตรง</button>
         <button class="btn ghost sm" data-spmore="${i.id}">มีหลายจุด</button>${ph}</div>
-      ${l.ok===false?`<div style="display:flex;gap:6px;margin-top:6px;"><input type="number" min="0" inputmode="decimal" aria-label="นับได้จริง ${docEsc(i.name)}" placeholder="นับได้จริง" value="${docEsc(l.cnt??'')}" data-sk="c${i.id}" data-spcnt="${i.id}" style="flex:1;min-width:0;"><button class="btn sm" data-spsave="${i.id}">บันทึก</button></div>`:''}</div>`;
+      ${l.ok===false?`<div style="display:flex;gap:6px;margin-top:6px;"><input type="number" min="0" inputmode="decimal" aria-label="นับได้จริง ${docEsc(i.name)}" placeholder="นับได้จริง" value="${docEsc(l.cnt??'')}" data-sk="c${i.id}" data-spcnt="${i.id}" style="flex:1;min-width:0;"><button class="btn sm" data-spsave="${i.id}">บันทึก</button></div><input type="text" maxlength="200" aria-label="เหตุผลที่ไม่ตรง ${docEsc(i.name)}" placeholder="เหตุผลที่ไม่ตรง" value="${docEsc(s.why[i.id]||'')}" data-sk="w${i.id}" data-spwhy="${i.id}" style="${spotCss}margin-top:6px;">`:''}</div>`;
   }
   const st = W.length ? spotBadge('รอหน้าร้านนับ','r') : diff ? spotBadge(`ไม่ตรง ${diff<0?'ขาด':'เกิน'} ${stockNum(Math.abs(diff))}`,'p') : spotBadge('ตรง','s');
   return `<div class="docrow" style="cursor:default;${W.length?'':diff?'border-color:#F87171;background:#FEF2F2;':'border-color:#86EFAC;'}"><div class="t">${docEsc(i.name)}${st}</div><div class="m">ระบบ ${stockNum(q)}${u}</div>
     ${L.map(p=> `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--border,#eee);margin-top:6px;padding-top:6px;font-size:13px;"><span>${docEsc(p.place)}<br><span class="hint">${docEsc(p.by||'-')} (${docEsc(p.job||'-')}) ${p.at} · รูป ${p.n_photos}</span></span><span style="white-space:nowrap;"><b>${stockNum(p.lines[i.id])}</b>${p.mine && !p.request_id ? ` <button class="btn ghost sm" data-spedit="${p.id}">แก้</button>` : ''}</span></div>`).join('')}
     ${W.map(w=> `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#EFF6FF;color:#1E40AF;border-radius:8px;padding:6px 9px;margin-top:6px;font-size:13px;"><span>ขอให้หน้าร้านนับที่ ${docEsc(w.place)}</span><button class="btn ghost sm" data-spunreq="${w.id}">ยกเลิก</button></div>`).join('')}
     ${L.length?`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--border,#eee);margin-top:6px;padding-top:6px;font-weight:700;font-size:13.5px;"><span>รวม ${L.length} จุด</span><span>${stockNum(total)}${u}</span></div>`:''}
-    ${L.length && diff && !W.length?`<input type="text" maxlength="200" aria-label="เหตุผลที่ไม่ตรง ${docEsc(i.name)}" placeholder="เหตุผลที่ไม่ตรง" value="${docEsc(s.why[i.id]||'')}" data-sk="w${i.id}" data-spwhy="${i.id}" style="${spotCss}margin-top:6px;">`:''}
+    ${L.length && diff && !W.length?`<div style="display:flex;gap:6px;margin-top:6px;"><input type="text" maxlength="200" aria-label="เหตุผลที่ไม่ตรง ${docEsc(i.name)}" placeholder="เหตุผลที่ไม่ตรง" value="${docEsc(s.why[i.id]??spotWhyOf(i.id))}" data-sk="w${i.id}" data-spwhy="${i.id}" style="${spotCss}flex:1;min-width:0;"><button class="btn sm" data-spwhysave="${i.id}">บันทึก</button></div>`:''}
     <button class="btn ghost sm" style="margin-top:6px;" data-spmore="${i.id}">+ เพิ่มจุดของสินค้านี้</button></div>`;
 }
 function spotState(){
   const r = spotSt.r, need = r.items.filter(i=> Number(i.qty||0) > 0 || spotSum(i.id).L.length || spotWait(i.id).length);
   const left = need.filter(i=> !spotSum(i.id).L.length && !spotWait(i.id).length).length, wait = r.requests.filter(q=> !q.spot_id && q.group === r.group).length;
-  const nw = need.filter(i=> { const x = spotSum(i.id); return x.L.length && !spotWait(i.id).length && x.diff && !String(spotSt.why[i.id]||'').trim(); }).length;
+  const nw = need.filter(i=> { const x = spotSum(i.id); return x.L.length && !spotWait(i.id).length && x.diff && !spotWhyOf(i.id); }).length;
   return { need, left, wait, nw, done: need.length - left, ok: need.length > 0 && !left && !wait && !nw };
 }
 const spotStateTxt = x => x.left ? `ยังไม่นับ ${x.left} รายการ` : x.wait ? `รอหน้าร้านนับ ${x.wait} จุด` : x.nw ? `ใส่เหตุผลอีก ${x.nw} รายการ` : x.need.length ? 'นับครบแล้ว' : 'ไม่มีของให้นับ';
@@ -5675,16 +5709,18 @@ function spotListHTML(){
       + (c.lines||[]).map(l=> `<div class="docrow" style="cursor:default;"><div class="t">${docEsc(l.name||'-')}${spotBadge(l.review_status==='pending'?'รอบัญชีตรวจ':l.review_status==='adjusted'?'บัญชีปรับแล้ว':'บัญชีไม่ปรับ', l.review_status==='pending'?'p':'s')}</div><div class="m">ระบบ ${stockNum(l.system_qty)} · นับได้ ${stockNum(l.counted_qty)} · ${docEsc(l.reason||'')}</div></div>`).join('');
   }
   if(!d.open) return `<div class="card" style="text-align:center;padding:24px 14px;"><b>ยังไม่ถึงวันนับ${STOCK_GROUP_TXT[r.group]}</b><div class="hint" style="margin-top:6px;">รอบถัดไป ${spotDay(d.next)}<br>หน้านี้จะเปิดให้ลงเองเมื่อถึงวัน</div></div>`;
-  const has = i=> Number(i.qty||0) > 0 ? 0 : 1, x = spotState(); let zn = null;
-  const rows = [...r.items].sort((a,b)=> stockZoneNo(a) - stockZoneNo(b) || has(a) - has(b) || stockByName(a,b)).map(i=>{
+  const x = spotState(); let zn = null;
+  const all = [...r.items].sort((a,b)=> stockZoneNo(a) - stockZoneNo(b) || stockByName(a,b)), todo = all.filter(i=> spotNeed(i) && !spotDone(i)), done = all.filter(spotDone), out = all.filter(i=> !spotNeed(i));
+  const fold = (k, open, title, list, col)=> list.length ? `<button type="button" data-spfold="${k}" aria-expanded="${!!open}" style="display:flex;justify-content:space-between;width:100%;border:1.5px solid ${col[0]};background:${col[1]};color:${col[2]};border-radius:10px;padding:11px 12px;margin-top:12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;">${title} ${list.length} รายการ<span>${open?'หุบ ▲':'ดู ▼'}</span></button>${open?`<div style="margin-top:8px;">${list.map(spotRowHTML).join('')}</div>`:''}` : '';
+  const rows = todo.map(i=>{
     const z = stockZone(i); if(!z || z === zn) return spotRowHTML(i);
     zn = z; const g = x.need.filter(y=> stockZone(y) === z);
     return `<div class="stcat" style="margin:14px 0 8px;display:flex;justify-content:space-between;color:#9D174D;font-size:13.5px;">${docEsc(z)}<span>${g.length ? `นับแล้ว ${g.filter(y=> spotSum(y.id).L.length).length}/${g.length}` : 'ไม่มีของ'}</span></div>` + spotRowHTML(i);
   }).join('');
-  return ok + `<div class="hint">สาขา${docEsc(r.branch)} · ${docEsc(STOCK_GROUP_TXT[r.group])}${r.group==='med'||r.group==='treatment'?' · ส่งก่อน 11:30 น.':''} · นับแล้วบันทึกให้ทันที ส่งผลภายในวันนี้</div>
+  return ok + `<div class="hint">สาขา${docEsc(r.branch)} · ${docEsc(STOCK_GROUP_TXT[r.group])}${r.group==='med'||r.group==='treatment'?' · ส่งก่อน 11:30 น.':''} · นับพร้อมกันได้หลายเครื่อง ใครบันทึกแล้วรายการจะหายจากทุกเครื่อง</div>
     <button class="btn" style="width:100%;margin:8px 0;" data-spadd="1">+ นับเพิ่มอีกจุด</button>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0;"><b>นับแล้ว ${x.done}/${x.need.length}</b><button class="btn ghost sm" data-spall="1">ตรงทั้งหมด</button></div>
-    ${rows}<div style="position:sticky;bottom:0;background:#fff;padding:10px 0 4px;border-top:1px solid var(--border,#eee);margin-top:10px;"><div class="hint" id="spotStateTxt" style="margin-bottom:6px;">${spotStateTxt(x)}</div>
+    ${rows || (x.need.length ? '<div class="card" style="text-align:center;background:#F0FDF4;color:#166534;"><b>นับครบทุกรายการแล้ว</b></div>' : '')}${fold('done', s.doneOpen, 'นับแล้ว', done, ['#86EFAC','#F0FDF4','#166534'])}${fold('out', s.outOpen, 'ระบบบอกว่าหมด', out, ['#D1D5DB','#F9FAFB','#4B5563'])}<div style="position:sticky;bottom:0;background:#fff;padding:10px 0 4px;border-top:1px solid var(--border,#eee);margin-top:10px;"><div class="hint" id="spotStateTxt" style="margin-bottom:6px;">${spotStateTxt(x)}</div>
     <button class="btn" id="spotSubmit" style="width:100%;" ${x.ok && !s.busy?'':'disabled'}>${s.busy?'กำลังส่ง…':'ส่งผลเช็กของสาขา'}</button><div class="msg err" role="alert">${docEsc(s.msg||'')}</div></div>`;
 }
 function spotHelperHTML(){
@@ -5730,6 +5766,8 @@ async function spotQuick(ids){
   s.msg = ''; spotRender();
   const res = await portalRpc('portal_stock_spot_save', { p_token: getStaffToken(), p_group: g, p_spots: spots });
   go.forEach(id=>{ if(res && res.ok) delete s.loc[id]; else if(s.loc[id]) s.loc[id].busy = ''; });
+  const whys = res && res.ok ? go.filter(id=> String(s.why[id]||'').trim() && spots.find(p=> p.lines[0].id === id).lines[0].qty !== Number(r.items.find(x=> x.id === id).qty||0)) : [];
+  await Promise.all(whys.map(id=> portalRpc('portal_stock_spot_why', { p_token: getStaffToken(), p_group: g, p_item: id, p_reason: String(s.why[id]).trim() })));
   if(!spotSt || spotSt.r.group !== g) return;
   spotSt.msg = res && res.ok ? '' : 'บันทึกไม่สำเร็จ: ' + spotErr(res);
   await spotLoad(g, true);
@@ -5779,11 +5817,14 @@ function spotBind(body){
   on('[data-spok]', b=> b.onclick = ()=>{ L(b.dataset.spok).ok = true; spotQuick([b.dataset.spok]); });
   on('[data-spbad]', b=> b.onclick = e=>{ e.preventDefault(); L(b.dataset.spbad).ok = false; spotRender(); });
   on('[data-spcnt]', i=> i.oninput = ()=>{ L(i.dataset.spcnt).cnt = i.value; });
-  on('[data-spsave]', b=> b.onclick = ()=>{ const l = L(b.dataset.spsave); s.msg = !l.path ? 'ถ่ายรูปก่อนบันทึก' : (l.cnt === '' || l.cnt == null || !(Number(l.cnt) >= 0)) ? 'ใส่จำนวนที่นับได้จริง' : ''; if(s.msg){ alert(s.msg); s.msg = ''; return; } spotQuick([b.dataset.spsave]); });
-  on('[data-spphoto]', i=> i.onchange = async ()=>{ const id = i.dataset.spphoto, l = L(id); l.busy = 'กำลังส่งรูป…'; spotRender(); const p = await spotUpload(i.files && i.files[0], id); l.busy = ''; if(p.path){ l.path = p.path; l.at = p.at; } if(!spotSt) return; if(p.msg){ spotRender(); alert(p.msg); return; } if(l.ok === true) spotQuick([id]); else spotRender(); });
+  on('[data-spsave]', b=> b.onclick = ()=>{ const l = L(b.dataset.spsave); s.msg = !l.path ? 'ถ่ายรูปก่อนบันทึก' : (l.cnt === '' || l.cnt == null || !(Number(l.cnt) >= 0)) ? 'ใส่จำนวนที่นับได้จริง' : Number(l.cnt) !== Number((r.items.find(x=> x.id === b.dataset.spsave)||{}).qty||0) && !String(s.why[b.dataset.spsave]||'').trim() ? 'ใส่เหตุผลที่ไม่ตรง' : ''; if(s.msg){ alert(s.msg); s.msg = ''; return; } spotQuick([b.dataset.spsave]); });
+  on('[data-spphoto]', i=> i.onchange = async ()=>{ spotPickAt = 0; const id = i.dataset.spphoto, l = L(id); l.busy = 'กำลังส่งรูป…'; spotRender(); const p = await spotUpload(i.files && i.files[0], id); l.busy = ''; if(p.path){ l.path = p.path; l.at = p.at; } if(!spotSt) return; if(p.msg){ spotRender(); alert(p.msg); return; } if(l.ok === true) spotQuick([id]); else spotRender(); });
   on('[data-spall]', b=> b.onclick = ()=>{ const ids = r.items.filter(i=> Number(i.qty||0) > 0 && !spotSum(i.id).L.length && !spotWait(i.id).length && L(i.id).ok !== false).map(i=> i.id); ids.forEach(id=> L(id).ok = true); spotQuick(ids); });
   on('[data-spwhy]', i=> i.oninput = ()=>{ s.why[i.dataset.spwhy] = i.value; try{ localStorage.setItem(spotWhyKey(r), JSON.stringify(s.why)); }catch(_){}
     const x = spotState(); document.getElementById('spotStateTxt').textContent = spotStateTxt(x); document.getElementById('spotSubmit').disabled = !x.ok; });
+  on('[data-spwhysave]', b=> b.onclick = ()=>{ const id = b.dataset.spwhysave; if(s.why[id] == null) s.why[id] = spotWhyOf(id); spotWhySave(id); });
+  on('[data-spfold]', b=> b.onclick = ()=>{ const k = b.dataset.spfold === 'done' ? 'doneOpen' : 'outOpen'; s[k] = !s[k]; spotRender(); });
+  on('[data-spphoto]', i=> { i.onclick = ()=>{ spotPickAt = Date.now(); }; i.oncancel = ()=>{ spotPickAt = 0; }; });
   on('[data-spadd]', b=> b.onclick = ()=> spotOpenForm({}));
   on('[data-spmore]', b=> b.onclick = ()=> spotOpenForm({ q: { [b.dataset.spmore]: '' } }));
   on('[data-spedit]', b=> b.onclick = ()=>{ const p = r.spots.find(x=> x.id === b.dataset.spedit); spotOpenForm({ id: p.id, edit: true, place: p.place, photos: (p.photos||[]).map(x=> ({ path: x })), q: { ...p.lines } }); });
@@ -6497,10 +6538,15 @@ const STAFF_MANUAL = [
     '"ผลงานของฉัน" ใน Commission & Stock = ยอดที่เราส่งเอง · "เงินของฉัน" ในแอปนี้ = ยอดที่หน้าร้านบันทึกใน ERP',
     'เปิด "เทียบกับ ERP" ดูรายการที่ไม่ตรง แล้วแก้ให้ครบทุกรายการ · ดูทั้งค่าคอมและยอดคิดคอม',
     'แก้ครบแล้วกลับมาตรวจอีกครั้ง ยอดทั้งสองที่ควรตรงกัน'] },
-  { k:'fix', c:'fee', t:'ส่งขอแก้ไขค่ามือ / ค่าคอม', img:[['guide-cmp-2.png','ฉันส่งผิดเอง: ① ยอดคิดคอม ② เปอร์เซ็นต์ ③ ค่าคอมที่ถูก ④ เหตุผล ⑤ ส่งยอดที่แก้'],['guide-cmp-3.png','แจ้ง ERP ผิด: ① บอกว่าผิดตรงไหน ② ส่งเรื่อง'],['guide-cmp-4.png','ค่ามือแก้ทีละเคส: ① ฉันส่งผิดเอง ② แจ้ง ERP ผิด']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','CRM','แอดมิน'], steps:[
-    'เราส่งผิด: กด "ฉันส่งผิดเอง" ใส่ยอดที่ถูกและเหตุผล · ยอดเปลี่ยนทันที และขึ้นว่ารอยืนยัน',
-    'หน้าร้านบันทึกผิด: กด "แจ้ง ERP ผิด" เขียนว่าผิดตรงไหน หน้าร้านจะแก้ใน ERP แล้วสถานะเปลี่ยนเป็น "แก้แล้ว" เอง',
+  { k:'fix', c:'fee', t:'ส่งผิด อยากแก้ ทำยังไง (ค่ามือ / ค่าคอม)', img:[['guide-fix-1.png','นึกได้เอง: ผลงานของฉัน ① กดจุดสามจุดที่รายการนั้น ② ขอแก้ไขค่ามือ/ค่าคอม'],['guide-fix-2.png','แก้ในใบเดิมแล้วกดบันทึก: ① ใส่เหตุผล ② ส่ง'],['guide-cmp-2.png','เทียบแล้วไม่ตรง ฉันส่งผิดเอง: ① ยอดคิดคอม ② เปอร์เซ็นต์ ③ ค่าคอมที่ถูก ④ เหตุผล ⑤ ส่งยอดที่แก้'],['guide-cmp-3.png','แจ้ง ERP ผิด: ① บอกว่าผิดตรงไหน ② ส่งเรื่อง'],['guide-cmp-4.png','ค่ามือแก้ทีละเคส: ① ฉันส่งผิดเอง ② แจ้ง ERP ผิด']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','CRM','แอดมิน'], steps:[
+    'ยังไม่ได้กดส่ง (เป็นแบบร่าง): เปิด "แบบร่างของฉัน" แก้แล้วบันทึกได้เลย ไม่ต้องขอแก้',
+    'ส่งแล้วนึกได้เอง (หน้าร้านอาจยังไม่ได้ลง): เปิด "ผลงานของฉัน" กดจุดสามจุดที่รายการนั้น > "ขอแก้ไขค่ามือ/ค่าคอม" > แก้ให้ถูก บันทึก แล้วใส่เหตุผล · ยอดใหม่มีผลทันที รอผู้ตรวจอนุมัติ',
+    'ห้ามส่งใบใหม่ซ้ำ ให้แก้ที่ใบเดิม ไม่อย่างนั้นยอดจะซ้ำ 2 รายการ',
+    'เทียบกับ ERP แล้วไม่ตรง เพราะเราส่งผิด: กด "ฉันส่งผิดเอง" ใส่ยอดที่ถูกและเหตุผล · ยอดเปลี่ยนทันที ไม่ต้องรอหน้าร้าน',
+    'เทียบกับ ERP แล้วไม่ตรง เพราะหน้าร้านบันทึกผิด: กด "แจ้ง ERP ผิด" เขียนว่าผิดตรงไหน หน้าร้านจะแก้ใน ERP แล้วสถานะเปลี่ยนเป็น "แก้แล้ว" เอง',
     'ถ้าขึ้น "แก้แล้วยังไม่ตรง" ให้ดูยอดอีกครั้งแล้วแจ้งใหม่',
+    'ยืนยันส่งสรุปของวันนั้นไปแล้วค่อยแก้: แก้เสร็จให้กด "ยืนยันส่งสรุป" อีกครั้ง',
+    'ขึ้น "รออนุมัติแก้ไข": แก้ใบนั้นซ้ำไม่ได้จนกว่าผู้ตรวจจะตอบ · ถ้าไม่อนุมัติ ยอดจะกลับเป็นของเดิม',
     'ส่งแก้ให้เสร็จก่อนปิดรอบเงินเดือนวันที่ 25'] },
   { k:'count-med', c:'count', t:'นับสต๊อกรายวัน: ผู้ช่วยแพทย์ (ยา / หัตถการ)', img:[['guide-count-1.png','① แท็บยา/หัตถการ ② ถ่ายรูป ③ ตรง ④ ไม่ตรง ใส่จำนวนแล้วบันทึก ⑤ มีของหลายจุด ⑥ นับเพิ่มอีกจุด'],['guide-count-2.png','นับหลายจุด: ① เลือกจุด ② จุดอื่น ③ เลือกสินค้า ④ จำนวน ⑤ ถ่ายเพิ่ม ⑥ บันทึกจุดนี้'],['guide-count-3.png','① ขอให้หน้าร้านช่วยนับ ② เลือกสินค้า ③ ส่ง'],['guide-count-4.png','① แก้จุดที่นับแล้ว ② เหตุผลถ้าไม่ตรง ③ ส่งผลเช็กของสาขา']], for:['ผู้ช่วยแพทย์'], steps:[
     'หน้าแรกกด "เช็กสต็อก" แท็บ "ยา/หัตถการ" ทำทุกวันก่อน 11:30 น.',
@@ -6572,7 +6618,7 @@ const STAFF_MANUAL = [
 // ลิงก์ตรง ?manual=<k> เปิดได้โดยไม่ต้องเข้าสู่ระบบ (เนื้อหาเป็นวิธีใช้ รูปเป็นข้อมูลตัวอย่าง)
 const MANUAL_CAT = [['fee','ค่ามือ / ค่าคอม'],['count','นับสต๊อก'],['move','รับเข้า เบิก โอน'],['shop','งานดูแลร้าน'],['boss','ภาพรวมและตรวจสต๊อก'],['work','เวลาทำงาน และการลา'],['pay','เงินและสวัสดิการ'],['info','ประกาศและเอกสาร'],['me','บัญชีของฉัน']];
 const MANUAL_JOBS = ['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','พี่เลี้ยง','CRM','แอดมิน','แม่บ้าน','บัญชี','การเงินและบัญชี','ผู้จัดการเขต','หัวหน้าฝ่ายปฏิบัติการ','กรรมการบริษัท'];
-const MANUAL_LINK = { fee:['fee','comm'] }; // ลิงก์เดียวเปิดหลายเรื่อง
+const MANUAL_LINK = { fee:['fee','comm','check','fix'] }; // ลิงก์เดียวเปิดหลายเรื่อง
 let manualFind = '';
 const manualRow = s=> `<button type="button" class="mnrow" data-mnk="${s.k}"><span>${docEsc(s.t)}</span><i>›</i></button>`;
 const manualGroup = list=> MANUAL_CAT.map(([c,n])=>{ const l = list.filter(s=> s.c===c); return l.length ? `<div class="mncat">${n}</div>${l.map(manualRow).join('')}` : ''; }).join('');
