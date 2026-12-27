@@ -6016,6 +6016,12 @@ let mv = null; // { info, view, kind, op, lines, to, src, note, reason, extra, m
 const mvBody = ()=> document.getElementById('docsBody');
 const mvNum = n => String(Number(n));
 const mvBE = d => `${d.slice(8,10)}/${d.slice(5,7)}/${Number(d.slice(0,4))+543}`;
+/* ล็อกรับของหมดอายุ / ใกล้หมดอายุ (ออม 27/12/2569 · ERP 00552): รับของเข้า วันหมดอายุต้องเหลืออย่างน้อย MV_MIN_EXP_DAYS วัน นับจากวันที่ส่งใบ
+   เปลี่ยนตัวเลขที่นี่ที่เดียว (ฝั่งระบบ: private.stock_receive_min_expiry_days) */
+const MV_MIN_EXP_DAYS = 90;
+const mvExpBad = (name, exp, base)=>{ exp = String(exp||''); if(exp.length!==10) return ''; const b = base || mv.info.date, d = new Date(b+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+MV_MIN_EXP_DAYS);
+  return exp < b ? `${name} หมดอายุ ${mvBE(exp)} (หมดอายุแล้ว) รับเข้าไม่ได้ — แจ้งบัญชี/ผู้จัดการ` : exp < d.toISOString().slice(0,10) ? `${name} หมดอายุ ${mvBE(exp)} (เหลือไม่ถึง ${MV_MIN_EXP_DAYS} วัน) รับเข้าไม่ได้ — แจ้งบัญชี/ผู้จัดการ` : ''; };
+const MV_EXP_CSS = 'color:#B91C1C;font-weight:700;font-size:13px;margin:6px 0 0;';
 const mvHm = ts => new Date(ts).toLocaleTimeString('th-TH',{ timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', hour12:false });
 const mvDirty = ()=> !!(mv && (mv.view==='form' || mv.view==='review') && ((mv.lines||[]).some(l=> l.front || l.back || l.busy || l.pick || (l.qty!=null && l.qty!=='')) || mv.extra));
 const mvLeaveOk = ()=> !mvDirty() || confirm('ยังไม่ได้ส่งให้บัญชี หน้านี้บันทึกร่างไม่ได้\nถ้าออกตอนนี้ ต้องทำใหม่ ออกเลยไหม');
@@ -6114,11 +6120,11 @@ function mvFix(){
       : `<div class="mvc"><div style="display:flex;gap:8px;"><b style="flex:1;min-width:0;">${k+1}. ${docEsc(l.name)}</b>${!io && left>1?`<button type="button" class="mvlk" style="color:#B91C1C;" data-fxdel="${k}">ลบ</button>`:''}</div>
         ${io?'':l.finding?`<label>ค้นหาสินค้าในระบบ</label><input type="text" data-fxq="${k}" autocomplete="off" placeholder="พิมพ์ชื่อสินค้า"><div class="mvlist" id="fxlist-${k}"></div>`:`<button type="button" class="mvlk" data-fxfind="${k}">เปลี่ยนสินค้า</button>`}
         <label>${io?'จำนวนที่ได้รับจริง':'จำนวน'}${l.unit?' ('+docEsc(l.unit)+')':''}${io && l.sent!=null?' · ส่งมา '+mvNum(l.sent):''}</label><input type="number" inputmode="decimal" min="0" data-fxf="${k}:qty" value="${docEsc(l.qty)}">
-        ${f.kind==='receive'?`${l.no_lot?'':`<div class="mvtwo"><div><label>Lot</label><input type="text" maxlength="100" data-fxf="${k}:lot" value="${docEsc(l.lot)}"></div><div><label>วันหมดอายุ</label><input type="date" data-fxf="${k}:exp" value="${docEsc(l.exp)}"></div></div>`}<label class="mvchk"><input type="checkbox" data-fxno="${k}" ${l.no_lot?'checked':''}> บนกล่องไม่มี Lot / วันหมดอายุ</label>`:''}
+        ${f.kind==='receive'?`${l.no_lot?'':`<div class="mvtwo"><div><label>Lot</label><input type="text" maxlength="100" data-fxf="${k}:lot" value="${docEsc(l.lot)}"></div><div><label>วันหมดอายุ</label><input type="date" data-fxf="${k}:exp" value="${docEsc(l.exp)}"></div></div><div id="fxexp-${k}" role="alert" style="${MV_EXP_CSS}">${docEsc(mvExpBad(l.name, l.exp, f.sentDay))}</div>`}<label class="mvchk"><input type="checkbox" data-fxno="${k}" ${l.no_lot?'checked':''}> บนกล่องไม่มี Lot / วันหมดอายุ</label>`:''}
         ${io?'':`<div class="mvshots">${['front',...(f.kind==='receive'?['back']:[])].map(sd=>`<button type="button" class="mvshot${l[sd+'Data']?' has':''}" data-fxshot="${k}:${sd}">${l[sd+'Data']?`<img src="${l[sd+'Data']}" alt="">`:''}<span>${l.busy===sd?'กำลังส่ง…':l[sd+'Data']?'ถ่ายใหม่':sd==='front'?'ถ่ายรูปใหม่ (ถ้าต้องแก้รูป)':'ถ่ายด้านหลังใหม่'}</span></button>`).join('')}</div>`}</div>`).join('')
     + `<label for="fxNote">หมายเหตุถึงบัญชี <small>(ไม่ได้แก้อะไรในใบ ต้องใส่)</small></label><input type="text" id="fxNote" maxlength="500" value="${docEsc(f.note)}"><div class="msg err" id="fxMsg" role="alert">${docEsc(f.msg||'')}</div><button type="button" class="btn" id="fxSend" style="width:100%;margin-top:12px;min-height:50px;" ${f.sending?'disabled':''}>${f.sending?'กำลังส่ง…':'ส่งให้บัญชีตรวจอีกครั้ง'}</button>`;
   const b = mvBody(), on = (sel, ev, fn)=> b.querySelectorAll(sel).forEach(e=> e[ev] = ()=>{ f.dirty = true; fn(e); });
-  on('[data-fxf]','oninput', e=>{ const [k,x] = e.dataset.fxf.split(':'); f.lines[k][x] = e.value; });
+  on('[data-fxf]','oninput', e=>{ const [k,x] = e.dataset.fxf.split(':'); f.lines[k][x] = e.value; if(x==='exp'){ const w = document.getElementById('fxexp-'+k); if(w) w.textContent = mvExpBad(f.lines[k].name, e.value, f.sentDay); } });
   on('[data-fxno]','onchange', e=>{ f.lines[e.dataset.fxno].no_lot = e.checked; mvRender(); });
   on('[data-fxdel]','onclick', e=>{ f.lines[e.dataset.fxdel].remove = true; mvRender(); });
   on('[data-fxback]','onclick', e=>{ f.lines[e.dataset.fxback].remove = false; mvRender(); });
@@ -6161,7 +6167,7 @@ function mvRefixed(){
 }
 async function mvFixSend(){
   const s = mv, f = s.fix; if(f.sending) return;
-  const bad = f.lines.some(l=> l.busy) ? 'รอส่งรูปให้เสร็จก่อน' : f.lines.map((l,k)=>{ if(l.remove) return ''; const q = Number(l.qty); return String(l.qty).trim()==='' || !Number.isFinite(q) || q<0 || (q===0 && f.kind!=='transfer_in') ? `รายการที่ ${k+1} ใส่จำนวน` : ''; }).find(Boolean);
+  const bad = f.lines.some(l=> l.busy) ? 'รอส่งรูปให้เสร็จก่อน' : f.lines.map((l,k)=>{ if(l.remove) return ''; const q = Number(l.qty); return String(l.qty).trim()==='' || !Number.isFinite(q) || q<0 || (q===0 && f.kind!=='transfer_in') ? `รายการที่ ${k+1} ใส่จำนวน` : f.kind==='receive' && !l.no_lot && l.exp!==l.was.exp ? mvExpBad(l.name, l.exp, f.sentDay) : ''; }).find(Boolean);
   if(bad){ f.msg = bad; document.getElementById('fxMsg').textContent = bad; return; }
   if(mvFixLate(f) && !f.late.trim()){ f.msg = 'ลงย้อนหลัง ต้องใส่เหตุผล'; document.getElementById('fxMsg').textContent = f.msg; document.getElementById('fxLate').focus(); return; }
   if(!mvFixDiff(f).length && (!f.note.trim() || f.note.trim()===f.note0.trim())){ f.msg = 'ยังไม่ได้แก้วันที่ สินค้า หรือจำนวนในใบ ถ้าของเดิมถูกแล้ว ต้องใส่หมายเหตุบอกบัญชี'; document.getElementById('fxMsg').textContent = f.msg; document.getElementById('fxNote').focus(); return; }
@@ -6225,7 +6231,7 @@ function mvForm(){
         <div class="mvshots">${mvShot(L,k,'front',k0==='receive'?'ด้านหน้า':'สินค้า')}${k0==='receive' && mvAskBack(L)?mvShot(L,k,'back','ด้านหลัง (Lot/วันหมดอายุ)'):''}</div>
         ${L.reading?'<div class="hint" style="margin:8px 0 0;">AI กำลังอ่านรูป…</div>':L.aiMsg?`<div class="hint" style="margin:8px 0 0;color:#B45309;">${docEsc(L.aiMsg)}</div>`:''}
         ${mvPickHtml(L,k)}
-        ${k0==='receive' && mvKnown(L) && mvIsGen(L) && !L.back ? '<div class="hint" style="margin:8px 0 0;">ของใช้ทั่วไป ไม่ต้องถ่ายด้านหลัง ไม่ต้องใส่วันหมดอายุ</div>' : k0==='receive' && mvKnown(L) && !L.back ? '<div class="mvwarn" style="margin:10px 0 0;">ถ่ายด้านหลังให้เห็น Lot และวันหมดอายุ แล้ว AI จะอ่านให้</div>' : k0==='receive' && mvKnown(L) ? `${L.no_lot?'':`<div class="mvtwo"><div><label>Lot</label><input type="text" maxlength="100" data-mvf="${k}:lot" value="${docEsc(L.lot||'')}"></div><div><label>วันหมดอายุ${mvNeedExp(L)?'':' (ถ้ามี)'}</label><input type="date" data-mvf="${k}:expiry" value="${docEsc(L.expiry||'')}"></div></div>`}
+        ${k0==='receive' && mvKnown(L) && mvIsGen(L) && !L.back ? '<div class="hint" style="margin:8px 0 0;">ของใช้ทั่วไป ไม่ต้องถ่ายด้านหลัง ไม่ต้องใส่วันหมดอายุ</div>' : k0==='receive' && mvKnown(L) && !L.back ? '<div class="mvwarn" style="margin:10px 0 0;">ถ่ายด้านหลังให้เห็น Lot และวันหมดอายุ แล้ว AI จะอ่านให้</div>' : k0==='receive' && mvKnown(L) ? `${L.no_lot?'':`<div class="mvtwo"><div><label>Lot</label><input type="text" maxlength="100" data-mvf="${k}:lot" value="${docEsc(L.lot||'')}"></div><div><label>วันหมดอายุ${mvNeedExp(L)?'':' (ถ้ามี)'}</label><input type="date" data-mvf="${k}:expiry" value="${docEsc(L.expiry||'')}"></div></div><div id="mvexp-${k}" role="alert" style="${MV_EXP_CSS}">${docEsc(mvExpBad(mvLineName(L), L.expiry))}</div>`}
           ${mvIsDrug(L)?'<div class="hint" style="margin:6px 0 0;">เป็นยา ต้องใส่ Lot และวันหมดอายุ</div>':`<label class="mvchk"><input type="checkbox" data-mvnolot="${k}" ${L.no_lot?'checked':''}> บนกล่องไม่มี Lot / วันหมดอายุ</label>`}`:''}
         ${L.pick||L.isNew?`<div class="mvtwo"><div><label>${k0==='receive'?'จำนวนที่นับได้จริง':k0==='issue'?'จำนวนที่เบิก':'จำนวนที่ส่ง'}</label><input type="number" inputmode="decimal" min="0" data-mvf="${k}:qty" value="${docEsc(L.qty??'')}" placeholder="นับเอง"></div><div><label>หน่วย</label>${k0==='receive' || !L.pick?`<input type="text" maxlength="50" data-mvf="${k}:unit" value="${docEsc(L.unit||'')}">`:`<div class="mvunit">${docEsc(unit||'-')}</div>`}</div></div>`:''}
       </div>`; }).join('') + '<button type="button" class="btn ghost" style="width:100%;" id="mvAdd">+ ถ่ายรูปรายการต่อไป</button>';
@@ -6239,7 +6245,7 @@ function mvBind(){
   const s = mv, b = mvBody(), on = (sel, ev, fn)=> b.querySelectorAll(sel).forEach(e=> e[ev] = ()=> fn(e)), g = id=> document.getElementById(id);
   on('[data-mvin]','onclick', e=> mvPickIn(e.dataset.mvin));
   on('[data-mvshot]','onclick', e=>{ const [k,side] = e.dataset.mvshot.split(':'); mvShoot(k, side); });
-  on('[data-mvf]','oninput', e=>{ const [k,f] = e.dataset.mvf.split(':'); const L = s.lines[Number(k)]; L[f] = e.value; if(f==='type'){ if(L.type==='drug') L.no_lot = false; mvRender(); } });
+  on('[data-mvf]','oninput', e=>{ const [k,f] = e.dataset.mvf.split(':'); const L = s.lines[Number(k)]; L[f] = e.value; if(f==='type'){ if(L.type==='drug') L.no_lot = false; mvRender(); } if(f==='expiry'){ const w = g('mvexp-'+k); if(w) w.textContent = mvExpBad(mvLineName(L), L.expiry); } });
   on('[data-mvnolot]','onchange', e=>{ s.lines[Number(e.dataset.mvnolot)].no_lot = e.checked; mvRender(); });
   on('[data-mvdel]','onclick', e=>{ s.lines.splice(Number(e.dataset.mvdel),1); mvRender(); });
   on('[data-mvfind]','onclick', e=>{ const k = e.dataset.mvfind, L = s.lines[Number(k)]; Object.assign(L, { finding:true, q:'' }); mvRender(); const q = b.querySelector(`[data-mvq="${k}"]`); if(q) q.focus(); });
@@ -6313,6 +6319,7 @@ function mvCheck(){
     else if(s.kind==='receive' && !mvIsGen(L) && !L.back) bad.push(n+'ถ่ายรูปด้านหลัง');
     else if(s.kind==='receive' && !mvNoLot(L) && !String(L.lot||'').trim()) bad.push(n+'ใส่ Lot'+(mvIsDrug(L)?'':' หรือติ๊กว่าบนกล่องไม่มี'));
     else if(s.kind==='receive' && !mvNoLot(L) && !mvIsGen(L) && mvNeedExp(L) && !L.expiry) bad.push(n+'ใส่วันหมดอายุ'+(mvIsDrug(L)?'':' หรือติ๊กว่าบนกล่องไม่มี'));
+    else if(s.kind==='receive' && !mvNoLot(L) && mvExpBad(mvLineName(L), L.expiry)) bad.push(mvExpBad(mvLineName(L), L.expiry));
     else if(!has || q<=0) bad.push(n+'ใส่จำนวน');
     else if(s.kind!=='receive' && !L.pick && !String(L.unit||'').trim()) bad.push(n+'ใส่หน่วย');
   });
@@ -6691,6 +6698,7 @@ const STAFF_MANUAL = [
   { k:'receive', c:'move', t:'รับของเข้า', img:[['guide-move-1.png','ปุ่มรับเข้า/เบิกใช้: ① รับของเข้า ② รับโอน ③ โอนออก ④ เบิกใช้ทั่วไป'],['guide-move-2.png','① รูปด้านหน้า ② ชื่อที่ AI อ่านได้ถูกแล้ว กดใช่ ③ ไม่ใช่ กดค้นหาเอง ④ วันที่ ปกติคือวันนี้'],['guide-move-3.png','① รูปด้านหลังให้เห็น Lot ② ตรวจเลข Lot ③ จำนวน ④ รายการต่อไป ⑤ ตรวจข้อมูลก่อนส่ง'],['guide-move-4.png','① แก้ไข ② ยืนยันส่งบัญชี']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
     'หน้าแรกกด "รับเข้า/เบิกใช้" › "รับของเข้า" › ถ่ายรูปด้านหน้า แล้วเลือกชื่อสินค้า',
     'ถ่ายด้านหลังให้เห็น Lot และวันหมดอายุ ตรวจตัวเลขให้ตรงกับของจริง แล้วใส่จำนวน · ของใช้ทั่วไปถ่ายด้านหน้าอย่างเดียว',
+    'ของที่หมดอายุแล้ว หรือวันหมดอายุเหลือไม่ถึง '+MV_MIN_EXP_DAYS+' วัน ระบบไม่ให้รับเข้า ให้แจ้งบัญชี/ผู้จัดการ',
     'วันที่: ระบบใส่วันนี้ให้ · ลืมลงของวันก่อน แตะช่องวันที่เปลี่ยนเป็นวันที่รับของจริง แล้วบอกเหตุผล (ใช้ได้ทั้งรับ โอน และเบิก)',
     'กด "ตรวจข้อมูลก่อนส่ง" › ยืนยัน · บันทึกร่างไม่ได้ ต้องส่งให้จบ · สต๊อกเปลี่ยนเมื่อบัญชียืนยัน'] },
   { k:'transfer', c:'move', t:'โอนออก / รับโอนระหว่างสาขา', img:[['guide-move-5.png','โอนออก: ① สาขาปลายทาง ② รูป ③ จำนวน ④ ตรวจ'],['guide-move-6.png','รับโอน: ① จำนวนที่ได้รับจริง ② รูป ③ หมายเหตุ ④ ตรวจ']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
