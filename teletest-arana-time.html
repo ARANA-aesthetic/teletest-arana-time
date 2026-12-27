@@ -2486,7 +2486,7 @@ function getStaffToken(){ try{ return localStorage.getItem(STAFF_TOKEN_KEY)||'';
 function setStaffToken(t){ try{ if(t) localStorage.setItem(STAFF_TOKEN_KEY, t); else localStorage.removeItem(STAFF_TOKEN_KEY); }catch(e){} }
 // แจ้งผลบันทึกทุกปุ่ม (ออม 26/12/2569): ระหว่างรอบังจอไม่ให้กดซ้ำ บันทึกได้ขึ้นแถบเขียว
 const PORTAL_SAVE = { portal_stock_spot_save:'บันทึกเรียบร้อย', portal_stock_spot_why:'บันทึกเรียบร้อย', portal_stock_spot_cancel:'ยกเลิกเรียบร้อย', portal_stock_spot_request:'ส่งให้หน้าร้านช่วยนับแล้ว',
-  portal_stock_spot_submit:'ส่งผลเช็กเรียบร้อย', portal_stock_daily_submit:'ส่งผลเช็กเรียบร้อย', portal_stock_move_submit:'ส่งเรียบร้อย', portal_stock_move_recall:'เรียบร้อย', portal_stock_move_flag:'แจ้งบัญชีแล้ว', portal_stock_move_resend:'ส่งใหม่เรียบร้อย', portal_stock_view_request:'ส่งคำขอเรียบร้อย',
+  portal_stock_spot_submit:'ส่งผลเช็กเรียบร้อย', portal_stock_recount_open:'เปิดให้นับใหม่แล้ว', portal_stock_recount_cancel:'ยกเลิกเรียบร้อย', portal_stock_daily_submit:'ส่งผลเช็กเรียบร้อย', portal_stock_move_submit:'ส่งเรียบร้อย', portal_stock_move_recall:'เรียบร้อย', portal_stock_move_flag:'แจ้งบัญชีแล้ว', portal_stock_move_resend:'ส่งใหม่เรียบร้อย', portal_stock_view_request:'ส่งคำขอเรียบร้อย',
   portal_document_sign:'เซ็นรับทราบเรียบร้อย', portal_announcement_ack:'รับทราบเรียบร้อย', portal_debt_pay:'ส่งแจ้งชำระเรียบร้อย', portal_set_home:'บันทึกเรียบร้อย', portal_change_pin:'เปลี่ยน PIN เรียบร้อย' };
 const saveBusy = { n:0, slow:null,
   show(){ this.n++; if(document.getElementById('saveBusy')) return;
@@ -5546,6 +5546,7 @@ async function loadStockHome(){
   card.innerHTML = `<div class="sectitle" style="margin-bottom:4px;">สต็อกวันนี้ · สาขา${docEsc(r.branch)}<span class="hlink" id="stkGoCheck" style="cursor:pointer;">เช็กสต็อก ›</span></div>
     <div class="hint">${stTxt('ยา', st.med)} · ${stTxt('ทรีตเมนต์', st.treatment)}${Number(st.pending||0)>0?` · <span style="color:#B45309;">รอบัญชีตรวจ ${st.pending} รายการ</span>`:''}</div>
     ${nq?`<div class="hint" style="background:#EFF6FF;color:#1E40AF;border-radius:8px;padding:8px 10px;margin:6px 0;font-weight:700;cursor:pointer;" id="stkGoSpot">มีรายการขอให้ช่วยนับ ${nq} จุด ›</div>`:''}
+    ${Number(r.recount_open||0)>0?`<div class="hint" style="background:#FFFBEB;color:#92400E;border-radius:8px;padding:8px 10px;margin:6px 0;font-weight:700;cursor:pointer;" id="stkGoRecount">บัญชีขอให้นับสต็อกใหม่ ${r.recount_open} รายการ ›</div>`:''}
     ${stockFindBox()}<div data-strest>${stockBarsHTML('home', [
       { id:'ok', title:'ขายได้', col:'ok', hdr, rows: sp.ok },
       expB[0],
@@ -5558,6 +5559,7 @@ async function loadStockHome(){
   wireStockFind(card, [{ branch: r.branch, items: stockAllItems(r), exp: myExp }], false);
   document.getElementById('stkGoCheck').onclick = ()=> openStockCheck();
   const gs = document.getElementById('stkGoSpot'); if(gs) gs.onclick = ()=> openStockCheck();
+  const gr = document.getElementById('stkGoRecount'); if(gr) gr.onclick = async ()=>{ await openStockCheck(); const g = spotSt && !spotSt.r.recount && (spotSt.r.groups||[]).find(x=> x.recount); if(g) spotLoad(g.g, true); };
 }
 // ผู้บริหาร / ผู้จัดการ / บัญชี (ไม่มีสาขาประจำ): ตารางทุกสาขา + ควรสั่งของ (ผู้บริหาร/ผู้จัดการ) + ใกล้หมดอายุ
 async function renderStockOverview(card, tok, branches, alerts){
@@ -5637,6 +5639,7 @@ async function spotLoad(group, keep, quiet){
   const same = old && old.r.group === r.group && old.r.date === r.date;
   spotSt = { r, view: old ? old.view : 'list', f: old ? old.f : null, loc: same ? old.loc : {}, why: same ? { ...why, ...old.why } : why, msg: same ? old.msg : '', okMsg: same ? old.okMsg : '', doneOpen: same && old.doneOpen, outOpen: same && old.outOpen };
   if(same) spotMerge(old.r);
+  if(r.recount && !(old && old.r.recount && old.r.recount.id === r.recount.id)){ r.items.forEach(i=> delete spotSt.why[i.id]); try{ localStorage.setItem(spotWhyKey(r), JSON.stringify(spotSt.why)); }catch(_){} }
   spotAuto();
   spotRender();
   return true;
@@ -5667,7 +5670,7 @@ function spotMerge(was){
   if(hit.length) s.okMsg = 'เพื่อนนับให้แล้ว: ' + hit.join(', ');
 }
 const spotWhyOf = id => String((spotSt.r.whys && spotSt.r.whys[id] && spotSt.r.whys[id].t) || '').trim();
-const spotNeed = i => Number(i.qty||0) > 0 || spotSum(i.id).L.length || spotWait(i.id).length || (spotSt.loc[i.id]||{}).ok === false;
+const spotNeed = i => !!spotSt.r.recount || Number(i.qty||0) > 0 || spotSum(i.id).L.length || spotWait(i.id).length || (spotSt.loc[i.id]||{}).ok === false;
 const spotDone = i => { const x = spotSum(i.id); return !!x.L.length && !spotWait(i.id).length && (!x.diff || !!spotWhyOf(i.id)); };
 async function spotWhySave(id){
   const s = spotSt, t = String(s.why[id]||'').trim(); if(!t){ alert('ใส่เหตุผลที่ไม่ตรง'); return; }
@@ -5707,18 +5710,18 @@ function spotRender(){
   const a = document.activeElement, key = a && body.contains(a) && a.dataset && a.dataset.sk, pos = key && a.type !== 'number' ? a.selectionStart : null;
   const helper = spotSt.r.role === 'helper';
   document.getElementById('docsTitle').textContent = helper ? 'ช่วยนับสต็อก' : 'เช็กสต็อก';
-  body.innerHTML = spotSt.view === 'form' ? spotFormHTML() : helper ? spotHelperHTML() : spotTabsHTML() + spotListHTML();
+  body.innerHTML = spotSt.view === 'form' ? spotFormHTML() : spotSt.view === 'recount' ? spotRecountHTML() : helper ? spotHelperHTML() : spotTabsHTML() + spotListHTML();
   spotBind(body);
   if(key){ const el = body.querySelector(`[data-sk="${key}"]`); if(el){ el.focus({ preventScroll:true }); if(pos != null) try{ el.setSelectionRange(pos, pos); }catch(_){} } }
 }
 // ครีม/น้ำหอมที่ขาย: รอบนับมาจากเซิร์ฟเวอร์ (due.daily) นับทุกวัน = ไม่มีวงเล็บ · สัปดาห์ละครั้ง = มีวงเล็บ (ออม 27/12/2569 · ERP 00555)
 const spotTabTxt = x => x.g === 'sale' && x.due && x.due.daily ? STOCK_GROUP_TXT.sale : SPOT_TAB[x.g];
-const spotTabsHTML = ()=> `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${spotSt.r.groups.map(x=> `<button class="btn ${x.g === spotSt.r.group ? '' : 'ghost'} sm" data-sptab="${x.g}">${spotTabTxt(x)}</button>`).join('')}</div>`;
+const spotTabsHTML = ()=> `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${spotSt.r.groups.map(x=> `<button class="btn ${x.g === spotSt.r.group ? '' : 'ghost'} sm" data-sptab="${x.g}">${spotTabTxt(x)}${x.recount?' · นับใหม่':''}</button>`).join('')}</div>`;
 const spotBadge = (t, c)=> `<span class="st ${c}">${t}</span>`;
 function spotRowHTML(i){
   const s = spotSt, q = Number(i.qty||0), { L, total, diff } = spotSum(i.id), W = spotWait(i.id), u = i.unit ? ' ' + docEsc(i.unit) : '', l = s.loc[i.id] || {};
   if(!L.length && !W.length){
-    if(q <= 0 && l.ok !== false) return `<div class="docrow" style="cursor:default;opacity:.75;"><div class="t">${docEsc(i.name)}${spotBadge('หมด','r')}</div><div class="m">ระบบ 0${u} · <a href="#" data-spbad="${i.id}">เจอของ (ไม่ตรง)</a></div></div>`;
+    if(q <= 0 && l.ok !== false && !s.r.recount) return `<div class="docrow" style="cursor:default;opacity:.75;"><div class="t">${docEsc(i.name)}${spotBadge('หมด','r')}</div><div class="m">ระบบ 0${u} · <a href="#" data-spbad="${i.id}">เจอของ (ไม่ตรง)</a></div></div>`;
     const ph = l.busy ? `<span class="hint">${docEsc(l.busy)}</span>` : l.path ? `<span style="color:#15803D;font-size:12px;font-weight:700;">ถ่ายแล้ว ${docEsc(l.at||'')}</span>` : '';
     return `<div class="docrow" style="cursor:default;${l.ok===false?'border-color:#F87171;background:#FEF2F2;':''}"><div class="t">${docEsc(i.name)}</div><div class="m">ระบบ ${stockNum(q)}${u}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;">
@@ -5736,22 +5739,24 @@ function spotRowHTML(i){
     <button class="btn ghost sm" style="margin-top:6px;" data-spmore="${i.id}">+ เพิ่มจุดของสินค้านี้</button></div>`;
 }
 function spotState(){
-  const r = spotSt.r, need = r.items.filter(i=> Number(i.qty||0) > 0 || spotSum(i.id).L.length || spotWait(i.id).length);
+  const r = spotSt.r, need = r.items.filter(i=> !!r.recount || Number(i.qty||0) > 0 || spotSum(i.id).L.length || spotWait(i.id).length); // นับใหม่ = ทุกรายการที่ขอต้องนับ (ระบบบอกว่าหมดก็ต้องนับ)
   const left = need.filter(i=> !spotSum(i.id).L.length && !spotWait(i.id).length).length, wait = r.requests.filter(q=> !q.spot_id && q.group === r.group).length;
   const nw = need.filter(i=> { const x = spotSum(i.id); return x.L.length && !spotWait(i.id).length && x.diff && !spotWhyOf(i.id); }).length;
-  return { need, left, wait, nw, done: need.length - left, ok: need.length > 0 && !left && !wait && !nw };
+  return { need, left, wait, nw, done: need.length - left, ok: (need.length > 0 || !!r.recount) && !left && !wait && !nw };
 }
 const spotStateTxt = x => x.left ? `ยังไม่นับ ${x.left} รายการ` : x.wait ? `รอหน้าร้านนับ ${x.wait} จุด` : x.nw ? `ใส่เหตุผลอีก ${x.nw} รายการ` : x.need.length ? 'นับครบแล้ว' : 'ไม่มีของให้นับ';
 function spotListHTML(){
   const s = spotSt, r = s.r, d = r.due || {}, round = r.group==='supplies' || (r.group==='sale' && !d.daily); // round = นับเป็นรอบ (เดือน/สัปดาห์) ไม่ใช่ทุกวัน
   const ok = s.okMsg ? `<div class="card" style="background:#F0FDF4;color:#166534;">${docEsc(s.okMsg)}</div>` : '';
-  if(r.check){
+  if(r.check && !r.recount){
     const c = r.check;
     return ok + `<div class="card" style="background:#F0FDF4;"><b>ส่งแล้ว</b> โดย ${docEsc(c.by||'-')} · ${round?mvBE(c.date)+' ':''}${mvHm(c.submitted_at)} น. · ไม่ตรง ${c.mismatch_count||0} รายการ${round?`<br><span class="hint">รอบถัดไป ${spotDay(d.next)}</span>`:''}</div>`
-      + (c.lines||[]).map(l=> `<div class="docrow" style="cursor:default;"><div class="t">${docEsc(l.name||'-')}${spotBadge(l.review_status==='pending'?'รอบัญชีตรวจ':l.review_status==='adjusted'?'บัญชีปรับแล้ว':'บัญชีไม่ปรับ', l.review_status==='pending'?'p':'s')}</div><div class="m">ระบบ ${stockNum(l.system_qty)} · นับได้ ${stockNum(l.counted_qty)} · ${docEsc(l.reason||'')}</div></div>`).join('');
+      + (c.lines||[]).map(l=> `<div class="docrow" style="cursor:default;"><div class="t">${docEsc(l.name||'-')}${spotBadge(l.review_status==='pending'?'รอบัญชีตรวจ':l.review_status==='adjusted'?'บัญชีปรับแล้ว':'บัญชีไม่ปรับ', l.review_status==='pending'?'p':'s')}</div><div class="m">ระบบ ${stockNum(l.system_qty)} · นับได้ ${stockNum(l.counted_qty)} · ${docEsc(l.reason||'')}</div></div>`).join('')
+      + (c.can_recount ? '<div style="text-align:center;margin-top:12px;"><a href="#" class="hint" data-sprc="1" style="text-decoration:underline;">นับผิด? ขอนับใหม่บางรายการ</a></div>' : '');
   }
   if(!d.open) return `<div class="card" style="text-align:center;padding:24px 14px;"><b>ยังไม่ถึงวันนับ${STOCK_GROUP_TXT[r.group]}</b><div class="hint" style="margin-top:6px;">รอบถัดไป ${spotDay(d.next)}<br>หน้านี้จะเปิดให้ลงเองเมื่อถึงวัน</div></div>`;
   const x = spotState(); let zn = null;
+  const rc = r.recount, rcB = rc ? `<div class="card" style="background:#FFFBEB;color:#92400E;"><b>${rc.source==='review'?'บัญชีขอให้นับใหม่':'นับใหม่'} ${rc.n} รายการ</b>: ${docEsc(rc.reason||'')}<br><span class="hint">${rc.source==='review'?'':'ขอโดย '+docEsc(rc.by||'-')+' · '}รายการอื่นใช้ผลเดิมที่ส่งไปแล้ว${rc.source==='staff'?' · <a href="#" data-sprcx="1">ยกเลิกการนับใหม่</a>':''}</span></div>` : '';
   const all = [...r.items].sort((a,b)=> stockZoneNo(a) - stockZoneNo(b) || stockByName(a,b)), todo = all.filter(i=> spotNeed(i) && !spotDone(i)), done = all.filter(spotDone), out = all.filter(i=> !spotNeed(i));
   const fold = (k, open, title, list, col)=> list.length ? `<button type="button" data-spfold="${k}" aria-expanded="${!!open}" style="display:flex;justify-content:space-between;width:100%;border:1.5px solid ${col[0]};background:${col[1]};color:${col[2]};border-radius:10px;padding:11px 12px;margin-top:12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;">${title} ${list.length} รายการ<span>${open?'หุบ ▲':'ดู ▼'}</span></button>${open?`<div style="margin-top:8px;">${list.map(spotRowHTML).join('')}</div>`:''}` : '';
   const rows = todo.map(i=>{
@@ -5759,11 +5764,11 @@ function spotListHTML(){
     zn = z; const g = x.need.filter(y=> stockZone(y) === z);
     return `<div class="stcat" style="margin:14px 0 8px;display:flex;justify-content:space-between;color:#9D174D;font-size:13.5px;">${docEsc(z)}<span>${g.length ? `นับแล้ว ${g.filter(y=> spotSum(y.id).L.length).length}/${g.length}` : 'ไม่มีของ'}</span></div>` + spotRowHTML(i);
   }).join('');
-  return ok + `<div class="hint">สาขา${docEsc(r.branch)} · ${docEsc(STOCK_GROUP_TXT[r.group])}${r.group==='med'||r.group==='treatment'?' · ส่งก่อน 11:30 น.':''} · นับพร้อมกันได้หลายเครื่อง ใครบันทึกแล้วรายการจะหายจากทุกเครื่อง</div>
+  return ok + rcB + `<div class="hint">สาขา${docEsc(r.branch)} · ${docEsc(STOCK_GROUP_TXT[r.group])}${r.group==='med'||r.group==='treatment'?' · ส่งก่อน 11:30 น.':''} · นับพร้อมกันได้หลายเครื่อง ใครบันทึกแล้วรายการจะหายจากทุกเครื่อง</div>
     <button class="btn" style="width:100%;margin:8px 0;" data-spadd="1">+ นับเพิ่มอีกจุด</button>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0;"><b>นับแล้ว ${x.done}/${x.need.length}</b><button class="btn ghost sm" data-spall="1">ตรงทั้งหมด</button></div>
     ${rows || (x.need.length ? '<div class="card" style="text-align:center;background:#F0FDF4;color:#166534;"><b>นับครบทุกรายการแล้ว</b></div>' : '')}${fold('done', s.doneOpen, 'นับแล้ว', done, ['#86EFAC','#F0FDF4','#166534'])}${fold('out', s.outOpen, 'ระบบบอกว่าหมด', out, ['#D1D5DB','#F9FAFB','#4B5563'])}<div style="position:sticky;bottom:0;background:#fff;padding:10px 0 4px;border-top:1px solid var(--border,#eee);margin-top:10px;"><div class="hint" id="spotStateTxt" style="margin-bottom:6px;">${spotStateTxt(x)}</div>
-    <button class="btn" id="spotSubmit" style="width:100%;" ${x.ok && !s.busy?'':'disabled'}>${s.busy?'กำลังส่ง…':'ส่งผลเช็กของสาขา'}</button><div class="msg err" role="alert">${docEsc(s.msg||'')}</div></div>`;
+    <button class="btn" id="spotSubmit" style="width:100%;" ${x.ok && !s.busy?'':'disabled'}>${s.busy?'กำลังส่ง…':rc?'ส่งผลนับใหม่':'ส่งผลเช็กของสาขา'}</button><div class="msg err" role="alert">${docEsc(s.msg||'')}</div></div>`;
 }
 function spotHelperHTML(){
   const s = spotSt, r = s.r, w = r.requests.filter(q=> !q.spot_id), d = r.requests.filter(q=> q.spot_id), names = q=> (q.items||[]).map(i=> docEsc(i.name));
@@ -5773,7 +5778,7 @@ function spotHelperHTML(){
     <div class="sectitle" style="margin:10px 0 6px;">รายการที่ขอให้ช่วยนับ</div>
     ${w.map(q=> `<div class="docrow" style="cursor:default;"><div class="t">${docEsc(q.place)}${spotBadge('รอนับ','p')}</div><div class="m">ขอโดย ${docEsc(q.by||'-')} (${docEsc(q.job||'-')}) ${q.at}</div>${names(q).map(n=> `<div style="font-size:13.5px;margin-top:4px;">${n}</div>`).join('')}<button class="btn" style="width:100%;margin-top:8px;" data-spdo="${q.id}">นับรายการนี้</button></div>`).join('') || '<div class="card hint">ยังไม่มีใครขอให้ช่วยนับ</div>'}
     ${d.map(q=> { const p = r.spots.find(x=> x.id === q.spot_id && x.mine); return `<div class="docrow" style="cursor:default;border-color:#86EFAC;"><div class="t">${docEsc(q.place)}${spotBadge('นับแล้ว','s')}</div><div class="m">${names(q).join(', ')}<br>โดย ${docEsc(q.done_by||'-')} ${q.done_at||''}</div>${p && !q.sent?`<button class="btn ghost sm" style="margin-top:6px;" data-spdo="${q.id}">แก้</button>`:''}</div>`; }).join('')}
-    <div class="msg err" role="alert">${own && !r.check && (r.due||{}).open?'':docEsc(s.msg||'')}</div>
+    <div class="msg err" role="alert">${own && (!r.check || r.recount) && (r.due||{}).open?'':docEsc(s.msg||'')}</div>
     ${own?`<div class="sectitle" style="margin:16px 0 6px;">${r.groups.length > 1 ? 'นับสต็อกของสาขา' : docEsc(r.group === 'med' ? 'ยา (นับแทนวันนี้)' : STOCK_GROUP_TXT[r.group])}</div>${r.groups.length > 1 ? spotTabsHTML() : ''}` + spotListHTML():''}`;
 }
 function spotOpenForm(o){ spotSt.f = { id: mvUuid(), place:'', neu:false, photos:[], q:{}, ask:false, ...o }; spotSt.view = 'form'; spotSt.msg = ''; spotSt.okMsg = ''; spotRender(); document.getElementById('docsBody').scrollIntoView({ block:'start' }); }
@@ -5842,8 +5847,41 @@ async function spotSubmit(){
   if(!res || !res.ok){ s.msg = 'ส่งไม่สำเร็จ: ' + spotErr(res); await spotLoad(r.group, true); return; }
   try{ localStorage.removeItem(spotWhyKey(r)); }catch(_){}
   try{ await logAudit('stock_check', 'stock', r.branch, `เช็กสต็อก ${STOCK_GROUP_TXT[r.group]} สาขา${r.branch} ${res.items} รายการ · ไม่ตรง ${res.mismatch}`); }catch(_){}
-  s.okMsg = `ส่งแล้ว ${res.items} รายการ · ไม่ตรง ${res.mismatch} รายการ${res.mismatch?' (ส่งให้บัญชีตรวจแล้ว)':''}`; s.msg = '';
+  s.okMsg = `${res.recount?'ส่งผลนับใหม่แล้ว':'ส่งแล้ว'} ${res.items} รายการ · ไม่ตรง ${res.mismatch} รายการ${res.mismatch?' (ส่งให้บัญชีตรวจแล้ว)':''}`; s.msg = '';
   await spotLoad(r.group, true); loadStockHome();
+}
+// ---- ขอนับใหม่บางรายการ หลังส่งผลแล้ว / บัญชีตีกลับให้นับใหม่ (ออม 27/12/2569 · ERP 00559) ----
+// ผลเดิมไม่ถูกลบ: เซิร์ฟเวอร์เก็บบรรทัดเก่าเป็นประวัติ แล้วเพิ่มผลใหม่ในใบเดิม · ระหว่างนับใหม่ r.recount มีค่า หน้าจอนับเหลือเฉพาะตัวที่ขอ
+async function spotRecountPick(){
+  const s = spotSt, res = await portalRpc('portal_stock_recount_list', { p_token: getStaffToken(), p_group: s.r.group });
+  if(spotSt !== s) return;
+  if(!res || !res.ok){ alert('เปิดรายการไม่สำเร็จ: ' + spotErr(res)); return; }
+  s.rc = { items: res.items || [], pick: {}, why: '' }; s.view = 'recount'; s.okMsg = ''; s.msg = ''; spotRender(); document.getElementById('docsBody').scrollIntoView({ block:'start' });
+}
+function spotRecountHTML(){
+  const s = spotSt, x = s.rc, n = Object.keys(x.pick).length;
+  return `<button class="btn ghost sm" data-rcback="1">‹ กลับ</button><div class="sectitle" style="margin:10px 0 4px;">ขอนับใหม่บางรายการ</div>
+    <div class="hint">เลือกเฉพาะตัวที่นับผิด ตัวอื่นใช้ผลเดิม · ผลเดิมยังเก็บไว้ให้บัญชีดู · ขอได้ภายในวันที่ส่งผล</div>
+    <div class="card" style="padding:4px 12px;margin-top:8px;">${x.items.map(i=> `<label style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border,#eee);font-size:14px;${i.locked?'opacity:.55;':'cursor:pointer;'}"><input type="checkbox" data-rcpick="${i.id}" ${x.pick[i.id]?'checked':''} ${i.locked?'disabled':''} style="width:20px;height:20px;flex:none;"><span style="flex:1;">${docEsc(i.name||'-')}<br><span class="hint">${i.ok?'ตรง':`ไม่ตรง · ระบบ ${stockNum(i.system_qty)} นับได้ ${stockNum(i.counted_qty)}`}${i.again?' · นับใหม่แล้ว':''}${i.locked?' · บัญชีปิดรายการแล้ว':''}</span></span></label>`).join('') || '<div class="hint" style="padding:10px 0;">ไม่มีรายการ</div>'}</div>
+    <input type="text" maxlength="200" data-sk="rcwhy" data-rcwhy="1" aria-label="เหตุผลที่ขอนับใหม่" placeholder="เหตุผลที่ขอนับใหม่ เช่น นับผิด ลืมนับอีกจุด" value="${docEsc(x.why)}" style="${spotCss}margin-top:10px;">
+    <div class="msg err" role="alert">${docEsc(s.msg||'')}</div>
+    <button class="btn" id="rcGo" style="width:100%;margin-top:10px;" ${n && x.why.trim() && !x.busy?'':'disabled'}>${x.busy?'กำลังเปิด…':`เปิดให้นับใหม่ ${n||''} รายการ`}</button>`;
+}
+async function spotRecountGo(){
+  const s = spotSt, x = s.rc, ids = Object.keys(x.pick); if(x.busy || !ids.length || !x.why.trim()) return;
+  x.busy = true; s.msg = ''; spotRender();
+  const res = await portalRpc('portal_stock_recount_open', { p_token: getStaffToken(), p_group: s.r.group, p_items: ids, p_reason: x.why.trim() });
+  if(spotSt !== s) return;
+  x.busy = false;
+  if(!res || !res.ok){ s.msg = 'เปิดไม่สำเร็จ: ' + spotErr(res); spotRender(); return; }
+  s.view = 'list'; s.rc = null; s.loc = {}; await spotLoad(s.r.group, true);
+}
+async function spotRecountCancel(){
+  if(!confirm('ยกเลิกการนับใหม่ไหม ผลที่ส่งไปแล้วใช้ตามเดิม')) return;
+  const s = spotSt, res = await portalRpc('portal_stock_recount_cancel', { p_token: getStaffToken(), p_group: s.r.group });
+  if(!spotSt) return;
+  spotSt.msg = res && res.ok ? '' : 'ยกเลิกไม่สำเร็จ: ' + spotErr(res); spotSt.loc = {};
+  await spotLoad(spotSt.r.group, true);
 }
 function spotFind(body){
   const s = spotSt, f = s.f, inp = body.querySelector('[data-spfind]'), res = body.querySelector('[data-spres]'); if(!inp) return;
@@ -5863,7 +5901,7 @@ function spotBind(body){
   on('[data-spcnt]', i=> i.oninput = ()=>{ L(i.dataset.spcnt).cnt = i.value; });
   on('[data-spsave]', b=> b.onclick = ()=>{ const l = L(b.dataset.spsave); s.msg = !l.path ? 'ถ่ายรูปก่อนบันทึก' : (l.cnt === '' || l.cnt == null || !(Number(l.cnt) >= 0)) ? 'ใส่จำนวนที่นับได้จริง' : Number(l.cnt) !== Number((r.items.find(x=> x.id === b.dataset.spsave)||{}).qty||0) && !String(s.why[b.dataset.spsave]||'').trim() ? 'ใส่เหตุผลที่ไม่ตรง' : ''; if(s.msg){ alert(s.msg); s.msg = ''; return; } spotQuick([b.dataset.spsave]); });
   on('[data-spphoto]', i=> i.onchange = async ()=>{ spotPickAt = 0; const id = i.dataset.spphoto, l = L(id); l.busy = 'กำลังส่งรูป…'; spotRender(); const p = await spotUpload(i.files && i.files[0], id); l.busy = ''; if(p.path){ l.path = p.path; l.at = p.at; } if(!spotSt) return; if(p.msg){ spotRender(); alert(p.msg); return; } if(l.ok === true) spotQuick([id]); else spotRender(); });
-  on('[data-spall]', b=> b.onclick = ()=>{ const ids = r.items.filter(i=> Number(i.qty||0) > 0 && !spotSum(i.id).L.length && !spotWait(i.id).length && L(i.id).ok !== false).map(i=> i.id); ids.forEach(id=> L(id).ok = true); spotQuick(ids); });
+  on('[data-spall]', b=> b.onclick = ()=>{ const ids = r.items.filter(i=> (Number(i.qty||0) > 0 || !!r.recount) && !spotSum(i.id).L.length && !spotWait(i.id).length && L(i.id).ok !== false).map(i=> i.id); ids.forEach(id=> L(id).ok = true); spotQuick(ids); });
   on('[data-spwhy]', i=> i.oninput = ()=>{ s.why[i.dataset.spwhy] = i.value; try{ localStorage.setItem(spotWhyKey(r), JSON.stringify(s.why)); }catch(_){}
     const x = spotState(); document.getElementById('spotStateTxt').textContent = spotStateTxt(x); document.getElementById('spotSubmit').disabled = !x.ok; });
   on('[data-spwhysave]', b=> b.onclick = ()=>{ const id = b.dataset.spwhysave; if(s.why[id] == null) s.why[id] = spotWhyOf(id); spotWhySave(id); });
@@ -5876,6 +5914,14 @@ function spotBind(body){
   on('[data-spdo]', b=> b.onclick = ()=>{ const q = r.requests.find(x=> x.id === b.dataset.spdo), p = q.spot_id && r.spots.find(x=> x.id === q.spot_id);
     spotOpenForm({ ...(p ? { id: p.id, edit: true, photos: (p.photos||[]).map(x=> ({ path: x })) } : {}), req: q.id, group: q.group, place: q.place, items: q.items, q: Object.fromEntries(q.items.map(i=> [i.id, p ? p.lines[i.id] : ''])) }); });
   const sb = document.getElementById('spotSubmit'); if(sb) sb.onclick = spotSubmit;
+  on('[data-sprc]', b=> b.onclick = e=>{ e.preventDefault(); spotRecountPick(); });
+  on('[data-sprcx]', b=> b.onclick = e=>{ e.preventDefault(); spotRecountCancel(); });
+  if(s.view === 'recount'){
+    on('[data-rcback]', b=> b.onclick = ()=>{ s.view = 'list'; s.rc = null; s.msg = ''; spotRender(); });
+    on('[data-rcpick]', i=> i.onchange = ()=>{ if(i.checked) s.rc.pick[i.dataset.rcpick] = true; else delete s.rc.pick[i.dataset.rcpick]; spotRender(); });
+    on('[data-rcwhy]', i=> i.oninput = ()=>{ s.rc.why = i.value; document.getElementById('rcGo').disabled = !(Object.keys(s.rc.pick).length && i.value.trim()); });
+    document.getElementById('rcGo').onclick = spotRecountGo; return;
+  }
   if(s.view !== 'form') return;
   const chk = ()=>{ document.getElementById('spotSave').disabled = !spotFormOk(f); };
   on('[data-spback]', b=> b.onclick = ()=>{ if(!f.edit && (f.photos.length || Object.values(f.q).some(v=> v !== '')) && !confirm('ยังไม่ได้บันทึกจุดนี้ ออกเลยไหม')) return; s.view = 'list'; s.f = null; s.msg = ''; spotRender(); });
@@ -6214,7 +6260,7 @@ const mvIdExp = id => !!((id && mvItem(id))||{}).exp;
 const mvIdMust = id => { const it = id && mvItem(id); return !!it && (!!it.exp || it.grp==='drug'); };
 const mvMustExp = L => mvIsDrug(L) || mvIdExp(L.pick);
 const mvNoLot = L => (!!L.no_lot && !mvMustExp(L)) || (mvIsGen(L) && !String(L.lot||'').trim());
-const MV_IN_HINT = 'ของเหลือไม่ถึง '+MV_MIN_EXP_DAYS+' วัน ไม่รับ ให้ส่งกลับสาขาต้นทาง แจ้งบัญชี';
+const MV_IN_HINT = 'ของเหลือไม่ถึง '+MV_MIN_EXP_DAYS+' วัน ไม่รับ · ส่งของกลับสาขาต้นทาง · บัญชีจะคืนยอดให้สาขาต้นทาง';
 const mvInBad = (L, base)=>{ const m = mvIdExp(L.item) ? mvExpBad(L.name, L.expiry!=null ? L.expiry : L.exp, base) : ''; return m ? m+'\n'+MV_IN_HINT+' (ใส่จำนวนที่ได้รับเป็น 0)' : ''; };
 // วันที่ของใบ (ออม 25/12): เริ่มต้นวันนี้ เลือกย้อนหลังได้ ย้อนหลังต้องใส่เหตุผล
 const mvLate = ()=> !!mv.date && mv.date < mv.info.date;
@@ -6706,24 +6752,28 @@ const STAFF_MANUAL = [
     'แบ่งกันนับหลายเครื่องได้: ใครบันทึกรายการไหน รายการนั้นหายจากหน้าจอทุกเครื่องภายในไม่กี่วินาที เหลือเฉพาะที่ยังไม่เสร็จ · ดูที่นับแล้วกดแถบ "นับแล้ว"',
     'ของตัวเดียววางหลายจุด: นับทีละจุดแล้วบันทึก ระบบรวมยอดทุกจุดให้เอง',
     'ของที่อยู่หน้าร้าน กด "ขอให้หน้าร้านช่วยนับ" Beauty Consult จะเห็นรายการนั้น · ใช้ได้เฉพาะภายในวันเดียวกัน',
-    'ครบทุกตัวแล้วกดส่งผลเช็กของสาขา · ยอดสต๊อกไม่เปลี่ยนทันที บัญชีเป็นคนตรวจ'] },
+    'ครบทุกตัวแล้วกดส่งผลเช็กของสาขา · ยอดสต๊อกไม่เปลี่ยนทันที บัญชีเป็นคนตรวจ',
+    'นับผิดหลังส่งแล้ว: ในวันเดียวกัน กด "นับผิด? ขอนับใหม่บางรายการ" ใต้กล่อง "ส่งแล้ว" › ติ๊กตัวที่นับผิด ใส่เหตุผล › นับเฉพาะตัวนั้นใหม่ (ถ่ายรูปใหม่) › กด "ส่งผลนับใหม่" · ตัวอื่นใช้ผลเดิม ไม่ต้องรออนุมัติ','ถ้าบัญชีตีกลับ จะมีแถบสีเหลือง "บัญชีขอให้นับใหม่ … รายการ" ที่หน้าแรกและหน้าเช็กสต็อก ให้นับตัวที่ระบุใหม่แล้วกดส่งผลนับใหม่'] },
   { k:'count-treat', c:'count', t:'นับสต๊อกรายวัน: ทรีทเม้นท์ (วิตามิน / ทรีตเมนต์)', img:[['guide-count-7.png','① แท็บทรีตเมนต์ (ทุกวัน) ② ครีม/น้ำหอมที่ขาย ③ ของใช้ในร้าน (เดือนละครั้ง)'],['guide-count-2.png','นับหลายจุด: ① เลือกจุด ② จุดอื่น ③ เลือกสินค้า ④ จำนวน ⑤ ถ่ายเพิ่ม ⑥ บันทึกจุดนี้']], for:['ทรีทเม้นท์'], steps:[
     'หน้าแรกกด "เช็กสต็อก" แท็บทรีตเมนต์ ทำทุกวันก่อน 11:30 น.',
     'ถ่ายรูปทุกตัวที่มีของ กด "ตรง" หรือ "ไม่ตรง" · ไม่ตรงใส่จำนวนที่นับได้และเหตุผล แล้วกดบันทึก',
     'แบ่งกันนับหลายเครื่องได้: ใครบันทึกรายการไหน รายการนั้นหายจากหน้าจอทุกเครื่องภายในไม่กี่วินาที · ดูที่นับแล้วกดแถบ "นับแล้ว"',
-    'ของตัวเดียววางหลายจุด นับทีละจุดแล้วบันทึก ระบบรวมยอดให้เอง แล้วกดส่งผล'] },
+    'ของตัวเดียววางหลายจุด นับทีละจุดแล้วบันทึก ระบบรวมยอดให้เอง แล้วกดส่งผล',
+    'นับผิดหลังส่งแล้ว: ในวันเดียวกัน กด "นับผิด? ขอนับใหม่บางรายการ" ใต้กล่อง "ส่งแล้ว" › ติ๊กตัวที่นับผิด ใส่เหตุผล › นับเฉพาะตัวนั้นใหม่ (ถ่ายรูปใหม่) › กด "ส่งผลนับใหม่" · ตัวอื่นใช้ผลเดิม ไม่ต้องรออนุมัติ','ถ้าบัญชีตีกลับ จะมีแถบสีเหลือง "บัญชีขอให้นับใหม่ … รายการ" ที่หน้าแรกและหน้าเช็กสต็อก ให้นับตัวที่ระบุใหม่แล้วกดส่งผลนับใหม่'] },
   { k:'count-week', c:'count', t:'นับสต๊อก: ครีม / น้ำหอมที่ขาย', img:[['guide-count-7.png','② แท็บครีม/น้ำหอมที่ขาย']], for:['ทรีทเม้นท์','Beauty Consult'], steps:[
     'ครีมกันแดด ครีมฝ้า และน้ำหอมที่ขาย อยู่หน้านี้ที่เดียว ไม่อยู่ในรายการนับทุกเช้าของทรีตเมนต์แล้ว',
     'นับได้ทั้งทรีทเม้นท์และ Beauty Consult · สาขาละครั้งต่อรอบ ใครส่งก่อนก็ได้ อีกคนจะเห็นว่าส่งแล้ว · Beauty Consult กด "เช็กสต็อก" รายการอยู่ใต้หัวข้อ "ครีม/น้ำหอมที่ขาย"',
     'รอบนับดูที่ชื่อแท็บ: ไม่มีวงเล็บ = นับทุกวัน · มีคำว่า "(สัปดาห์ละครั้ง)" = เปิดทุกวันอังคาร ถ้ายังไม่ส่งรายการจะเปิดค้างไว้จนกว่าจะส่ง',
-    'วิธีนับเหมือนรายวัน: ถ่ายรูป › ตรง/ไม่ตรง › ส่งผล'] },
+    'วิธีนับเหมือนรายวัน: ถ่ายรูป › ตรง/ไม่ตรง › ส่งผล · นับผิดหลังส่งแล้ว กด "ขอนับใหม่บางรายการ" ได้ภายในวันเดียวกัน (ดูคู่มือนับรายวัน)'] },
   { k:'count-bc', c:'count', t:'นับสต๊อก: Beauty Consult ช่วยนับ', img:[['guide-count-5.png','① กด "นับรายการนี้"'],['guide-count-6.png','① ใส่จำนวน ② ถ่ายเพิ่ม ③ บันทึกจุดนี้']], for:['Beauty Consult'], steps:[
     'รายการที่ผู้ช่วยแพทย์หรือทรีทเม้นท์ขอให้ช่วยนับ อยู่ด้านบน · กด "นับรายการนี้" ถ่ายรูป ใส่จำนวน แล้วบันทึก',
     'ครีม/น้ำหอมที่ขาย นับเองได้ อยู่ด้านล่างของหน้าเดียวกัน · รอบนับดูที่คู่มือ "นับสต๊อก: ครีม / น้ำหอมที่ขาย"',
-    'วันที่ผู้ช่วยแพทย์ของสาขาหยุดหรือลาทั้งวันทุกคน จะเห็นรายการยาทั้งหมด และเป็นคนนับและส่งแทน'] },
+    'วันที่ผู้ช่วยแพทย์ของสาขาหยุดหรือลาทั้งวันทุกคน จะเห็นรายการยาทั้งหมด และเป็นคนนับและส่งแทน',
+    'ถ้ามีการขอนับใหม่หลังส่งผลแล้ว และขอให้หน้าร้านช่วยนับ รายการจะขึ้นด้านบนเหมือนเดิม นับแล้วบันทึกได้เลย'] },
   { k:'count-month', c:'count', t:'นับสต๊อกรายเดือน: ของใช้ในร้าน', img:[['guide-count-7.png','③ แท็บของใช้ในร้าน']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์'], steps:[
     'เปิดวันอังคารที่ 2 ของเดือน และเปิดถึงสิ้นเดือน (บัญชีเลื่อนวันได้)',
-    'สาขาละครั้งต่อเดือน ใครทำก่อนก็ได้ · ถ่ายรูปทุกตัว ใส่จำนวน แล้วส่งผล'] },
+    'สาขาละครั้งต่อเดือน ใครทำก่อนก็ได้ · ถ่ายรูปทุกตัว ใส่จำนวน แล้วส่งผล',
+    'นับผิดหลังส่งแล้ว: วันเดียวกันกด "ขอนับใหม่บางรายการ" ได้เอง · วันถัดไปให้แจ้งบัญชีตีกลับ (ทำได้ภายในเดือนเดียวกัน)'] },
   { k:'stock', c:'count', t:'ดูสต็อกวันนี้ก่อนขาย', img:[['stock-bc-1-home.png','① แตะแถบ "หมด" ดูว่าตัวไหนห้ามขาย ② แตะ "ขายได้" ดูของที่มี']], for:['Beauty Consult','ทรีทเม้นท์','ผู้ช่วยแพทย์'], steps:[
     'การ์ด "สต็อกวันนี้" อยู่ใต้ปุ่มสแกน: แถบ ขายได้ (เขียว) / ใกล้หมดอายุ (ม่วง) / ใกล้หมด (เหลือง) / หมด · ห้ามขาย (แดง) / สาขานี้ไม่เคยมีของ (หลัง 1/10/2026) (เทา) · แตะแถบเพื่อเปิดตาราง แตะอีกครั้งเพื่อย่อ',
     'หาเร็ว: พิมพ์ชื่อบางส่วนในช่องค้นหา ภาษาไทยหรืออังกฤษก็ได้ ระบบบอกยอดเหลือและป้ายว่า ขายได้ / ใกล้หมด / หมด / ใกล้หมดอายุ',
@@ -6739,7 +6789,7 @@ const STAFF_MANUAL = [
   { k:'transfer', c:'move', t:'โอนออก / รับโอนระหว่างสาขา', img:[['guide-move-5.png','โอนออก: ① สาขาปลายทาง ② รูป ③ จำนวน ④ ตรวจ'],['guide-move-6.png','รับโอน: ① จำนวนที่ได้รับจริง ② รูป ③ หมายเหตุ ④ ตรวจ']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการเขต'], steps:[
     'สาขาที่ส่งของ: เลือก "โอนออก" › เลือกสาขาปลายทาง ถ่ายรูป ใส่จำนวน แล้วยืนยัน',
     'สาขาที่รับของ: เลือก "รับโอน" ใบจะขึ้นเองหลังต้นทางส่ง นับของจริงแล้วใส่จำนวนที่ได้รับ ได้ไม่ครบให้เขียนหมายเหตุ',
-    'รับโอนของที่มีวันหมดอายุ: ใส่วันหมดอายุที่อ่านจากกล่อง · เหลือไม่ถึง '+MV_MIN_EXP_DAYS+' วัน ไม่รับ ใส่จำนวน 0 ส่งกลับสาขาต้นทาง แจ้งบัญชี'] },
+    'รับโอนของที่มีวันหมดอายุ: ใส่วันหมดอายุที่อ่านจากกล่อง · เหลือไม่ถึง '+MV_MIN_EXP_DAYS+' วัน ไม่รับ ใส่จำนวน 0 · ส่งของกลับสาขาต้นทาง · บัญชีจะคืนยอดให้สาขาต้นทาง'] },
   { k:'issue-opd', c:'move', t:'เบิกของ: ของที่ใช้กับลูกค้า ใส่ใน OPD', img:[['guide-fee-4.png','ฟอร์มค่ามือใน Commission & Stock: ① เลือกของที่ใช้ ② จำนวน ③ เพิ่มรายการ'],['guide-fee-4b.png','ไม่ได้ใช้ของ ติ๊ก ① บริการนี้ไม่มีของเบิก']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์'], steps:[
     'ของที่ใช้กับลูกค้า เบิกพร้อมตอนส่งค่ามือในแอป Commission & Stock ไม่ต้องไปกดเบิกใช้ทั่วไปซ้ำ',
     'บริการที่ไม่ใช้ของ ให้ติ๊ก "บริการนี้ไม่มีของเบิก"'] },
