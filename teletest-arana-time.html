@@ -5702,7 +5702,9 @@ function spotRender(){
   spotBind(body);
   if(key){ const el = body.querySelector(`[data-sk="${key}"]`); if(el){ el.focus({ preventScroll:true }); if(pos != null) try{ el.setSelectionRange(pos, pos); }catch(_){} } }
 }
-const spotTabsHTML = ()=> `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${spotSt.r.groups.map(x=> `<button class="btn ${x.g === spotSt.r.group ? '' : 'ghost'} sm" data-sptab="${x.g}">${SPOT_TAB[x.g]}</button>`).join('')}</div>`;
+// ครีม/น้ำหอมที่ขาย: รอบนับมาจากเซิร์ฟเวอร์ (due.daily) นับทุกวัน = ไม่มีวงเล็บ · สัปดาห์ละครั้ง = มีวงเล็บ (ออม 27/12/2569 · ERP 00555)
+const spotTabTxt = x => x.g === 'sale' && x.due && x.due.daily ? STOCK_GROUP_TXT.sale : SPOT_TAB[x.g];
+const spotTabsHTML = ()=> `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${spotSt.r.groups.map(x=> `<button class="btn ${x.g === spotSt.r.group ? '' : 'ghost'} sm" data-sptab="${x.g}">${spotTabTxt(x)}</button>`).join('')}</div>`;
 const spotBadge = (t, c)=> `<span class="st ${c}">${t}</span>`;
 function spotRowHTML(i){
   const s = spotSt, q = Number(i.qty||0), { L, total, diff } = spotSum(i.id), W = spotWait(i.id), u = i.unit ? ' ' + docEsc(i.unit) : '', l = s.loc[i.id] || {};
@@ -5732,11 +5734,11 @@ function spotState(){
 }
 const spotStateTxt = x => x.left ? `ยังไม่นับ ${x.left} รายการ` : x.wait ? `รอหน้าร้านนับ ${x.wait} จุด` : x.nw ? `ใส่เหตุผลอีก ${x.nw} รายการ` : x.need.length ? 'นับครบแล้ว' : 'ไม่มีของให้นับ';
 function spotListHTML(){
-  const s = spotSt, r = s.r, d = r.due || {};
+  const s = spotSt, r = s.r, d = r.due || {}, round = r.group==='supplies' || (r.group==='sale' && !d.daily); // round = นับเป็นรอบ (เดือน/สัปดาห์) ไม่ใช่ทุกวัน
   const ok = s.okMsg ? `<div class="card" style="background:#F0FDF4;color:#166534;">${docEsc(s.okMsg)}</div>` : '';
   if(r.check){
     const c = r.check;
-    return ok + `<div class="card" style="background:#F0FDF4;"><b>ส่งแล้ว</b> โดย ${docEsc(c.by||'-')} · ${r.group==='supplies'||r.group==='sale'?mvBE(c.date)+' ':''}${mvHm(c.submitted_at)} น. · ไม่ตรง ${c.mismatch_count||0} รายการ${r.group==='supplies'||r.group==='sale'?`<br><span class="hint">รอบถัดไป ${spotDay(d.next)}</span>`:''}</div>`
+    return ok + `<div class="card" style="background:#F0FDF4;"><b>ส่งแล้ว</b> โดย ${docEsc(c.by||'-')} · ${round?mvBE(c.date)+' ':''}${mvHm(c.submitted_at)} น. · ไม่ตรง ${c.mismatch_count||0} รายการ${round?`<br><span class="hint">รอบถัดไป ${spotDay(d.next)}</span>`:''}</div>`
       + (c.lines||[]).map(l=> `<div class="docrow" style="cursor:default;"><div class="t">${docEsc(l.name||'-')}${spotBadge(l.review_status==='pending'?'รอบัญชีตรวจ':l.review_status==='adjusted'?'บัญชีปรับแล้ว':'บัญชีไม่ปรับ', l.review_status==='pending'?'p':'s')}</div><div class="m">ระบบ ${stockNum(l.system_qty)} · นับได้ ${stockNum(l.counted_qty)} · ${docEsc(l.reason||'')}</div></div>`).join('');
   }
   if(!d.open) return `<div class="card" style="text-align:center;padding:24px 14px;"><b>ยังไม่ถึงวันนับ${STOCK_GROUP_TXT[r.group]}</b><div class="hint" style="margin-top:6px;">รอบถัดไป ${spotDay(d.next)}<br>หน้านี้จะเปิดให้ลงเองเมื่อถึงวัน</div></div>`;
@@ -5756,12 +5758,14 @@ function spotListHTML(){
 }
 function spotHelperHTML(){
   const s = spotSt, r = s.r, w = r.requests.filter(q=> !q.spot_id), d = r.requests.filter(q=> q.spot_id), names = q=> (q.items||[]).map(i=> docEsc(i.name));
+  // Beauty Consult นับเองได้: ครีม/น้ำหอมที่ขาย + ยา เฉพาะวันที่ผู้ช่วยแพทย์ไม่อยู่ (ออม 27/12/2569 · ERP 00555)
+  const own = !!r.group && (r.groups||[]).length > 0;
   return `<div class="hint">สาขา${docEsc(r.branch)}</div>${r.cover?'<div class="card" style="background:#FFFBEB;color:#92400E;">วันนี้ผู้ช่วยแพทย์ของสาขาไม่อยู่ หน้าร้านนับยาแทน (อยู่ด้านล่าง)</div>':''}
     <div class="sectitle" style="margin:10px 0 6px;">รายการที่ขอให้ช่วยนับ</div>
     ${w.map(q=> `<div class="docrow" style="cursor:default;"><div class="t">${docEsc(q.place)}${spotBadge('รอนับ','p')}</div><div class="m">ขอโดย ${docEsc(q.by||'-')} (${docEsc(q.job||'-')}) ${q.at}</div>${names(q).map(n=> `<div style="font-size:13.5px;margin-top:4px;">${n}</div>`).join('')}<button class="btn" style="width:100%;margin-top:8px;" data-spdo="${q.id}">นับรายการนี้</button></div>`).join('') || '<div class="card hint">ยังไม่มีใครขอให้ช่วยนับ</div>'}
     ${d.map(q=> { const p = r.spots.find(x=> x.id === q.spot_id && x.mine); return `<div class="docrow" style="cursor:default;border-color:#86EFAC;"><div class="t">${docEsc(q.place)}${spotBadge('นับแล้ว','s')}</div><div class="m">${names(q).join(', ')}<br>โดย ${docEsc(q.done_by||'-')} ${q.done_at||''}</div>${p && !q.sent?`<button class="btn ghost sm" style="margin-top:6px;" data-spdo="${q.id}">แก้</button>`:''}</div>`; }).join('')}
-    <div class="msg err" role="alert">${r.cover?'':docEsc(s.msg||'')}</div>
-    ${r.cover?'<div class="sectitle" style="margin:16px 0 6px;">ยา (นับแทนวันนี้)</div>' + spotListHTML():''}`;
+    <div class="msg err" role="alert">${own && !r.check && (r.due||{}).open?'':docEsc(s.msg||'')}</div>
+    ${own?`<div class="sectitle" style="margin:16px 0 6px;">${r.groups.length > 1 ? 'นับสต็อกของสาขา' : docEsc(r.group === 'med' ? 'ยา (นับแทนวันนี้)' : STOCK_GROUP_TXT[r.group])}</div>${r.groups.length > 1 ? spotTabsHTML() : ''}` + spotListHTML():''}`;
 }
 function spotOpenForm(o){ spotSt.f = { id: mvUuid(), place:'', neu:false, photos:[], q:{}, ask:false, ...o }; spotSt.view = 'form'; spotSt.msg = ''; spotSt.okMsg = ''; spotRender(); document.getElementById('docsBody').scrollIntoView({ block:'start' }); }
 const spotFormOk = f => !!(f.place.trim() && Object.keys(f.q).length && !f.busy && !f.upl && (f.ask || (f.photos.length && Object.values(f.q).every(v=> v !== '' && v != null && Number(v) >= 0))));
@@ -6676,16 +6680,19 @@ const STAFF_MANUAL = [
     'ของตัวเดียววางหลายจุด: นับทีละจุดแล้วบันทึก ระบบรวมยอดทุกจุดให้เอง',
     'ของที่อยู่หน้าร้าน กด "ขอให้หน้าร้านช่วยนับ" Beauty Consult จะเห็นรายการนั้น · ใช้ได้เฉพาะภายในวันเดียวกัน',
     'ครบทุกตัวแล้วกดส่งผลเช็กของสาขา · ยอดสต๊อกไม่เปลี่ยนทันที บัญชีเป็นคนตรวจ'] },
-  { k:'count-treat', c:'count', t:'นับสต๊อกรายวัน: ทรีทเม้นท์ (วิตามิน / ทรีตเมนต์)', img:[['guide-count-7.png','① แท็บทรีตเมนต์ (ทุกวัน) ② ครีม/น้ำหอมที่ขาย (ทุกวันอังคาร) ③ ของใช้ในร้าน (เดือนละครั้ง)'],['guide-count-2.png','นับหลายจุด: ① เลือกจุด ② จุดอื่น ③ เลือกสินค้า ④ จำนวน ⑤ ถ่ายเพิ่ม ⑥ บันทึกจุดนี้']], for:['ทรีทเม้นท์'], steps:[
+  { k:'count-treat', c:'count', t:'นับสต๊อกรายวัน: ทรีทเม้นท์ (วิตามิน / ทรีตเมนต์)', img:[['guide-count-7.png','① แท็บทรีตเมนต์ (ทุกวัน) ② ครีม/น้ำหอมที่ขาย ③ ของใช้ในร้าน (เดือนละครั้ง)'],['guide-count-2.png','นับหลายจุด: ① เลือกจุด ② จุดอื่น ③ เลือกสินค้า ④ จำนวน ⑤ ถ่ายเพิ่ม ⑥ บันทึกจุดนี้']], for:['ทรีทเม้นท์'], steps:[
     'หน้าแรกกด "เช็กสต็อก" แท็บทรีตเมนต์ ทำทุกวันก่อน 11:30 น.',
     'ถ่ายรูปทุกตัวที่มีของ กด "ตรง" หรือ "ไม่ตรง" · ไม่ตรงใส่จำนวนที่นับได้และเหตุผล แล้วกดบันทึก',
     'แบ่งกันนับหลายเครื่องได้: ใครบันทึกรายการไหน รายการนั้นหายจากหน้าจอทุกเครื่องภายในไม่กี่วินาที · ดูที่นับแล้วกดแถบ "นับแล้ว"',
     'ของตัวเดียววางหลายจุด นับทีละจุดแล้วบันทึก ระบบรวมยอดให้เอง แล้วกดส่งผล'] },
-  { k:'count-week', c:'count', t:'นับสต๊อกรายสัปดาห์: ครีม / น้ำหอมที่ขาย', img:[['guide-count-7.png','② แท็บครีม/น้ำหอมที่ขาย']], for:['ทรีทเม้นท์'], steps:[
-    'เปิดให้นับทุกวันอังคาร · ถ้ายังไม่ส่ง รายการจะเปิดค้างไว้จนกว่าจะส่ง',
+  { k:'count-week', c:'count', t:'นับสต๊อก: ครีม / น้ำหอมที่ขาย', img:[['guide-count-7.png','② แท็บครีม/น้ำหอมที่ขาย']], for:['ทรีทเม้นท์','Beauty Consult'], steps:[
+    'ครีมกันแดด ครีมฝ้า และน้ำหอมที่ขาย อยู่หน้านี้ที่เดียว ไม่อยู่ในรายการนับทุกเช้าของทรีตเมนต์แล้ว',
+    'นับได้ทั้งทรีทเม้นท์และ Beauty Consult · สาขาละครั้งต่อรอบ ใครส่งก่อนก็ได้ อีกคนจะเห็นว่าส่งแล้ว · Beauty Consult กด "เช็กสต็อก" รายการอยู่ใต้หัวข้อ "ครีม/น้ำหอมที่ขาย"',
+    'รอบนับดูที่ชื่อแท็บ: ไม่มีวงเล็บ = นับทุกวัน · มีคำว่า "(สัปดาห์ละครั้ง)" = เปิดทุกวันอังคาร ถ้ายังไม่ส่งรายการจะเปิดค้างไว้จนกว่าจะส่ง',
     'วิธีนับเหมือนรายวัน: ถ่ายรูป › ตรง/ไม่ตรง › ส่งผล'] },
   { k:'count-bc', c:'count', t:'นับสต๊อก: Beauty Consult ช่วยนับ', img:[['guide-count-5.png','① กด "นับรายการนี้"'],['guide-count-6.png','① ใส่จำนวน ② ถ่ายเพิ่ม ③ บันทึกจุดนี้']], for:['Beauty Consult'], steps:[
-    'เห็นเฉพาะรายการที่ผู้ช่วยแพทย์ขอให้ช่วยนับ · กด "นับรายการนี้" ถ่ายรูป ใส่จำนวน แล้วบันทึก',
+    'รายการที่ผู้ช่วยแพทย์หรือทรีทเม้นท์ขอให้ช่วยนับ อยู่ด้านบน · กด "นับรายการนี้" ถ่ายรูป ใส่จำนวน แล้วบันทึก',
+    'ครีม/น้ำหอมที่ขาย นับเองได้ อยู่ด้านล่างของหน้าเดียวกัน · รอบนับดูที่คู่มือ "นับสต๊อก: ครีม / น้ำหอมที่ขาย"',
     'วันที่ผู้ช่วยแพทย์ของสาขาหยุดหรือลาทั้งวันทุกคน จะเห็นรายการยาทั้งหมด และเป็นคนนับและส่งแทน'] },
   { k:'count-month', c:'count', t:'นับสต๊อกรายเดือน: ของใช้ในร้าน', img:[['guide-count-7.png','③ แท็บของใช้ในร้าน']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์'], steps:[
     'เปิดวันอังคารที่ 2 ของเดือน และเปิดถึงสิ้นเดือน (บัญชีเลื่อนวันได้)',
