@@ -3941,10 +3941,11 @@ function openHolidayYear(){
   const rows = list.map(h=> `<div class="docrow" style="cursor:default;${h.date<today?'opacity:.5;':''}"><div class="t">${homeThDate(h.date)}</div><div class="m">${docEsc(h.name||'วันหยุดบริษัท')}${h.date<today?' · ผ่านไปแล้ว':''}</div></div>`).join('');
   openInfoOverlay('วันหยุดบริษัท', rows || '<div class="empty">ยังไม่มีวันหยุดบริษัท</div>', 'info');
 }
-// เดือนนี้ของฉัน = รอบเดียวกับค่าคอม/เงินเดือน (26–25) · ไม่โชว์ยอดหักเงิน และไม่โชว์สิทธิ์ลาคงเหลือ (ออม 14/12/2569)
+// เดือนนี้ของฉัน = เดือนปฏิทิน 1–สิ้นเดือน ตรงกับที่เงินเดือนนับสาย/ขาด/ลา/OT (ออม 27/12/2569 · เดิมใช้รอบค่าคอม 26–25) · ไม่โชว์ยอดหักเงิน และไม่โชว์สิทธิ์ลาคงเหลือ (ออม 14/12/2569)
 function myMonthData(emp){
-  const cyc = commCycleRange('month');
-  const today = dateKey(new Date());
+  const now = new Date();
+  const cyc = { from: dateKey(new Date(now.getFullYear(), now.getMonth(), 1)), to: dateKey(new Date(now.getFullYear(), now.getMonth()+1, 0)) };
+  const today = dateKey(now);
   const yest = new Date(); yest.setDate(yest.getDate()-1);
   const toLate = cyc.to < today ? cyc.to : today;
   const toAbsent = cyc.to < today ? cyc.to : dateKey(yest); // วันนี้ยังไม่จบ ไม่นับขาดงาน
@@ -3955,15 +3956,23 @@ function myMonthData(emp){
   const forgot = db.logs.filter(l=>l.employeeId===emp.id && l.type==='IN' && l.manualEntry && dateKey(new Date(l.time))>=cyc.from && dateKey(new Date(l.time))<=toLate);
   const ot = db.otRequests.filter(o=>o.employeeId===emp.id && o.status==='approved' && o.date>=cyc.from && o.date<=cyc.to);
   const otH = ot.reduce((s,o)=> s + (Number(otHours(o))||0), 0);
-  return { cyc, m, absent: mAbs.absent||0, lates, forgot, otH };
+  // มาทำงาน = ทุกวันที่มีสแกนเข้างาน (รวมวันลาเป็นชั่วโมง/วันหยุดที่มาทำ) + วันไปช่วยสาขาอื่น/นอกสถานที่ที่อนุมัติแล้วและผ่านไปแล้ว แม้ไม่มีสแกน
+  const worked = new Set(db.logs.filter(l=>l.employeeId===emp.id && l.type==='IN').map(l=>dateKey(new Date(l.time))).filter(k=>k>=cyc.from && k<=toLate));
+  for(let k=cyc.from; k<today && k<=cyc.to; k=addDaysKey(k,1)){
+    const d = new Date(k+'T00:00:00');
+    if(!isApprovedTransferOnDate(emp.id, k) || isHoliday(d) || (emp.weeklyOffDays||[]).includes(d.getDay())) continue;
+    if(db.leaves.some(l=>l.employeeId===emp.id && l.status==='approved' && !HOURLY_KINDS.includes(l.kind) && l.from<=k && k<=l.to)) continue;
+    worked.add(k);
+  }
+  return { cyc, m, worked: worked.size, absent: mAbs.absent||0, lates, forgot, otH };
 }
 function renderMonthWorkCard(emp){
   const box = document.getElementById('monthWorkCard'); if(!box) return;
   const d = myMonthData(emp);
   const q = (k, l)=>{ const x = leaveQuotaFor(emp, k); return x && x.eligible && x.total > 0 ? `<span class="hpill">${l} ${x.used}/${x.total} · เหลือ ${x.remaining}</span>` : ''; };
   const n = (v, c, l)=> `<div><b style="color:${c};">${v}</b><span>${l}</span></div>`;
-  box.innerHTML = `<div class="sectitle" style="margin-bottom:8px;">เดือนนี้ของฉัน<span class="hlink">รอบ ${homeThMonth(d.cyc.from)} – ${homeThMonth(d.cyc.to)} ›</span></div>
-    <div class="hstrip">${n((d.m.onTime||0)+(d.m.late||0),'var(--green)','มาทำงาน')}${n(d.m.late,d.m.late?'var(--amber)':'var(--green)','มาสาย')}${n(d.forgot.length,d.forgot.length?'var(--red)':'var(--green)','ลืมสแกน')}${n(d.absent,d.absent?'var(--red)':'var(--green)','ขาดงาน')}</div>
+  box.innerHTML = `<div class="sectitle" style="margin-bottom:8px;">เดือนนี้ของฉัน<span class="hlink">${new Date(d.cyc.from+'T00:00:00').toLocaleDateString('th-TH',{month:'long', year:'numeric'})} ›</span></div>
+    <div class="hstrip">${n(d.worked,'var(--green)','มาทำงาน (วัน)')}${n(d.m.late,d.m.late?'var(--amber)':'var(--green)','มาสาย')}${n(d.forgot.length,d.forgot.length?'var(--red)':'var(--green)','ลืมสแกน')}${n(d.absent,d.absent?'var(--red)':'var(--green)','ขาดงาน')}</div>
     <div class="hpills">${q('vacation','พักร้อน')}${q('traditional','ประเพณี')}</div>`;
   box.onclick = ()=> openMonthWork(emp);
 }
@@ -4012,13 +4021,13 @@ function openMonthWork(emp){
   const d = myMonthData(emp);
   const leaveRows = Object.entries(d.m.byKind||{}).filter(([,n])=>n>0).map(([k,n])=> `<tr><td>${docEsc(leaveLabel(k))}</td><td>${n} วัน</td></tr>`)
     .concat(Object.entries(d.m.hourKind||{}).filter(([,v])=>v.count>0).map(([k,v])=> `<tr><td>${docEsc(leaveLabel(k))}</td><td>${v.count} ครั้ง · ${v.hours} ชม.</td></tr>`));
-  const html = `<div class="hint" style="margin-bottom:10px;">รอบ ${homeThDate(d.cyc.from)} – ${homeThDate(d.cyc.to)} · ข้อมูลถึงวันนี้</div>
+  const html = `<div class="hint" style="margin-bottom:10px;">${homeThDate(d.cyc.from)} – ${homeThDate(d.cyc.to)} · ข้อมูลถึงวันนี้ · มาทำงาน ${d.worked} วัน</div>
     <div class="card" style="margin-bottom:10px;"><div class="sectitle" style="margin-bottom:6px;">มาสาย ${d.m.late} ครั้ง · รวม ${d.m.lateMinutes} นาที</div>
-      ${d.lates.length ? `<table class="htable">${d.lates.map(l=>`<tr><td>${homeThMonth(dateKey(new Date(l.time)))} เข้า ${homeHm(l.time)}</td><td>${l.lateMinutes} นาที</td></tr>`).join('')}</table>` : '<div class="hint">ไม่มาสายในรอบนี้</div>'}</div>
+      ${d.lates.length ? `<table class="htable">${d.lates.map(l=>`<tr><td>${homeThMonth(dateKey(new Date(l.time)))} เข้า ${homeHm(l.time)}</td><td>${l.lateMinutes} นาที</td></tr>`).join('')}</table>` : '<div class="hint">ไม่มาสายในเดือนนี้</div>'}</div>
     <div class="card" style="margin-bottom:10px;"><div class="sectitle" style="margin-bottom:6px;">ลืมสแกน / ขาดงาน</div>
       <table class="htable">${d.forgot.map(l=>`<tr><td>${homeThMonth(dateKey(new Date(l.time)))} ลืมสแกน (หัวหน้าเพิ่มให้)</td><td>เข้า ${homeHm(l.time)}</td></tr>`).join('')}
       <tr><td>ขาดงาน</td><td>${d.absent} วัน</td></tr></table></div>
-    <div class="card"><div class="sectitle" style="margin-bottom:6px;">ลา / OT รอบนี้</div>
+    <div class="card"><div class="sectitle" style="margin-bottom:6px;">ลา / OT เดือนนี้</div>
       <table class="htable">${leaveRows.join('') || '<tr><td>ลา</td><td>0 วัน</td></tr>'}<tr><td>OT อนุมัติแล้ว</td><td>${Math.round(d.otH*10)/10} ชม.</td></tr></table></div>`;
   openInfoOverlay('การทำงานของฉัน', html, 'info');
 }
