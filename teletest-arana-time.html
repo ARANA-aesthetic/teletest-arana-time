@@ -290,6 +290,11 @@
   .docsbanner .go{margin-left:auto;background:#DC2626;color:#fff;border-radius:99px;padding:5px 12px;font-size:12.5px;white-space:nowrap;}
   #docsOverlay .modal{max-width:760px;padding:16px;}
   #queueOverlay .modal{max-width:760px;padding:16px;}
+  .pb-m{font-size:13px;color:#6B5A68;margin:4px 0;} .pb-v{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:inherit;cursor:pointer;} .pb-find{width:100%;min-height:42px;padding:0 12px;border:1.5px solid #E5D5DD;border-radius:10px;font:inherit;font-size:16px;box-sizing:border-box;}
+  .pb-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;} .pb-k button{min-height:44px;border-radius:10px;border:1.5px solid #E5D5DD;background:#fff;font:inherit;font-weight:700;font-size:14px;color:#5B4A53;cursor:pointer;} .pb-k button.on{background:#C2185B;border-color:#C2185B;color:#fff;} .pb-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .pb-2 .btn{min-height:46px;}
+  .pb-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;} .pb-i{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#FCE7F3;display:flex;align-items:center;justify-content:center;font-size:13px;} .pb-i img{width:100%;height:100%;object-fit:cover;} .pb-i button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;cursor:pointer;} .pb-i em{position:absolute;left:0;right:0;bottom:0;background:#B91C1C;color:#fff;font-style:normal;font-size:12px;text-align:center;padding:2px;}
+  .pb-r{color:var(--text);display:flex;gap:8px;align-items:flex-start;font-size:14px;} .pb-r input{width:20px;height:20px;flex:none;margin:0;} .pb-r.off{color:#6B5A68;} .pb-ok{background:#F0FDF4;border:1.5px solid #86EFAC;color:#166534;font-weight:700;font-size:16px;border-radius:10px;padding:12px;margin-bottom:10px;} .pb-f{font-size:13px;overflow-wrap:anywhere;padding:6px 0;border-bottom:1px solid var(--border);}
+  .qv-st.no{background:#F1F1F3;color:#555;}
   .qv-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;} .qv-bar select,.qv-nb{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid #E5D5DD;background:#fff;font:inherit;font-size:14px;cursor:pointer;color:#5B4A53;} .qv-bar select{border-radius:10px;font-weight:700;} .qv-nb.on{border-color:#C2185B;color:#C2185B;font-weight:700;} .qv-br{font-weight:800;margin-right:4px;} .qv-date{flex:1 1 150px;min-width:0;} .qv-date .caldate-input{min-height:38px;border-radius:10px;}
   .qv-tabs{display:flex;gap:6px;margin:4px 0 10px;} .qv-tabs button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid #E5D5DD;background:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;color:#5B4A53;} .qv-tabs button.on{background:#C2185B;border-color:#C2185B;color:#fff;}
   .qv-leg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#8A6D7B;margin-bottom:8px;} .qv-leg span{display:inline-flex;align-items:center;gap:4px;} .qv-leg i{width:10px;height:10px;border-radius:3px;display:inline-block;}
@@ -2158,6 +2163,17 @@
 </div>
 
 <!-- เอกสารบริษัท (พนักงาน) 18/11/2569 — อ่านประกาศ + เซ็นรับทราบ + ดาวน์โหลด PDF -->
+<div class="overlay" id="photoOverlay">
+  <div class="modal">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <button class="btn gray sm hidden" id="photoBackBtn" type="button">‹ กลับ</button>
+      <h3 style="margin:0;flex:1;">ถ่ายรูปก่อน/หลัง</h3>
+      <button class="btn gray sm" id="photoRefreshBtn" type="button">รีเฟรช</button>
+      <button class="btn gray sm" id="photoCloseBtn" type="button">ปิด</button>
+    </div>
+    <div id="photoBody"></div>
+  </div>
+</div>
 <div class="overlay" id="queueOverlay">
   <div class="modal">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
@@ -3627,6 +3643,7 @@ function enterEmployeeView(){
   showView('employee');
   const t = ({ money:'Comm', noti:'Noti', leave:'Leave', hr:'Hr' })[csOpenTab] || 'Home'; csOpenTab = '';
   switchETab(t);
+  openPhotoFromLink();
   csContinueLogin();
 }
 // ปุ่มย้อนกลับของหน้าย่อย (คุณออม 19/12): ใบลา/OT/ปฏิทิน → ฝ่ายบุคคล · โปรไฟล์ → หน้าที่กดเข้ามา (หน้าแรก หรือ ฝ่ายบุคคล)
@@ -3898,11 +3915,147 @@ async function downloadDocPdf(){
 document.getElementById('qaDocs').onclick = openDocsList;
 document.getElementById('qaWelfare').onclick = ()=> openMyWelfare();
 document.getElementById('qaAnn').onclick = ()=> openAnnouncements();
-// ปุ่มลัด ถ่ายรูปก่อน/หลัง (ออม 29/12/2569): เปิดหน้า "อัปรูปลูกค้า" ของ ERP หน้าเดิม — เปลี่ยนแค่ทางเข้า
-// รูปถูกส่งเข้า Google Drive ของคลินิกจากหน้านั้น · ต้องล็อกอิน ERP และมีสิทธิ์เมนู "อัปรูปลูกค้า"
+/* อัปรูปก่อน/หลังลูกค้าในแอปนี้เลย (ออม 29/12/2569): เลือกลูกค้าจากคิวสาขาตัวเอง → ถ่าย/เลือกรูป → เข้า Google Drive คลินิก
+   ใช้ token แอป Staff เดิม ไม่ต้องล็อกอิน ERP · ERP /api/public/staff-photos ตรวจตำแหน่ง + สาขา และตั้งชื่อไฟล์ให้
+   ตำแหน่งอื่นที่เห็นปุ่ม (แผนกหน้าร้านอื่น / ผู้บริหาร) เปิดหน้า "อัปรูปลูกค้า" ใน ERP เหมือนเดิม */
 const ERP_CUST_MEDIA_URL = 'https://arana-aesthetic-erp.netlify.app/?go=cust-media';
+const PHOTO_BA_API = 'https://arana-aesthetic-erp.netlify.app/api/public/staff-photos';
 const PHOTO_BA_JOBS = ['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการสาขา'];
-document.getElementById('qaPhotoBA').onclick = ()=> { window.open(ERP_CUST_MEDIA_URL, '_blank', 'noopener'); };
+const PB_KINDS = [['before','ก่อน'],['during','ระหว่าง'],['after','หลัง'],['other','อื่น ๆ']];
+const PB_CONSENT = { ok:['ลูกค้ายินยอมรีวิว','ok'], no:['ลูกค้าไม่ให้รีวิว','no'], wait:['ยังไม่เซ็นยินยอมรีวิว',''] };
+const pbState = { date:'', list:null, err:'', busy:false, find:'', visit:null, kind:'before', review:false, tray:[], saving:false, done:null, wired:false };
+const pbDay = (n)=> { const d = new Date(); d.setDate(d.getDate()+n); return dateKey(d); };
+const pbEl = (id)=> document.getElementById(id);
+async function pbApi(body, ms){
+  const ac = new AbortController(), t = setTimeout(()=> ac.abort(), ms||30000);
+  try{
+    const res = await fetch(PHOTO_BA_API, { method:'POST', headers:{ 'Content-Type':'application/json' }, signal:ac.signal, body:JSON.stringify({ token:getStaffToken(), ...body }) });
+    const j = await res.json().catch(()=> null);
+    return j || { ok:false, message:'ระบบตอบกลับไม่ถูกต้อง · ลองอีกครั้ง' };
+  }catch(e){ return { ok:false, message:'เชื่อมต่อไม่ได้ · ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง' }; }
+  finally{ clearTimeout(t); }
+}
+function pbPut(url, file, type, onPct){
+  return new Promise((ok, no)=>{
+    const x = new XMLHttpRequest(); x.open('PUT', url); x.setRequestHeader('Content-Type', type);
+    x.upload.onprogress = (e)=> { if(e.lengthComputable) onPct(Math.round(e.loaded/e.total*100)); };
+    x.onload = ()=> { try{ const j = JSON.parse(x.responseText); if(x.status<300 && j.id) return ok(j.id); }catch(e){} no(new Error(`ส่งเข้า Drive ไม่สำเร็จ (${x.status})`)); };
+    x.onerror = ()=> no(new Error('อินเทอร์เน็ตหลุดระหว่างส่ง'));
+    x.send(file);
+  });
+}
+const pbType = (f)=> f.type || (/\.(mov|mp4|m4v)$/i.test(f.name) ? 'video/mp4' : 'image/jpeg');
+function pbClearTray(){ pbState.tray.forEach(x=> URL.revokeObjectURL(x.url)); pbState.tray = []; }
+function pbLeaveOk(){
+  if(pbState.saving){ showToast('กำลังส่งรูป รอสักครู่'); return false; }
+  return !pbState.tray.length || confirm('มีรูปที่ยังไม่ได้บันทึก ออกแล้วรูปในหน้านี้จะหายไป ออกเลยไหม');
+}
+function pbRender(){
+  const b = pbEl('photoBody'), s = pbState; let h = '';
+  pbEl('photoBackBtn').classList.toggle('hidden', !s.visit); pbEl('photoRefreshBtn').classList.toggle('hidden', !!s.visit);
+  if(s.done){
+    const d = s.done;
+    h = `<div class="pb-ok">บันทึกแล้ว ${d.files.length} ไฟล์</div><div class="qv-card ok"><b>${docEsc(d.visit.name||'-')}</b><div class="pb-m">${docEsc(d.visit.hn||'-')} · ${docEsc(d.visit.service||'-')}</div></div>
+      <div class="pb-m">ชื่อไฟล์ที่ระบบตั้งให้</div>${d.files.map(f=>`<div class="pb-f">${docEsc(f)}</div>`).join('')}
+      <div class="pb-m" style="margin-top:8px;">${d.review?'เก็บในโฟลเดอร์ลูกค้ารีวิว':'เก็บในแฟ้มรูปการรักษา ห้ามใช้ทำสื่อ'}</div>
+      <button type="button" class="btn block" id="pbMore" style="margin-top:12px;">อัปรูปลูกค้าคนนี้ต่อ</button><button type="button" class="btn gray block" id="pbNext" style="margin-top:8px;">เลือกลูกค้าคนอื่น</button>`;
+    b.innerHTML = h;
+    pbEl('pbMore').onclick = ()=> { s.done = null; pbRender(); };
+    pbEl('pbNext').onclick = ()=> { s.done = null; s.visit = null; pbLoad(); };
+    return;
+  }
+  if(!s.visit){
+    h = `<div class="qv-bar">${s.list&&s.list.branch?`<span class="qv-br">สาขา${docEsc(s.list.branch)}</span>`:''}<button type="button" class="qv-nb ${s.date===pbDay(0)?'on':''}" id="pbToday">วันนี้</button><div class="qv-date">${dateSelectHTML('pbDate', 1, 1)}</div></div>`;
+    if(s.busy) h += '<div class="empty">กำลังโหลด…</div>';
+    else if(s.err) h += `<div class="msg err">${docEsc(s.err)}</div>`;
+    else h += `<input type="search" id="pbFind" class="pb-find" placeholder="ค้นหาชื่อ หรือ HN" aria-label="ค้นหาชื่อ หรือ HN" value="${docEsc(s.find)}"><div class="pb-m">แตะชื่อลูกค้าเพื่อใส่รูป</div><div id="pbList"></div>`;
+    b.innerHTML = h;
+    setDateVal('pbDate', s.date);
+    if(!s.wired){ s.wired = true; wireDateChange('pbDate', ()=>{
+      const v = getDateVal('pbDate');
+      if(v && v >= pbDay(-7) && v <= pbDay(0)){ if(v !== s.date){ s.date = v; pbLoad(); } }
+      else { setDateVal('pbDate', s.date); showToast('เลือกได้ย้อนหลังไม่เกิน 7 วัน'); }
+    }); }
+    pbEl('pbToday').onclick = ()=> { s.date = pbDay(0); pbLoad(); };
+    if(pbEl('pbFind')){ pbEl('pbFind').oninput = (e)=> { s.find = e.target.value; pbList(); }; pbList(); }
+    return;
+  }
+  const v = s.visit, can = v.consent === 'ok', dis = s.saving ? 'disabled' : '', lock = s.saving || s.tray.some(x=> x.fileId) ? 'disabled' : '';
+  h = `<div class="qv-card ${can?'ok':''}"><b>${docEsc(v.name||'-')}</b><div class="pb-m">${docEsc(v.hn||'-')} · ${docEsc(v.service||'-')} · ${docEsc(v.time||'-')}</div>${pbPill(v)}</div>
+    <div class="pb-m">รูปชุดนี้ถ่ายช่วงไหน</div><div class="pb-k">${PB_KINDS.map(([k,l])=>`<button type="button" data-pbk="${k}" aria-pressed="${s.kind===k}" class="${s.kind===k?'on':''}" ${lock}>${l}</button>`).join('')}</div>
+    <div class="pb-2"><button type="button" class="btn ghost" id="pbCam" ${dis}>ถ่ายรูป</button><button type="button" class="btn ghost" id="pbPick" ${dis}>เลือกรูป / คลิป</button></div>
+    <input type="file" id="pbCamIn" accept="image/*" capture="environment" hidden><input type="file" id="pbPickIn" accept="image/*,video/*" multiple hidden>
+    <div class="pb-g">${s.tray.map((x,i)=>`<div class="pb-i">${x.video?'<span>คลิป</span>':`<img src="${x.url}" alt="รูปที่ ${i+1}">`}<button type="button" data-pbx="${i}" aria-label="เอารูปที่ ${i+1} ออก" ${dis}>×</button>${x.err?'<em>ส่งไม่สำเร็จ</em>':''}</div>`).join('')}</div>
+    <label class="pb-r ${can?'':'off'}"><input type="checkbox" id="pbRev" ${can&&s.review?'checked':''} ${can&&!lock?'':'disabled'}> <span>${can?'ตรวจแล้ว ส่งรูปชุดนี้ทำรีวิวได้':'ส่งทำรีวิวไม่ได้ ลูกค้ายังไม่ได้เซ็นยินยอมรีวิว'}</span></label>
+    ${s.err?`<div class="msg err" role="alert">${docEsc(s.err)}</div>`:''}
+    <button type="button" class="btn block" id="pbSave" style="margin-top:12px;" ${dis}>${s.saving?'กำลังส่ง…':`ยืนยันเก็บเข้าแฟ้มลูกค้า${s.tray.length?` (${s.tray.length})`:''}`}</button><div class="pb-m" id="pbProg" role="status"></div>`;
+  b.innerHTML = h;
+  const add = (e)=> { for(const f of e.target.files||[]) s.tray.push({ f, url:URL.createObjectURL(f), video:pbType(f).startsWith('video/') }); s.err = ''; e.target.value = ''; pbRender(); };
+  pbEl('pbCam').onclick = ()=> pbEl('pbCamIn').click(); pbEl('pbPick').onclick = ()=> pbEl('pbPickIn').click();
+  pbEl('pbCamIn').onchange = add; pbEl('pbPickIn').onchange = add;
+  b.querySelectorAll('[data-pbk]').forEach(x=> x.onclick = ()=> { s.kind = x.dataset.pbk; pbRender(); });
+  b.querySelectorAll('[data-pbx]').forEach(x=> x.onclick = ()=> { const [r] = s.tray.splice(+x.dataset.pbx, 1); URL.revokeObjectURL(r.url); pbRender(); });
+  pbEl('pbRev').onchange = (e)=> { s.review = e.target.checked; };
+  pbEl('pbSave').onclick = pbSave;
+}
+const pbPill = (v)=> { const c = PB_CONSENT[v.consent]||PB_CONSENT.wait; return `<span class="qv-st ${c[1]}" style="display:inline-block;margin-top:4px;">${c[0]}</span>${v.saved?` <span class="qv-st ok" style="display:inline-block;margin-top:4px;">มีรูปแล้ว ${v.saved}</span>`:''}`; };
+function pbList(){
+  const box = pbEl('pbList'), k = pbState.find.trim().toLowerCase(), all = (pbState.list&&pbState.list.visits)||[];
+  const l = all.filter(v=> !k || `${v.name||''} ${v.hn||''}`.toLowerCase().includes(k));
+  box.innerHTML = l.length ? l.map(v=>`<button type="button" class="qv-card pb-v ${v.consent==='ok'?'ok':''}" data-pbv="${docEsc(v.id)}"><b>${docEsc(v.time||'-')} ${docEsc(v.name||'-')}</b><div class="pb-m">${docEsc(v.hn||'-')} · ${docEsc(v.service||'-')}</div>${pbPill(v)}</button>`).join('')
+    : `<div class="empty">${all.length?'ไม่พบชื่อที่ค้นหา':'ยังไม่มีคิวบริการในวันนี้ ให้หน้าร้านลงคิวก่อน'}</div>`;
+  box.querySelectorAll('[data-pbv]').forEach(x=> x.onclick = ()=> { const v = all.find(y=> y.id===x.dataset.pbv); Object.assign(pbState, { visit:v, kind:v.saved?'after':'before', review:false, err:'' }); pbRender(); document.querySelector('#photoOverlay .modal').scrollTop = 0; });
+}
+async function pbLoad(){
+  const s = pbState, day = s.date; s.busy = true; s.err = ''; pbRender();
+  const r = await pbApi({ action:'list', date:day });
+  if(day !== s.date) return;
+  s.busy = false; if(r.ok) s.list = r; else { s.list = null; s.err = r.message||'โหลดไม่สำเร็จ'; }
+  pbRender();
+}
+async function pbSave(){
+  const s = pbState; if(s.saving) return;
+  if(!s.tray.length){ s.err = 'ยังไม่มีรูป ถ่ายหรือเลือกรูปก่อน'; pbRender(); return; }
+  const v = s.visit, base = { queueEntryId:v.id, kind:s.kind, reviewOk: v.consent==='ok' && s.review };
+  s.saving = true; s.err = ''; pbRender();
+  const n = s.tray.length, files = [], left = []; let why = '';
+  for(let i = 0; i < n; i++){
+    const x = s.tray[i], say = (p)=> { const e = pbEl('pbProg'); if(e) e.textContent = `กำลังส่ง ${i+1} จาก ${n}${p!=null?` · ${p}%`:''} อย่าเพิ่งปิดหน้านี้`; };
+    try{
+      say();
+      if(!x.fileId){ // ส่งเข้า Drive แล้วแต่บันทึกไม่ผ่าน → รอบหน้าบันทึกต่อ ไม่ส่งรูปซ้ำ
+        const a = await pbApi({ action:'start', ...base, fileName:(x.f.name||'photo.jpg').slice(-200), mimeType:pbType(x.f), size:x.f.size });
+        if(!a.ok) throw new Error(a.message);
+        x.fileId = await pbPut(a.uploadUrl, x.f, pbType(x.f), say);
+      }
+      const z = await pbApi({ action:'finish', ...base, fileId:x.fileId, takenAt: x.f.lastModified ? new Date(x.f.lastModified).toISOString() : null });
+      if(!z.ok) throw new Error(z.message);
+      files.push(z.fileName); URL.revokeObjectURL(x.url);
+    }catch(e){ x.err = true; why = e.message; left.push(x); }
+  }
+  s.saving = false; s.tray = left; v.saved = (v.saved||0) + files.length;
+  if(left.length) s.err = `บันทึกแล้ว ${files.length} ไฟล์ · ไม่สำเร็จ ${left.length} ไฟล์ (${why}) รูปยังอยู่ กดยืนยันอีกครั้ง`;
+  else { s.done = { visit:v, files, review:base.reviewOk }; s.review = false; }
+  pbRender();
+}
+function openPhotoBA(){
+  const emp = currentEmployee();
+  if(!emp || !PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim())){ window.open(ERP_CUST_MEDIA_URL, '_blank', 'noopener'); return; }
+  Object.assign(pbState, { date:pbDay(0), visit:null, done:null, find:'', err:'' });
+  pbEl('photoOverlay').classList.add('show'); pbLoad();
+}
+// ลิงก์ส่งให้พนักงาน: ?photo=1 เปิดหน้านี้ทันทีหลังล็อกอิน (เฉพาะ 4 ตำแหน่ง)
+function openPhotoFromLink(){
+  if(new URLSearchParams(location.search).get('photo')===null) return;
+  const emp = currentEmployee(); if(!emp) return;
+  history.replaceState(null, '', location.pathname);
+  if(PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim())) openPhotoBA();
+}
+document.getElementById('qaPhotoBA').onclick = openPhotoBA;
+document.getElementById('photoCloseBtn').onclick = ()=> { if(!pbLeaveOk()) return; pbClearTray(); pbEl('photoOverlay').classList.remove('show'); };
+document.getElementById('photoBackBtn').onclick = ()=> { if(!pbLeaveOk()) return; pbClearTray(); Object.assign(pbState, { visit:null, done:null, err:'' }); pbLoad(); };
+document.getElementById('photoRefreshBtn').onclick = ()=> pbLoad();
+window.addEventListener('beforeunload', (e)=> { if(pbState.saving || pbState.tray.length){ e.preventDefault(); e.returnValue = ''; } });
 /* ดูตารางนัด/คิวของสาขาแบบหน้า "ตารางนัดหมาย" ใน ERP (ออม 29/12/2569 · ERP 00582 portal_branch_queue) — อ่านอย่างเดียว
    หน้าสาขา = เฉพาะสาขาตัวเอง · หลังบ้าน (กราฟิก / แอดมิน / CRM / ผู้จัดการเขต / ผู้บริหาร) = เลือกได้ทุกสาขา (ฐานข้อมูลเป็นคนตัดสิน)
    แถบหมอเข้า + แถบนัด "[นัด] ชื่อต้น | บริการ" สีเดียวกับ ERP · ครั้งละ 7 วัน · ไม่มีนามสกุล เบอร์ HN (ออม 29/12/2569) */
@@ -6754,15 +6907,16 @@ const STAFF_MANUAL = [
     'ปุ่ม "ปิดแอร์": ก่อนกลับ สแกนจุดแอร์ทุกจุดของสาขา (ถ่ายรูปให้เห็นว่าปิดแล้ว)',
     'ปุ่ม "ความสะอาด": ทำความสะอาดแต่ละจุดแล้วถ่ายรูปส่ง',
     'ผู้บริหารเห็นว่าวันนี้ทำครบกี่จุด'] },
-  { k:'photo-ba', c:'shop', t:'ถ่ายรูปก่อน/หลัง ลูกค้า (เข้า Google Drive)', img:[['photoba-1.png','หน้าแรกแอปนี้: ① ปุ่ม "ถ่ายรูปก่อน/หลัง" → เปิดหน้า อัปรูปลูกค้า ใน ERP'],['photoba-2.png','② คิววันนี้ของสาขา · ลูกค้าเซ็นยินยอมรีวิว = ติ๊กยืนยันได้ · ไม่เซ็น = ติ๊กไม่ได้'],['photoba-3.png','③ กดกล่องนี้ แล้วเลือก "ถ่ายรูป" หรือเลือกจากคลังรูป (หลายรูปพร้อมกันได้)'],['photoba-4.png','④ ตรวจชื่อลูกค้า ⑤ เลือก ก่อน / ระหว่าง / หลัง แล้วกด "ยืนยันเก็บเข้าแฟ้มลูกค้า"'],['photoba-5.png','บันทึกเสร็จ: รูปอยู่ใน Google Drive ของคลินิก แยกโฟลเดอร์ สาขา / ชื่อลูกค้า / วันที่ หัตถการ / ก่อน-หลัง']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult'], steps:[
-    'หน้าแรกกด "ถ่ายรูปก่อน/หลัง" → เปิดหน้า "อัปรูปลูกค้า" ใน ERP (ครั้งแรกต้องล็อกอิน ERP ด้วยบัญชีของตัวเอง)',
-    'เปิดจาก ERP เองก็ได้: เมนู "อัปรูปลูกค้า" หรือ การ์ดคิวบริการ › ⋮ › "อัปรูปก่อน/หลัง" — เป็นหน้าเดียวกัน',
-    'ถ่ายรูปก่อนทำก่อนเริ่มหัตถการ และรูปหลังทำหลังเสร็จ · ถ่ายหลายรูปแล้วส่งรวดเดียวได้',
-    'ระบบจับคู่รูปกับลูกค้าจากเวลาถ่ายให้เอง · ตรวจชื่อลูกค้าทุกรูป ผิดก็เปลี่ยนได้ · เลือก ก่อน / ระหว่าง / หลัง ให้ถูก',
-    'ติ๊ก "ผู้ช่วยตรวจแล้ว · ส่งรูปชุดนี้ทำรีวิวได้" เฉพาะลูกค้าที่เซ็นยินยอมรีวิวแล้ว และรูปใช้ได้จริง · ลูกค้าไม่เซ็น ระบบไม่ให้ติ๊ก',
-    'กด "ยืนยันเก็บเข้าแฟ้มลูกค้า" รอจนขึ้น "บันทึกแล้ว" · ส่งไม่สำเร็จ รูปยังอยู่ในถาด กดยืนยันอีกครั้ง',
-    'รูปเก็บใน Google Drive ของคลินิก ไม่เก็บในมือถือ · ห้ามส่งรูปลูกค้าทางแชทส่วนตัว',
-    'กดปุ่มแล้วขึ้น "ยังไม่มีสิทธิ์" หรือยังไม่มีบัญชี ERP: แจ้งผู้จัดการสาขา'] },
+  { k:'photo-ba', c:'shop', t:'ถ่ายรูปก่อน/หลัง ลูกค้า (เข้า Google Drive)', img:[['photoba-1.png','หน้าแรก: ① ปุ่ม "ถ่ายรูปก่อน/หลัง"'],['photoba-2.png','② แตะชื่อลูกค้าจากคิวของสาขา หรือค้นหาจากชื่อ / HN'],['photoba-3.png','③ เลือก ก่อน / ระหว่าง / หลัง ④ ถ่ายรูป หรือเลือกรูปจากเครื่อง ⑤ กดยืนยัน'],['photoba-4.png','ขึ้น "บันทึกแล้ว" = เรียบร้อย ระบบตั้งชื่อไฟล์ให้เอง']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการสาขา'], steps:[
+    'หน้าแรกกด "ถ่ายรูปก่อน/หลัง" · ใช้รหัสแอปนี้ได้เลย ไม่ต้องล็อกอิน ERP',
+    'แตะชื่อลูกค้าจากคิววันนี้ของสาขา · ดูวันก่อนหน้าได้ไม่เกิน 7 วัน · ไม่มีชื่อ ให้หน้าร้านลงคิวก่อนแล้วกด "รีเฟรช"',
+    'ตรวจชื่อและ HN ด้านบนให้ตรงกับลูกค้าก่อนถ่ายทุกครั้ง',
+    'เลือกว่ารูปชุดนี้เป็น ก่อน / ระหว่าง / หลัง · ส่งทีละช่วง เช่น ส่งรูปก่อนให้เสร็จ แล้วค่อยส่งรูปหลัง',
+    'กด "ถ่ายรูป" หรือ "เลือกรูป / คลิป" (เลือกหลายรูปพร้อมกันได้) · รูปไหนไม่ใช้ กด × ออก',
+    'ติ๊ก "ส่งรูปชุดนี้ทำรีวิวได้" เมื่อตรวจรูปแล้วเท่านั้น · ลูกค้าที่ยังไม่เซ็นยินยอมรีวิว ระบบไม่ให้ติ๊ก แต่เก็บรูปเข้าแฟ้มได้ตามปกติ',
+    'กด "ยืนยันเก็บเข้าแฟ้มลูกค้า" รอจนขึ้น "บันทึกแล้ว" ก่อนปิดหน้า · ส่งไม่สำเร็จ รูปยังอยู่ กดยืนยันอีกครั้ง',
+    'ไม่ต้องตั้งชื่อไฟล์ ระบบใส่ วันที่ ชื่อลูกค้า HN หัตถการ และก่อน/หลัง ให้เอง',
+    'กดบันทึกแล้วลบหรือย้ายเองไม่ได้ · ใส่ผิดคนหรือผิดช่วง แจ้งผู้จัดการทันที · ห้ามส่งรูปลูกค้าทางแชตส่วนตัว'] },
   { k:'queue-view', c:'shop', t:'ดูตารางนัด / คิวของสาขา (แบบ ERP)', img:[['queue-1.png','หน้าแรกแอปนี้: ① ปุ่ม "ดูคิวสาขา"'],['queue-2.png','② สาขาของเรา · ③ แถบน้ำตาล = หมอเข้า (เวลาหมอ) · ④ แถบนัด [นัด] ชื่อ | บริการ · เวลา · แพทย์'],['queue-3.png','⑤ แตะแถบนัด = ดูชื่อบริการเต็ม + สถานะ · ⑥ ก่อนหน้า / วันนี้ / ถัดไป (ทีละ 7 วัน) · ⑦ แตะเพื่อเลือกวัน'],['queue-4.png','⑧ แท็บ "คิวบริการ" = คิวในระบบของวันนั้น แยก รอรับบริการ / เสร็จสิ้น']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult'], steps:[
     'หน้าแรกกดปุ่ม "ดูคิวสาขา" → เปิดตารางนัดของสาขาตัวเอง (หน้าสาขาเห็นเฉพาะสาขาตัวเอง · แอดมินหลังบ้านเลือกได้ทุกสาขา)',
     'หน้าตาเหมือนหน้า "ตารางนัดหมาย" ใน ERP: แสดงครั้งละ 7 วัน · วันไหนไม่มีนัดจะไม่แสดง (ยกเว้นวันนี้)',
