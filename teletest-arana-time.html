@@ -290,7 +290,7 @@
   .docsbanner .go{margin-left:auto;background:#DC2626;color:#fff;border-radius:99px;padding:5px 12px;font-size:12.5px;white-space:nowrap;}
   #docsOverlay .modal{max-width:760px;padding:16px;}
   #queueOverlay .modal{max-width:760px;padding:16px;}
-  .qv-box{background:#FFF7FA;border:1px solid #F1E6EC;border-radius:12px;padding:10px 12px;margin-bottom:10px;} .qv-date{display:flex;gap:8px;align-items:center;flex-wrap:wrap;} .qv-date label{font-weight:700;font-size:14px;margin:0;} .qv-date input,.qv-date select{min-height:40px;padding:6px 10px;border-radius:8px;border:1.5px solid #E5D5DD;font:inherit;font-weight:700;background:#fff;}
+  .qv-box{background:#FFF7FA;border:1px solid #F1E6EC;border-radius:12px;padding:10px 12px;margin-bottom:10px;} .qv-date{display:flex;gap:8px;align-items:center;flex-wrap:wrap;} .qv-date label{font-weight:700;font-size:14px;margin:0;color:#2B1B24;} .qv-q{width:100%;margin-top:8px;box-sizing:border-box;min-height:40px;padding:6px 12px;border-radius:8px;border:1.5px solid #E5D5DD;font:inherit;font-size:14px;background:#fff;} .qv-date .caldate-input,.qv-date select{min-height:40px;padding:6px 10px;border-radius:8px;border:1.5px solid #E5D5DD;font:inherit;font-weight:700;background:#fff;}
   .qv-h{font-weight:800;margin:12px 0 6px;} .qv-card{background:#fff;border:1px solid #F1E6EC;border-left:3px solid #D97706;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px;} .qv-card.ok{border-left-color:#16A34A;} .qv-card.ap{border-left-color:#C2185B;} .qv-st{flex:none;font-size:12px;padding:2px 8px;border-radius:10px;background:#FEF3C7;color:#92400E;white-space:nowrap;} .qv-st.ok{background:#DCFCE7;color:#166534;} .qv-st.ap{background:#FCE7F3;color:#9D174D;}
   .doctabs{display:flex;gap:6px;margin:4px 0 12px;}
   .doctabs button{flex:1;padding:9px 6px;border-radius:12px;border:1px solid var(--border);background:#fff;font-weight:600;font-size:13px;cursor:pointer;font-family:inherit;color:var(--text);}
@@ -3916,12 +3916,12 @@ function qvRender(){
   const b = document.getElementById('queueBody'), r = qvState.data, today = qvAddDays(0);
   const match = (x)=> !qvState.q || `${x.name||''} ${x.hn||''}`.toLowerCase().includes(qvState.q.toLowerCase());
   let h = `<div class="qv-box"><div class="qv-date"><label for="qvDate">วันที่ใช้บริการ</label>`+
-    `<input type="date" id="qvDate" value="${qvState.date}" min="${qvAddDays(-1)}" max="${qvAddDays(7)}">`+
+    `<div id="qvDateHolder" style="flex:1 1 180px;min-width:0;">${dateSelectHTML('qvDate', 1, 1)}</div>`+
     (qvState.date!==today ? `<button type="button" class="btn gray sm" id="qvToday">กลับวันนี้</button>` : '')+`</div>`+
     `<div style="font-size:13px;color:#8A6D7B;margin-top:4px;">${qvDateLabel(qvState.date)}${qvState.date===today?' (วันนี้)':''} · ดูได้ เมื่อวาน ถึง 7 วันข้างหน้า</div>`;
   if(r && r.can_switch) h += `<div class="qv-date" style="margin-top:8px;"><label for="qvBranch">สาขา</label><select id="qvBranch"><option value="">เลือกสาขา</option>${(r.branches||[]).map(x=>`<option ${x===qvState.branch?'selected':''}>${docEsc(x)}</option>`).join('')}</select></div>`;
   else if(r && r.branch) h += `<div style="margin-top:6px;font-weight:700;">สาขา${docEsc(r.branch)}</div>`;
-  h += `<input type="search" id="qvQ" value="${docEsc(qvState.q)}" placeholder="ค้นหาชื่อลูกค้า / HN" aria-label="ค้นหาชื่อลูกค้า / HN" style="width:100%;margin-top:8px;box-sizing:border-box;"></div>`;
+  h += `<input type="search" id="qvQ" value="${docEsc(qvState.q)}" placeholder="ค้นหาชื่อลูกค้า / HN" aria-label="ค้นหาชื่อลูกค้า / HN" class="qv-q"></div>`;
   if(qvState.busy) h += '<div class="empty">กำลังโหลด…</div>';
   else if(r && r.ok === false) h += `<div class="msg err">${docEsc(r.error==='NOT_ALLOWED' ? 'ตำแหน่งนี้ยังดูคิวสาขาไม่ได้' : r.error==='NO_BRANCH' ? 'บัญชีนี้ยังไม่ได้ผูกสาขา แจ้งผู้ดูแล' : portalErrText(r))}</div>`;
   else if(r && !r.branch) h += '<div class="empty">เลือกสาขาก่อน</div>';
@@ -3933,7 +3933,12 @@ function qvRender(){
   }
   b.innerHTML = h;
   const g = (id)=> document.getElementById(id);
-  g('qvDate').onchange = (e)=> { const v = e.target.value; if(v && v >= qvAddDays(-1) && v <= qvAddDays(7)){ qvState.date = v; qvLoad(); } else { e.target.value = qvState.date; } };
+  setDateVal('qvDate', qvState.date); // ใช้ตัวเลือกวันที่กลางของแอป (กติกา CLAUDE.md)
+  if(!qvState.wired){ qvState.wired = true; wireDateChange('qvDate', ()=>{
+    const v = getDateVal('qvDate');
+    if(v && v >= qvAddDays(-1) && v <= qvAddDays(7)){ if(v !== qvState.date){ qvState.date = v; qvLoad(); } }
+    else { setDateVal('qvDate', qvState.date); showToast('ดูได้ เมื่อวาน ถึง 7 วันข้างหน้า'); }
+  }); }
   if(g('qvToday')) g('qvToday').onclick = ()=> { qvState.date = today; qvLoad(); };
   if(g('qvBranch')) g('qvBranch').onchange = (e)=> { qvState.branch = e.target.value; qvLoad(); };
   g('qvQ').oninput = (e)=> { qvState.q = e.target.value; const pos = e.target.selectionStart; qvRender(); const n = g('qvQ'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} };
@@ -6722,7 +6727,16 @@ const STAFF_MANUAL = [
     'กด "ยืนยันเก็บเข้าแฟ้มลูกค้า" รอจนขึ้น "บันทึกแล้ว" · ส่งไม่สำเร็จ รูปยังอยู่ในถาด กดยืนยันอีกครั้ง',
     'รูปเก็บใน Google Drive ของคลินิก ไม่เก็บในมือถือ · ห้ามส่งรูปลูกค้าทางแชทส่วนตัว',
     'กดปุ่มแล้วขึ้น "ยังไม่มีสิทธิ์" หรือยังไม่มีบัญชี ERP: แจ้งผู้จัดการสาขา'] },
-  { k:'groom', c:'shop', t:'ความเรียบร้อย (หน้าร้าน)', img:[['home-qa.png','หน้าแรก: ③ ความเรียบร้อย']], for:['Beauty Consult'], steps:[
+    { k:'queue-view', c:'shop', t:'ดูคิว / นัดของสาขา (แบบ ERP)', img:[['queue-1.png','หน้าแรกแอปนี้: ① ปุ่ม "ดูคิวสาขา"'],['queue-2.png','② วันที่ใช้บริการ (เปิดมาเป็นวันนี้) · ③ แยก รอรับบริการ / เสร็จสิ้น / นัดหมาย'],['queue-3.png','④ แตะช่องวันที่เพื่อเลือกวันอื่น · กด "กลับวันนี้" · ⑤ ค้นหาชื่อลูกค้า / HN']], for:['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult'], steps:[
+    'หน้าแรกกดปุ่ม "ดูคิวสาขา" → เปิดหน้า คิว / นัดของสาขาตัวเอง (เห็นเฉพาะสาขาที่เราอยู่)',
+    'ช่อง "วันที่ใช้บริการ" เปิดมาเป็นวันนี้ · แตะเพื่อเลือกวันอื่นได้ เมื่อวาน ถึง 7 วันข้างหน้า · กด "กลับวันนี้" เพื่อกลับมาวันปัจจุบัน',
+    '"รอรับบริการ" = ลูกค้าที่เข้าคิวแล้ว ยังไม่ได้ทำ (แถบส้ม) · "เสร็จสิ้น" = ทำเสร็จแล้ว (แถบเขียว)',
+    '"นัดหมาย" = ลูกค้าที่นัดไว้วันนั้น · ป้าย "มาแล้ว" = ลูกค้ามาถึงคลินิกแล้ว · ใช้เตรียมห้อง / ยา / อุปกรณ์ล่วงหน้า',
+    'แต่ละรายการบอก ชื่อ · HN · บริการ · เวลา · แพทย์ · พิมพ์ชื่อหรือ HN ในช่องค้นหาเพื่อหาเร็ว',
+    'กด "รีเฟรช" เพื่อดูข้อมูลล่าสุด (คิวเพิ่ม/เปลี่ยนใน ERP)',
+    'หน้านี้ดูได้อย่างเดียว · เพิ่ม / แก้ / ยกเลิกคิว ทำใน ERP เท่านั้น · ไม่มีเบอร์โทรหรือยอดเงิน',
+    'ห้ามแคปหน้าจอรายชื่อลูกค้าส่งในแชทส่วนตัว · กดปุ่มแล้วขึ้น "ตำแหน่งนี้ยังดูคิวสาขาไม่ได้" หรือ "ยังไม่ได้ผูกสาขา" แจ้งผู้จัดการสาขา'] },
+{ k:'groom', c:'shop', t:'ความเรียบร้อย (หน้าร้าน)', img:[['home-qa.png','หน้าแรก: ③ ความเรียบร้อย']], for:['Beauty Consult'], steps:[
     'ปุ่ม "ความเรียบร้อย" ขึ้นเฉพาะแผนกหน้าร้าน: ถ่ายรูปการแต่งกาย/หน้าร้านตามที่บริษัทกำหนด'] },
   { k:'cal', c:'work', t:'ปฏิทินการทำงาน', img:[['cal-1.png','ปฏิทิน: วันทำงาน วันหยุด วันลา']], for:[MANUAL_ALL], steps:[
     'แท็บ "ฝ่ายบุคคล" > "ปฏิทินการทำงาน" ดูวันทำงาน วันหยุด และวันลาของตัวเอง',
