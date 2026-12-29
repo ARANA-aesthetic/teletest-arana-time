@@ -3923,7 +3923,7 @@ const PHOTO_BA_API = 'https://arana-aesthetic-erp.netlify.app/api/public/staff-p
 const PHOTO_BA_JOBS = ['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการสาขา'];
 const PB_KINDS = [['before','ก่อน'],['during','ระหว่าง'],['after','หลัง'],['other','อื่น ๆ']];
 const PB_CONSENT = { ok:['ลูกค้ายินยอมรีวิว','ok'], no:['ลูกค้าไม่ให้รีวิว','no'], wait:['ยังไม่เซ็นยินยอมรีวิว',''] };
-const pbState = { date:'', list:null, err:'', busy:false, find:'', visit:null, kind:'before', review:false, tray:[], saving:false, done:null, wired:false };
+const pbState = { date:'', list:null, err:'', busy:false, find:'', visit:null, kind:'before', review:false, tray:[], saving:false, done:null, wired:false, files:null, fbusy:false };
 const pbDay = (n)=> { const d = new Date(); d.setDate(d.getDate()+n); return dateKey(d); };
 const pbEl = (id)=> document.getElementById(id);
 async function pbApi(body, ms){
@@ -3958,9 +3958,11 @@ function pbRender(){
     h = `<div class="pb-ok">บันทึกแล้ว ${d.files.length} ไฟล์</div><div class="qv-card ok"><b>${docEsc(d.visit.name||'-')}</b><div class="pb-m">${docEsc(d.visit.hn||'-')} · ${docEsc(d.visit.service||'-')}</div></div>
       <div class="pb-m">ชื่อไฟล์ที่ระบบตั้งให้</div>${d.files.map(f=>`<div class="pb-f">${docEsc(f)}</div>`).join('')}
       <div class="pb-m" style="margin-top:8px;">${d.review?'เก็บในโฟลเดอร์ลูกค้ารีวิว':'เก็บในแฟ้มรูปการรักษา ห้ามใช้ทำสื่อ'}</div>
-      <button type="button" class="btn block" id="pbMore" style="margin-top:12px;">อัปรูปลูกค้าคนนี้ต่อ</button><button type="button" class="btn gray block" id="pbNext" style="margin-top:8px;">เลือกลูกค้าคนอื่น</button>`;
+      <button type="button" class="btn ghost block" id="pbEditUp" style="margin-top:12px;">แก้ / ลบรูปที่อัปแล้ว</button>
+      <button type="button" class="btn block" id="pbMore" style="margin-top:8px;">อัปรูปลูกค้าคนนี้ต่อ</button><button type="button" class="btn gray block" id="pbNext" style="margin-top:8px;">เลือกลูกค้าคนอื่น</button>`;
     b.innerHTML = h;
     pbEl('pbMore').onclick = ()=> { s.done = null; pbRender(); };
+    pbEl('pbEditUp').onclick = ()=> { s.done = null; pbFiles(); };
     pbEl('pbNext').onclick = ()=> { s.done = null; s.visit = null; pbLoad(); };
     return;
   }
@@ -3988,6 +3990,7 @@ function pbRender(){
     <div class="pb-g">${s.tray.map((x,i)=>`<div class="pb-i">${x.video?'<span>คลิป</span>':`<img src="${x.url}" alt="รูปที่ ${i+1}">`}<button type="button" data-pbx="${i}" aria-label="เอารูปที่ ${i+1} ออก" ${dis}>×</button>${x.err?'<em>ส่งไม่สำเร็จ</em>':''}</div>`).join('')}</div>
     <label class="pb-r ${can?'':'off'}"><input type="checkbox" id="pbRev" ${can&&s.review?'checked':''} ${can&&!lock?'':'disabled'}> <span>${can?'ตรวจแล้ว ส่งรูปชุดนี้ทำรีวิวได้':'ส่งทำรีวิวไม่ได้ ลูกค้ายังไม่ได้เซ็นยินยอมรีวิว'}</span></label>
     ${s.err?`<div class="msg err" role="alert">${docEsc(s.err)}</div>`:''}
+    ${pbFilesHTML()}
     <button type="button" class="btn block" id="pbSave" style="margin-top:12px;" ${dis}>${s.saving?'กำลังส่ง…':`ยืนยันเก็บเข้าแฟ้มลูกค้า${s.tray.length?` (${s.tray.length})`:''}`}</button><div class="pb-m" id="pbProg" role="status"></div>`;
   b.innerHTML = h;
   const add = (e)=> { for(const f of e.target.files||[]) s.tray.push({ f, url:URL.createObjectURL(f), video:pbType(f).startsWith('video/') }); s.err = ''; e.target.value = ''; pbRender(); };
@@ -3997,6 +4000,54 @@ function pbRender(){
   b.querySelectorAll('[data-pbx]').forEach(x=> x.onclick = ()=> { const [r] = s.tray.splice(+x.dataset.pbx, 1); URL.revokeObjectURL(r.url); pbRender(); });
   pbEl('pbRev').onchange = (e)=> { s.review = e.target.checked; };
   pbEl('pbSave').onclick = pbSave;
+  pbWireFiles();
+}
+/* แก้ / ลบ รูปที่อัปแล้ว (ออม 30/12/2569 · ERP staff-photos action files/edit/delete)
+   ผู้จัดการสาขา = ทุกรูปของสาขา · คนอื่น = รูปที่ตัวเองอัปจากแอปนี้ · ย้ายประเภท/ย้ายไปคิวอื่นของวันเดียวกัน · ลบ = ถังขยะ Google Drive 30 วัน */
+function pbFilesHTML(){
+  const s = pbState, v = s.visit;
+  if(s.files === null) return v && v.saved ? `<button type="button" class="btn ghost block" id="pbFilesOpen" style="margin-top:10px;">ดู / แก้ / ลบ รูปที่อัปแล้ว (${v.saved})</button>` : '';
+  if(s.fbusy) return '<div class="empty">กำลังโหลดรูปที่อัปแล้ว…</div>';
+  const visits = ((s.list && s.list.visits) || []);
+  const rows = s.files.map(f=> `<div class="qv-card" style="margin-top:8px;"><div class="pb-f" style="border:0;padding:0;"><a href="${docEsc(f.drive_url||'#')}" target="_blank" rel="noopener">${docEsc(f.file_name||'ไฟล์')}</a></div>
+    <div class="pb-m">อัปโดย ${docEsc(f.uploaded_by_name||'-')}</div>
+    ${f.canEdit ? `<div class="pb-m" style="margin-top:6px;">ประเภท</div><select data-pfk="${docEsc(f.id)}" class="pb-find" style="margin:0;">${PB_KINDS.map(([k,l])=>`<option value="${k}" ${f.kind===k?'selected':''}>${l}</option>`).join('')}</select>
+      <div class="pb-m" style="margin-top:6px;">ย้ายไปหัตถการ / ลูกค้าคิว</div><select data-pfv="${docEsc(f.id)}" class="pb-find" style="margin:0;">${visits.map(x=>`<option value="${docEsc(x.id)}" ${x.id===v.id?'selected':''}>${docEsc(x.time||'')} ${docEsc(x.name||'')} · ${docEsc(x.service||'')}</option>`).join('')}</select>
+      <div class="pb-2" style="margin-top:8px;"><button type="button" class="btn ghost" data-pfdel="${docEsc(f.id)}" style="color:var(--red);border-color:var(--red);">ลบรูป</button><button type="button" class="btn" data-pfsave="${docEsc(f.id)}">บันทึก</button></div>`
+      : '<div class="pb-m">แก้/ลบได้เฉพาะคนที่อัป หรือผู้จัดการสาขา</div>'}</div>`).join('');
+  return `<div style="margin-top:12px;"><div class="pb-m"><b>รูปที่อัปแล้ว ${s.files.length} ไฟล์</b> · เปลี่ยนประเภทหรือหัตถการ ระบบย้ายไฟล์และตั้งชื่อใหม่ใน Google Drive ให้</div>${rows || '<div class="empty">ยังไม่มีรูป</div>'}<button type="button" class="btn gray block" id="pbFilesClose" style="margin-top:8px;">ซ่อนรายการรูป</button></div>`;
+}
+async function pbFiles(){
+  const s = pbState; if(!s.visit) return;
+  s.files = []; s.fbusy = true; pbRender();
+  const r = await pbApi({ action:'files', queueEntryId:s.visit.id });
+  s.fbusy = false;
+  if(r.ok){ s.files = r.files || []; s.visit.saved = s.files.length; } else { s.files = null; s.err = r.message || 'โหลดรูปไม่สำเร็จ'; }
+  pbRender();
+}
+function pbWireFiles(){
+  const s = pbState, b = pbEl('photoBody');
+  if(pbEl('pbFilesOpen')) pbEl('pbFilesOpen').onclick = pbFiles;
+  if(pbEl('pbFilesClose')) pbEl('pbFilesClose').onclick = ()=> { s.files = null; pbRender(); };
+  b.querySelectorAll('[data-pfsave]').forEach(x=> x.onclick = async ()=> {
+    const id = x.dataset.pfsave, f = s.files.find(y=> y.id===id); if(!f) return;
+    const kind = b.querySelector(`[data-pfk="${id}"]`).value, qid = b.querySelector(`[data-pfv="${id}"]`).value;
+    if(kind===f.kind && qid===s.visit.id){ showToast('ยังไม่ได้เปลี่ยนอะไร'); return; }
+    x.disabled = true; x.textContent = 'กำลังบันทึก…';
+    const r = await pbApi({ action:'edit', id, kind, queueEntryId: qid!==s.visit.id ? qid : undefined }, 60000);
+    if(!r.ok){ s.err = r.message || 'แก้ไม่สำเร็จ'; pbRender(); return; }
+    showToast(qid!==s.visit.id ? 'ย้ายรูปไปหัตถการใหม่แล้ว' : 'แก้ประเภทแล้ว');
+    if(qid!==s.visit.id){ const t = ((s.list&&s.list.visits)||[]).find(y=> y.id===qid); if(t) t.saved = (t.saved||0)+1; }
+    pbFiles();
+  });
+  b.querySelectorAll('[data-pfdel]').forEach(x=> x.onclick = async ()=> {
+    const id = x.dataset.pfdel, f = s.files.find(y=> y.id===id); if(!f) return;
+    if(!confirm(`ลบรูป "${f.file_name||''}" ?\n\nไฟล์จะย้ายไปถังขยะ Google Drive (กู้คืนได้ 30 วัน)`)) return;
+    x.disabled = true; x.textContent = 'กำลังลบ…';
+    const r = await pbApi({ action:'delete', id }, 60000);
+    if(!r.ok){ s.err = r.message || 'ลบไม่สำเร็จ'; pbRender(); return; }
+    showToast('ลบรูปแล้ว'); pbFiles();
+  });
 }
 const pbPill = (v)=> { const c = PB_CONSENT[v.consent]||PB_CONSENT.wait; return `<span class="qv-st ${c[1]}" style="display:inline-block;margin-top:4px;">${c[0]}</span>${v.saved?` <span class="qv-st ok" style="display:inline-block;margin-top:4px;">มีรูปแล้ว ${v.saved}</span>`:''}`; };
 function pbList(){
@@ -4004,7 +4055,7 @@ function pbList(){
   const l = all.filter(v=> !k || `${v.name||''} ${v.hn||''}`.toLowerCase().includes(k));
   box.innerHTML = l.length ? l.map(v=>`<button type="button" class="qv-card pb-v ${v.consent==='ok'?'ok':''}" data-pbv="${docEsc(v.id)}"><b>${docEsc(v.time||'-')} ${docEsc(v.name||'-')}</b><div class="pb-m">${docEsc(v.hn||'-')} · ${docEsc(v.service||'-')}</div>${pbPill(v)}</button>`).join('')
     : `<div class="empty">${all.length?'ไม่พบชื่อที่ค้นหา':'ยังไม่มีคิวบริการในวันนี้ ให้หน้าร้านลงคิวก่อน'}</div>`;
-  box.querySelectorAll('[data-pbv]').forEach(x=> x.onclick = ()=> { const v = all.find(y=> y.id===x.dataset.pbv); Object.assign(pbState, { visit:v, kind:v.saved?'after':'before', review:false, err:'' }); pbRender(); document.querySelector('#photoOverlay .modal').scrollTop = 0; });
+  box.querySelectorAll('[data-pbv]').forEach(x=> x.onclick = ()=> { const v = all.find(y=> y.id===x.dataset.pbv); Object.assign(pbState, { visit:v, kind:v.saved?'after':'before', review:false, err:'', files:null }); pbRender(); document.querySelector('#photoOverlay .modal').scrollTop = 0; });
 }
 async function pbLoad(){
   const s = pbState, day = s.date; s.busy = true; s.err = ''; pbRender();
@@ -4053,7 +4104,7 @@ function openPhotoFromLink(){
 }
 document.getElementById('qaPhotoBA').onclick = openPhotoBA;
 document.getElementById('photoCloseBtn').onclick = ()=> { if(!pbLeaveOk()) return; pbClearTray(); pbEl('photoOverlay').classList.remove('show'); };
-document.getElementById('photoBackBtn').onclick = ()=> { if(!pbLeaveOk()) return; pbClearTray(); Object.assign(pbState, { visit:null, done:null, err:'' }); pbLoad(); };
+document.getElementById('photoBackBtn').onclick = ()=> { if(!pbLeaveOk()) return; pbClearTray(); Object.assign(pbState, { visit:null, done:null, err:'', files:null }); pbLoad(); };
 document.getElementById('photoRefreshBtn').onclick = ()=> pbLoad();
 window.addEventListener('beforeunload', (e)=> { if(pbState.saving || pbState.tray.length){ e.preventDefault(); e.returnValue = ''; } });
 /* ดูตารางนัด/คิวของสาขาแบบหน้า "ตารางนัดหมาย" ใน ERP (ออม 29/12/2569 · ERP 00582 portal_branch_queue) — อ่านอย่างเดียว
