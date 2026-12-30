@@ -2317,6 +2317,8 @@ const uid = ()=> crypto.randomUUID();
 // ===== Supabase config =====
 const SUPABASE_URL = 'https://xlhlyususzomwtlotbaf.supabase.co';
 const APP_URL = 'https://arana-aesthetic.github.io/teletest-arana-time/teletest-arana-time.html';
+// OT อนุมัติในหน้า ERP แล้ว ลิงก์ในกลุ่มขอ OT จึงเปิดหน้า "อนุมัติคำขอ" ของ ERP (ออม 30/12/2569)
+const OT_APPROVE_URL = 'https://arana-aesthetic-erp.netlify.app/?go=hr-approvals';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhsaGx5dXN1c3pvbXd0bG90YmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk4ODEzNjEsImV4cCI6MjEwNTQ1NzM2MX0.-mHr0VIcBTX5vUVSdpS3PiGhYRc_oGng3Qx7zCoMJQI';
 
 function defaultDB(){
@@ -5572,7 +5574,7 @@ document.getElementById('submitOtBtn').onclick = async ()=>{
     renderOtTab();
     const br = currentBranch(emp);
     const newText = `${fmtDateShort(new Date(date))} ${hourStart}-${hourEnd}`;
-    const text = `🔧<b>${notifyName(emp)}</b> ขอแก้ไขคำขอ OT ที่อนุมัติแล้ว\nเดิม: ${oldText}\nใหม่: ${newText}\nเหตุผล: ${reason||'-'}` + approveLinkLine('อนุมัติ OT');
+    const text = `🔧<b>${notifyName(emp)}</b> ขอแก้ไขคำขอ OT ที่อนุมัติแล้ว\nเดิม: ${oldText}\nใหม่: ${newText}\nเหตุผล: ${reason||'-'}` + approveLinkLine('อนุมัติ OT', OT_APPROVE_URL);
     if(db.settings.notifyTypes.otSubmit && otRoomChatId()) await tgSendMessage(db.settings.centralToken, otRoomChatId(), text);
     await logAudit('request_edit', 'ot', ot.id, `ขอแก้ไข OT: ${oldText} → ${newText}`);
     setTimeout(()=>{ document.getElementById('otOverlay').classList.remove('show'); requestingEditOtId=null; }, 900);
@@ -5608,7 +5610,7 @@ document.getElementById('submitOtBtn').onclick = async ()=>{
   // แจ้งแบบสั้นแค่พอให้รู้ว่ามีคำขอรออนุมัติ กดลิงก์แล้วค่อยดูรายละเอียดในระบบ — รายละเอียดเต็ม (สาขา/เวลา/เหตุผล/รายชื่อ)
   // ค่อยส่งเข้ากลุ่มอีกทีตอนอนุมัติ/ปฏิเสธแล้ว (ดู applyOtDecision ด้านล่าง)
   const dateDash = date.split('-').reverse().join('-');
-  const text = `🚧สาขา ${br?.name||'-'} ขออนุมัติเบิก OT\n⚠️วันที่ ${dateDash} ⏭️ <a href="${APP_URL}">กดที่นี่</a>`;
+  const text = `🚧สาขา ${br?.name||'-'} ขออนุมัติเบิก OT\n⚠️วันที่ ${dateDash} ⏭️ <a href="${OT_APPROVE_URL}">กดที่นี่</a>`;
   if(db.settings.notifyTypes.otSubmit && otRoomChatId()) await tgSendMessage(db.settings.centralToken, otRoomChatId(), text);
   await Promise.all(selectedIds.map(empId => pushNotification(empId, 'ส่งคำขอ OT แล้ว', `${date} เวลา ${hourStart}-${hourEnd} กำลังรอการอนุมัติ`)));
   setTimeout(()=>{ document.getElementById('otOverlay').classList.remove('show'); }, 900);
@@ -7926,7 +7928,7 @@ document.getElementById('submitManagerOtGroupBtn').onclick = async ()=>{
   await logAudit('create_by_admin', 'ot_group', groupId, `${actorLabel}เพิ่มรายการ OT แทนพนักงาน ${selectedIds.length} คน (${branchLabel}) วันที่ ${ddmmyyyy(date)} ${hourStart}-${hourEnd} (${otStatusLabel(finalStatus)})`);
   if(finalStatus==='pending'){
     const dateDash = date.split('-').reverse().join('-');
-    const text = `🚧${branchLabel} ขออนุมัติเบิก OT (ยื่นแทนโดย${actorLabel}, ${selectedIds.length} คน)\n⚠️วันที่ ${dateDash} ⏭️ <a href="${APP_URL}">กดที่นี่</a>`;
+    const text = `🚧${branchLabel} ขออนุมัติเบิก OT (ยื่นแทนโดย${actorLabel}, ${selectedIds.length} คน)\n⚠️วันที่ ${dateDash} ⏭️ <a href="${OT_APPROVE_URL}">กดที่นี่</a>`;
     if(db.settings.notifyTypes.otSubmit && otRoomChatId()) await tgSendMessage(db.settings.centralToken, otRoomChatId(), text);
     await Promise.all(selectedIds.map(empId => pushNotification(empId, `มีคำขอ OT ยื่นแทนโดย${actorLabel}`, `${date} เวลา ${hourStart}-${hourEnd} กำลังรอการอนุมัติ`)));
   }
@@ -9564,8 +9566,8 @@ function showSubmitSuccessPopup(body, title, warn){
 }
 document.getElementById('closeSubmitSuccessBtn').onclick = ()=> document.getElementById('submitSuccessOverlay').classList.remove('show');
 // ลิงก์แนบท้ายข้อความแจ้งเตือนกลุ่มส่วนกลาง ให้ผู้อนุมัติกดเข้าเว็บแอปได้ทันทีจากในแชท
-function approveLinkLine(label){
-  return `\n🚧${label} : <a href="${APP_URL}">กดที่นี่</a>`;
+function approveLinkLine(label, url = APP_URL){
+  return `\n🚧${label} : <a href="${url}">กดที่นี่</a>`;
 }
 
 // -- เพิ่มบันทึก "ทำงานนอกสถานที่" ย้อนหลัง (พนักงานไม่ได้เช็กอินเพราะยังไม่รู้จักเมนูขอไปสาขาอื่น/นอกสถานที่) --
