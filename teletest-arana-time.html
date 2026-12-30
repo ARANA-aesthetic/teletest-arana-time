@@ -3938,6 +3938,11 @@ document.getElementById('qaAnn').onclick = ()=> openAnnouncements();
 const ERP_CUST_MEDIA_URL = 'https://arana-aesthetic-erp.netlify.app/?go=cust-media';
 const PHOTO_BA_API = 'https://arana-aesthetic-erp.netlify.app/api/public/staff-photos';
 const PHOTO_BA_JOBS = ['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการสาขา'];
+// ดูอย่างเดียว ทุกสาขา (ออม 31/12/2569): ค้นรีวิว + ดูรูป/วิดีโอ + ประวัติบรรยากาศ · ไม่ลง/แก้/ลบ
+//   ผู้จัดการเขต เห็นทุกรูป · ตำแหน่งอื่นเห็นเฉพาะรูปที่ลูกค้ายินยอม (ERP ตรวจซ้ำ)
+const PHOTO_VIEW_JOBS = ['ผู้จัดการเขต','หัวหน้าการตลาด/เลขา','แอดมิน','กราฟิก'];
+const pbJob = (emp)=> String((emp&&emp.jobTitle)||'').trim();
+const pbIsViewer = (emp)=> !PHOTO_BA_JOBS.includes(pbJob(emp)) && PHOTO_VIEW_JOBS.includes(pbJob(emp));
 // media v2 (ออม 30/12/2569): ปุ่มหลัก 6 หมวด · "อื่น ๆ" มีหมวดย่อย · ระบบแยกรูป/วิดีโอเองตามชนิดไฟล์
 const PB_KINDS = [['before','ก่อนทำ'],['during','ระหว่างทำ'],['after','หลังทำ'],['interview','สัมภาษณ์'],['followup','ติดตามผล'],['other','อื่น ๆ']];
 const PB_OTHER = [['other','อื่น ๆ'],['lifestyle','ไลฟ์สไตล์'],['customer_sent','ลูกค้าส่งเพิ่ม']];
@@ -4086,7 +4091,7 @@ function pbFilesHTML(){
   if(s.files === null) return v && v.saved ? `<button type="button" class="btn ghost block" id="pbFilesOpen" style="margin-top:10px;">ดู / แก้ / ลบ รูปที่อัปแล้ว (${v.saved})</button>` : '';
   if(s.fbusy) return '<div class="empty">กำลังโหลดรูปที่อัปแล้ว…</div>';
   const visits = ((s.list && s.list.visits) || []);
-  const rows = s.files.map(f=> `<div class="qv-card" style="margin-top:8px;"><div class="pb-f" style="border:0;padding:0;"><a href="${docEsc(f.drive_url||'#')}" target="_blank" rel="noopener">${docEsc(f.file_name||'ไฟล์')}</a></div>
+  const rows = s.files.map(f=> `<div class="qv-card" style="margin-top:8px;"><div class="pb-f" style="border:0;padding:0;">${docEsc(f.file_name||'ไฟล์')}</div>
     <div class="pb-m">อัปโดย ${docEsc(f.uploaded_by_name||'-')}</div>
     ${f.canEdit ? `<div class="pb-m" style="margin-top:6px;">ประเภท</div><select data-pfk="${docEsc(f.id)}" class="pb-find" style="margin:0;">${PB_ALL_KINDS.map(([k,l])=>`<option value="${k}" ${f.kind===k?'selected':''}>${l}</option>`).join('')}</select>
       <div class="pb-m" style="margin-top:6px;">ย้ายไปหัตถการ / ลูกค้าคิว</div><select data-pfv="${docEsc(f.id)}" class="pb-find" style="margin:0;">${visits.map(x=>`<option value="${docEsc(x.id)}" ${x.id===v.id?'selected':''}>${docEsc(x.time||'')} ${docEsc(x.name||'')} · ${docEsc(x.service||'')}</option>`).join('')}</select>
@@ -4211,8 +4216,8 @@ async function pbBig(id, video, action){
 function pbSearchHTML(){
   const s = pbState, r = s.search;
   let h = `<div class="pb-sx"><input type="search" id="pbSq" class="pb-find" placeholder="ค้นรีวิวย้อนหลัง ชื่อ หรือ HN" aria-label="ค้นรีวิวย้อนหลัง ชื่อ หรือ HN" value="${docEsc(s.sq)}"><button type="button" class="btn" id="pbSgo" style="flex:none;">ค้นหา</button></div>`;
-  if(!r) return h + '<div class="pb-m">ค้นได้ทุกช่วงวันของสาขาคุณ · ลูกค้ามีปัญหาค้นดูรูปเก่าได้ทันที</div>';
-  h += `<button type="button" class="btn gray block" id="pbSclear" style="margin:6px 0;">กลับไปคิววันนี้</button>`;
+  if(!r || (s.viewOnly && !r.q && !r.visits.length && !r.busy && !r.err)) return h + (s.viewOnly ? '<div class="pb-m">ดูอย่างเดียว · ค้นได้ทุกสาขา ทุกช่วงวัน' + (pbJob(currentEmployee())!=='ผู้จัดการเขต' ? ' · แสดงเฉพาะลูกค้าที่ยินยอมรีวิวและตรวจแล้ว' : '') + '</div>' : '<div class="pb-m">ค้นได้ทุกช่วงวันของสาขาคุณ · ลูกค้ามีปัญหาค้นดูรูปเก่าได้ทันที</div>');
+  if(!s.viewOnly) h += `<button type="button" class="btn gray block" id="pbSclear" style="margin:6px 0;">กลับไปคิววันนี้</button>`;
   if(r.busy && !r.visits.length) return h + '<div class="empty">กำลังค้นหา…</div>';
   if(r.err) h += `<div class="msg err" role="alert">${docEsc(r.err)}</div>`;
   if(!r.visits.length && !r.err) return h + '<div class="empty">ไม่พบรีวิวของชื่อ / HN นี้</div>';
@@ -4351,8 +4356,12 @@ async function pbLoadCases(){
 }
 function openPhotoBA(){
   const emp = currentEmployee();
+  if(pbIsViewer(emp)){ // ดูอย่างเดียว: เปิดที่ช่องค้นรีวิว (ไม่มีคิวสาขา)
+    Object.assign(pbState, { viewOnly:true, date:pbDay(0), visit:null, done:null, find:'', err:'', gallery:null, search:{ visits:[], more:false, term:'' }, sq:'', sopen:'', scons:'all', fu:'', cases:null, kind:'before' });
+    pbEl('photoOverlay').classList.add('show'); pbRender(); return;
+  }
   if(!emp || !PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim())){ window.open(ERP_CUST_MEDIA_URL, '_blank', 'noopener'); return; }
-  Object.assign(pbState, { date:pbDay(0), visit:null, done:null, find:'', err:'', gallery:null, search:null, sq:'', sopen:'', scons:'all', fu:'', cases:null, kind:'before' });
+  Object.assign(pbState, { viewOnly:false, date:pbDay(0), visit:null, done:null, find:'', err:'', gallery:null, search:null, sq:'', sopen:'', scons:'all', fu:'', cases:null, kind:'before' });
   pbEl('photoOverlay').classList.add('show'); pbLoad();
 }
 // ลิงก์ส่งให้พนักงาน: ?photo=1 เปิดหน้านี้ทันทีหลังล็อกอิน (เฉพาะ 4 ตำแหน่ง)
@@ -4361,7 +4370,7 @@ function openPhotoFromLink(){
   if(!photo && !amb) return;
   const emp = currentEmployee(); if(!emp) return;
   history.replaceState(null, '', location.pathname);
-  if(!PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim())) return;
+  if(!PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim()) && !pbIsViewer(emp)) return;
   // ?amb=1 เปิดหน้าลงรูปบรรยากาศ (สาขามาจากบัญชีที่ล็อกอิน) · ?photo=1 เปิดหน้าถ่ายรูปลูกค้า
   if(amb) openAmbience(); else openPhotoBA();
 }
@@ -4392,7 +4401,7 @@ async function amLoadThumbs(ids){
 }
 function amRender(){
   const s = amState, b = amEl('ambBody');
-  let h = `<div class="am-seg" role="tablist"><button type="button" role="tab" data-ams="up" class="${s.seg==='up'?'on':''}" aria-selected="${s.seg==='up'}">ลงรูป</button><button type="button" role="tab" data-ams="hist" class="${s.seg==='hist'?'on':''}" aria-selected="${s.seg==='hist'}">ประวัติบรรยากาศ</button></div>`;
+  let h = s.viewOnly ? '<div class="pb-m" style="margin:4px 0 10px;">ดูอย่างเดียว · ประวัติบรรยากาศทุกสาขา</div>' : `<div class="am-seg" role="tablist"><button type="button" role="tab" data-ams="up" class="${s.seg==='up'?'on':''}" aria-selected="${s.seg==='up'}">ลงรูป</button><button type="button" role="tab" data-ams="hist" class="${s.seg==='hist'?'on':''}" aria-selected="${s.seg==='hist'}">ประวัติบรรยากาศ</button></div>`;
   if(s.seg === 'up'){
     if(s.done){
       h += `<div class="pb-ok">บันทึกรูปบรรยากาศแล้ว ${s.done.n} ไฟล์ · ${docEsc(amLabel(s.done.topic))}</div><div class="pb-m">เก็บใน Google Drive โฟลเดอร์ บรรยากาศคลินิก และส่งเข้าคิวผลิตสื่อ Social Hub ให้ AI หยิบไปทำ</div><button type="button" class="btn block" id="amAgain" style="margin-top:10px;">ลงชุดใหม่</button>`;
@@ -4507,9 +4516,10 @@ async function amSave(){
 }
 function openAmbience(){
   const emp = currentEmployee();
-  if(!emp || !PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim())) return;
-  Object.assign(amState, { seg:'up', day:pbDay(0), topic:'', note:'', err:'', done:null, list:null, q:'', open:'', tf:'all', branch: String(((db.branches||[]).find(b=> b.id===emp.branchId)||{}).name||'').replace(/^สาขา/,'') });
-  amEl('ambOverlay').classList.add('show'); amRender();
+  if(!emp || (!PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim()) && !pbIsViewer(emp))) return;
+  const viewOnly = pbIsViewer(emp);
+  Object.assign(amState, { viewOnly, seg: viewOnly ? 'hist' : 'up', day:pbDay(0), topic:'', note:'', err:'', done:null, list:null, q:'', open:'', tf:'all', branch: String(((db.branches||[]).find(b=> b.id===emp.branchId)||{}).name||'').replace(/^สาขา/,'') });
+  amEl('ambOverlay').classList.add('show'); amRender(); if(viewOnly) amList();
 }
 document.getElementById('qaAmb').onclick = openAmbience;
 document.getElementById('ambCloseBtn').onclick = ()=> {
@@ -4931,8 +4941,8 @@ function renderEmployeeHome(){
 
   const br = currentBranch(emp);
   document.getElementById('qaGroom').classList.toggle('hidden', (emp.department||'').trim() !== 'หน้าร้าน');
-  document.getElementById('qaAmb').classList.toggle('hidden', !PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim()));
-  document.getElementById('qaPhotoBA').classList.toggle('hidden', !(PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim()) || (emp.department||'').trim() === 'หน้าร้าน' || isExecEmp(emp)));
+  document.getElementById('qaAmb').classList.toggle('hidden', !(PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim()) || pbIsViewer(emp)));
+  document.getElementById('qaPhotoBA').classList.toggle('hidden', !(PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim()) || pbIsViewer(emp) || (emp.department||'').trim() === 'หน้าร้าน' || isExecEmp(emp)));
   document.getElementById('qaQueue').classList.toggle('hidden', !QUEUE_VIEW_JOBS.includes(String(emp.jobTitle||'').trim()));
   const onTransfer = isOnBranchTransferToday(emp);
   document.getElementById('qaAc').classList.toggle('hidden', onTransfer || isExecEmp(emp));
