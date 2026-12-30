@@ -4051,7 +4051,7 @@ function pbRender(){
     <div class="pb-m">ไฟล์ชุดนี้เป็นหมวดไหน · ตัวเลข = มีแล้วในเคสนี้</div><div class="pb-k">${PB_KINDS.map(([k,l])=>{ const c = pbKindCount(k), on = pbMainKind(s.kind)===k; return `<button type="button" data-pbk="${k}" aria-pressed="${on}" class="${on?'on':''}" ${lock}>${l}${c?` <small>${c}</small>`:''}</button>`; }).join('')}</div>
     ${pbMainKind(s.kind)==='other'?`<select id="pbSub" class="pb-find" aria-label="หมวดย่อย" ${lock}>${PB_OTHER.map(([k,l])=>`<option value="${k}" ${s.kind===k?'selected':''}>${l}</option>`).join('')}</select>`:''}
     ${s.kind==='followup'?pbFollowHTML(lock):''}
-    ${v.opdPoints?'':`<input type="text" id="pbPoints" class="pb-find" maxlength="300" placeholder="จุดที่ฉีด / จุดที่ทำ (ยังไม่มีใน OPD) เช่น ใต้ตา 2 ข้าง คาง" aria-label="จุดที่ฉีด" value="${docEsc(s.points||'')}" ${dis}>`}
+    <div class="pb-m">จุดที่ทำ${v.opdPoints && s.points===v.opdPoints?' (ดึงจาก OPD แพทย์ · แก้ได้)':''}${can&&s.review?' <b style="color:var(--red)">*</b>':''}</div><input type="text" id="pbPoints" class="pb-find" maxlength="300" placeholder="เช่น ใต้ตา 2 ข้าง · คาง" aria-label="จุดที่ทำ" value="${docEsc(s.points||'')}" ${dis}>
     <div class="pb-3"><button type="button" class="btn ghost" id="pbCam" ${dis}>ถ่ายรูป</button><button type="button" class="btn ghost" id="pbVid" ${dis}>อัดวิดีโอ</button><button type="button" class="btn ghost" id="pbPick" ${dis}>เลือกจากเครื่อง</button></div>
     <input type="file" id="pbCamIn" accept="image/*" capture="environment" hidden><input type="file" id="pbVidIn" accept="video/*" capture="environment" hidden><input type="file" id="pbPickIn" accept="image/*,video/*" multiple hidden>
     <div class="pb-g">${s.tray.map((x,i)=>`<div class="pb-i">${x.video?'<span>วิดีโอ</span>':`<img src="${x.url}" alt="รูปที่ ${i+1}">`}<button type="button" data-pbx="${i}" aria-label="เอารูปที่ ${i+1} ออก" ${dis}>×</button>${x.dup?'<em>อาจซ้ำ</em>':x.err?'<em>ส่งไม่สำเร็จ</em>':''}</div>`).join('')}</div>
@@ -4265,7 +4265,7 @@ function pbList(){
   const l = all.filter(v=> !k || `${v.name||''} ${v.hn||''}`.toLowerCase().includes(k));
   box.innerHTML = l.length ? l.map(v=>`<button type="button" class="qv-card pb-v ${v.consent==='ok'?'ok':''}" data-pbv="${docEsc(v.id)}"><b>${docEsc(v.time||'-')} ${docEsc(v.name||'-')}</b><div class="pb-m">${docEsc(v.hn||'-')} · ${docEsc(v.service||'-')}${v.doctor?` · แพทย์ ${docEsc(v.doctor)}`:''}</div>${pbPill(v)}</button>`).join('')
     : `<div class="empty">${all.length?'ไม่พบชื่อที่ค้นหา':'ยังไม่มีคิวบริการในวันนี้ ให้หน้าร้านลงคิวก่อน'}</div>`;
-  box.querySelectorAll('[data-pbv]').forEach(x=> x.onclick = ()=> { const v = all.find(y=> y.id===x.dataset.pbv); Object.assign(pbState, { visit:v, kind:v.saved?'after':'before', review:false, err:'', files:null, gallery:null, fu:'', cases:null, points:'' }); pbRender(); pbGalleryLoad(); document.querySelector('#photoOverlay .modal').scrollTop = 0; });
+  box.querySelectorAll('[data-pbv]').forEach(x=> x.onclick = ()=> { const v = all.find(y=> y.id===x.dataset.pbv); Object.assign(pbState, { visit:v, kind:v.saved?'after':'before', review:false, err:'', files:null, gallery:null, fu:'', cases:null, points:v.opdPoints||'' }); pbRender(); pbGalleryLoad(); document.querySelector('#photoOverlay .modal').scrollTop = 0; });
 }
 async function pbLoad(){
   const s = pbState, day = s.date; s.busy = true; s.err = ''; pbRender();
@@ -4274,10 +4274,34 @@ async function pbLoad(){
   s.busy = false; if(r.ok) s.list = r; else { s.list = null; s.err = r.message||'โหลดไม่สำเร็จ'; }
   pbRender();
 }
+// จุดที่ทำ: ส่งทำรีวิวต้องมี · ว่าง/ผิด = เด้งให้เติม บันทึกไม่ได้ (ออม 30/12/2569) · กติกาเดียวกับ ERP checkPoints
+function pbPointsErr(s){
+  const x = String(s||'').replace(/\s+/g,' ').trim();
+  if(!x) return 'ใส่จุดที่ทำก่อน (เช่น ใต้ตา 2 ข้าง · คาง)';
+  if(x.length < 3 || /^(?:-+|\.+|x+|ไม่มี|ไม่ทราบ|ไม่รู้|ไม่ระบุ|ทดสอบ|test|na|n\/a|none|null|ok|โอเค|[0-9\s.,/-]+)$/i.test(x) || !/[\u0E00-\u0E7Fa-z]{2,}/i.test(x))
+    return 'จุดที่ทำไม่ถูกต้อง · พิมพ์ตำแหน่งจริง เช่น ใต้ตา 2 ข้าง · หน้าผาก · กราม';
+  return null;
+}
+function pbAskPoints(){
+  const s = pbState; let box = document.getElementById('pbPtsPop');
+  if(!box){ box = document.createElement('div'); box.id = 'pbPtsPop'; box.className = 'pb-lb'; box.setAttribute('role','dialog'); box.setAttribute('aria-label','เติมจุดที่ทำ'); document.body.appendChild(box); }
+  const paint = ()=> { const e = pbPointsErr(s.points);
+    box.innerHTML = `<div class="qv-card" style="background:#fff;max-width:420px;width:100%;text-align:left;"><b>เติมจุดที่ทำก่อนบันทึก</b><div class="pb-m">รูปที่ส่งทำรีวิวต้องมีจุดที่ทำ · ทีมกราฟิกใช้ทำรีวิว</div>
+      <input type="text" id="pbPtsIn" class="pb-find" maxlength="300" placeholder="เช่น ใต้ตา 2 ข้าง · คาง" value="${docEsc(s.points||'')}" style="margin-top:8px;">
+      <div class="pb-m" id="pbPtsErr" role="alert" style="color:var(--red);min-height:18px;">${s.points&&e?docEsc(e):''}</div>
+      <div class="pb-2"><button type="button" class="btn gray" id="pbPtsNo">ยกเลิก</button><button type="button" class="btn" id="pbPtsOk" ${e?'disabled':''}>บันทึก</button></div></div>`;
+    const inp = box.querySelector('#pbPtsIn'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+    inp.oninput = ()=> { s.points = inp.value; const er = pbPointsErr(s.points); box.querySelector('#pbPtsErr').textContent = s.points&&er ? er : ''; box.querySelector('#pbPtsOk').disabled = !!er; };
+    box.querySelector('#pbPtsNo').onclick = ()=> { box.remove(); s.err = 'ยังไม่ได้บันทึก · ต้องเติมจุดที่ทำของรูปที่ส่งทำรีวิว'; pbRender(); };
+    box.querySelector('#pbPtsOk').onclick = ()=> { if(pbPointsErr(s.points)) return; box.remove(); pbRender(); pbSave(); };
+  };
+  paint();
+}
 async function pbSave(){
   const s = pbState; if(s.saving) return;
   if(!s.tray.length){ s.err = 'ยังไม่มีรูป ถ่ายหรือเลือกรูปก่อน'; pbRender(); return; }
-  const v = s.visit, base = { queueEntryId:v.id, kind:s.kind, reviewOk: v.consent==='ok' && s.review, followupOf: s.kind==='followup' && s.fu ? s.fu : null, note: (!v.opdPoints && (s.points||'').trim()) ? s.points.trim().slice(0,300) : null };
+  const v = s.visit, base = { queueEntryId:v.id, kind:s.kind, reviewOk: v.consent==='ok' && s.review, followupOf: s.kind==='followup' && s.fu ? s.fu : null, points: (s.points||'').trim().slice(0,300) || null };
+  if(base.reviewOk && pbPointsErr(s.points)){ pbAskPoints(); return; }
   s.saving = true; s.err = ''; pbRender();
   const n = s.tray.length, files = [], left = []; let why = '', dups = 0;
   for(let i = 0; i < n; i++){
