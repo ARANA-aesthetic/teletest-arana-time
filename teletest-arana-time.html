@@ -293,6 +293,9 @@
   .pb-m{font-size:13px;color:#6B5A68;margin:4px 0;} .pb-v{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:inherit;cursor:pointer;} .pb-find{width:100%;min-height:42px;padding:0 12px;border:1.5px solid #E5D5DD;border-radius:10px;font:inherit;font-size:16px;box-sizing:border-box;}
   .pb-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;} .pb-k button{min-height:44px;border-radius:10px;border:1.5px solid #E5D5DD;background:#fff;font:inherit;font-weight:700;font-size:14px;color:#5B4A53;cursor:pointer;} .pb-k button.on{background:#C2185B;border-color:#C2185B;color:#fff;} .pb-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .pb-2 .btn{min-height:46px;}
   .pb-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;} .pb-i{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#FCE7F3;display:flex;align-items:center;justify-content:center;font-size:13px;} .pb-i img{width:100%;height:100%;object-fit:cover;} .pb-i button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;cursor:pointer;} .pb-i em{position:absolute;left:0;right:0;bottom:0;background:#B91C1C;color:#fff;font-style:normal;font-size:12px;text-align:center;padding:2px;}
+  .pb-tg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;} .pb-t{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#FCE7F3;border:1px solid #F3D5E3;padding:0;display:flex;align-items:center;justify-content:center;font:inherit;font-size:11px;color:#6B5A68;cursor:zoom-in;} .pb-t img{width:100%;height:100%;object-fit:cover;} .pb-t b{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-weight:400;font-size:11px;border-radius:6px;padding:1px 6px;} .pb-t i{position:absolute;right:4px;top:4px;background:rgba(0,0,0,.6);color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:1px 6px;}
+  .pb-row{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:inherit;background:#fff;border:1.5px solid #F3D5E3;border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;} .pb-row .pb-c{float:right;font-size:12px;color:#9D174D;background:#FCE7F3;border-radius:999px;padding:1px 8px;margin-left:6px;} .pb-sx{display:flex;gap:8px;margin:10px 0 4px;} .pb-sx .pb-find{flex:1;margin:0;}
+  .pb-lb{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;color:#fff;} .pb-lb img{max-width:100%;max-height:78vh;border-radius:10px;} .pb-lb button{margin-top:12px;min-height:44px;padding:0 22px;border-radius:999px;border:none;background:#fff;color:#111;font:inherit;font-size:15px;cursor:pointer;}
   .pb-r{color:var(--text);display:flex;gap:8px;align-items:flex-start;font-size:14px;} .pb-r input{width:20px;height:20px;flex:none;margin:0;} .pb-r.off{color:#6B5A68;} .pb-ok{background:#F0FDF4;border:1.5px solid #86EFAC;color:#166534;font-weight:700;font-size:16px;border-radius:10px;padding:12px;margin-bottom:10px;} .pb-f{font-size:13px;overflow-wrap:anywhere;padding:6px 0;border-bottom:1px solid var(--border);}
   .qv-st.no{background:#F1F1F3;color:#555;}
   .qv-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;} .qv-bar select,.qv-nb{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid #E5D5DD;background:#fff;font:inherit;font-size:14px;cursor:pointer;color:#5B4A53;} .qv-bar select{border-radius:10px;font-weight:700;} .qv-nb.on{border-color:#C2185B;color:#C2185B;font-weight:700;} .qv-br{font-weight:800;margin-right:4px;} .qv-date{flex:1 1 150px;min-width:0;} .qv-date .caldate-input{min-height:38px;border-radius:10px;}
@@ -3925,7 +3928,7 @@ const PHOTO_BA_API = 'https://arana-aesthetic-erp.netlify.app/api/public/staff-p
 const PHOTO_BA_JOBS = ['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการสาขา'];
 const PB_KINDS = [['before','ก่อน'],['during','ระหว่าง'],['after','หลัง'],['other','อื่น ๆ']];
 const PB_CONSENT = { ok:['ลูกค้ายินยอมรีวิว','ok'], no:['ลูกค้าไม่ให้รีวิว','no'], wait:['ยังไม่เซ็นยินยอมรีวิว',''] };
-const pbState = { date:'', list:null, err:'', busy:false, find:'', visit:null, kind:'before', review:false, tray:[], saving:false, done:null, wired:false, files:null, fbusy:false };
+const pbState = { date:'', list:null, err:'', busy:false, find:'', visit:null, kind:'before', review:false, tray:[], saving:false, done:null, wired:false, files:null, fbusy:false, gallery:null, thumbs:{}, sq:'', search:null, sopen:'' };
 const pbDay = (n)=> { const d = new Date(); d.setDate(d.getDate()+n); return dateKey(d); };
 const pbEl = (id)=> document.getElementById(id);
 async function pbApi(body, ms){
@@ -3958,6 +3961,7 @@ function pbRender(){
   if(s.done){
     const d = s.done;
     h = `<div class="pb-ok">บันทึกแล้ว ${d.files.length} ไฟล์</div><div class="qv-card ok"><b>${docEsc(d.visit.name||'-')}</b><div class="pb-m">${docEsc(d.visit.hn||'-')} · ${docEsc(d.visit.service||'-')}</div>${pbInfo(d.visit)}</div>
+      ${pbGalleryHTML()}
       <div class="pb-m">ชื่อไฟล์ที่ระบบตั้งให้</div>${d.files.map(f=>`<div class="pb-f">${docEsc(f)}</div>`).join('')}
       <div class="pb-m" style="margin-top:8px;">${d.review?'เก็บในโฟลเดอร์ลูกค้ารีวิว':'เก็บในแฟ้มรูปการรักษา ห้ามใช้ทำสื่อ'}</div>
       <button type="button" class="btn ghost block" id="pbEditUp" style="margin-top:12px;">แก้ / ลบรูปที่อัปแล้ว</button>
@@ -3965,27 +3969,33 @@ function pbRender(){
     b.innerHTML = h;
     pbEl('pbMore').onclick = ()=> { s.done = null; pbRender(); };
     pbEl('pbEditUp').onclick = ()=> { s.done = null; pbFiles(); };
-    pbEl('pbNext').onclick = ()=> { s.done = null; s.visit = null; pbLoad(); };
+    pbEl('pbNext').onclick = ()=> { s.done = null; s.visit = null; s.gallery = null; pbLoad(); };
+    pbWireThumbs(b);
     return;
   }
   if(!s.visit){
     h = `<div class="qv-bar">${s.list&&s.list.branch?`<span class="qv-br">สาขา${docEsc(s.list.branch)}</span>`:''}<button type="button" class="qv-nb ${s.date===pbDay(0)?'on':''}" id="pbToday">วันนี้</button><div class="qv-date">${dateSelectHTML('pbDate', 1, 1)}</div></div>`;
     if(s.busy) h += '<div class="empty">กำลังโหลด…</div>';
     else if(s.err) h += `<div class="msg err">${docEsc(s.err)}</div>`;
-    else h += `<input type="search" id="pbFind" class="pb-find" placeholder="ค้นหาชื่อ หรือ HN" aria-label="ค้นหาชื่อ หรือ HN" value="${docEsc(s.find)}"><div class="pb-m">แตะชื่อลูกค้าเพื่อใส่รูป</div><div id="pbList"></div>`;
+    else if(!s.search) h += `<input type="search" id="pbFind" class="pb-find" placeholder="ค้นหาชื่อ หรือ HN ในคิววันนี้" aria-label="ค้นหาชื่อ หรือ HN ในคิว" value="${docEsc(s.find)}"><div class="pb-m">แตะชื่อลูกค้าเพื่อใส่รูป</div><div id="pbList"></div>`;
+    h = pbSearchHTML() + h;
+    if(s.search) h = pbSearchHTML();
     b.innerHTML = h;
+    pbWireSearch(b);
     setDateVal('pbDate', s.date);
     if(!s.wired){ s.wired = true; wireDateChange('pbDate', ()=>{
       const v = getDateVal('pbDate');
       if(v && v >= pbDay(-7) && v <= pbDay(0)){ if(v !== s.date){ s.date = v; pbLoad(); } }
       else { setDateVal('pbDate', s.date); showToast('เลือกได้ย้อนหลังไม่เกิน 7 วัน'); }
     }); }
-    pbEl('pbToday').onclick = ()=> { s.date = pbDay(0); pbLoad(); };
+    if(pbEl('pbToday')) pbEl('pbToday').onclick = ()=> { s.date = pbDay(0); pbLoad(); };
     if(pbEl('pbFind')){ pbEl('pbFind').oninput = (e)=> { s.find = e.target.value; pbList(); }; pbList(); }
     return;
   }
   const v = s.visit, can = v.consent === 'ok', dis = s.saving ? 'disabled' : '', lock = s.saving || s.tray.some(x=> x.fileId) ? 'disabled' : '';
   h = `<div class="qv-card ${can?'ok':''}"><b>${docEsc(v.name||'-')}</b><div class="pb-m">${docEsc(v.hn||'-')} · ${docEsc(v.service||'-')} · ${docEsc(v.time||'-')}</div>${pbInfo(v)}${pbPill(v)}</div>
+    ${pbGalleryHTML()}
+    ${v.hn?`<button type="button" class="btn gray block" id="pbPast" style="margin:4px 0 10px;">ดูรีวิวเก่าของลูกค้าคนนี้</button>`:''}
     <div class="pb-m">รูปชุดนี้ถ่ายช่วงไหน</div><div class="pb-k">${PB_KINDS.map(([k,l])=>`<button type="button" data-pbk="${k}" aria-pressed="${s.kind===k}" class="${s.kind===k?'on':''}" ${lock}>${l}</button>`).join('')}</div>
     <div class="pb-2"><button type="button" class="btn ghost" id="pbCam" ${dis}>ถ่ายรูป</button><button type="button" class="btn ghost" id="pbPick" ${dis}>เลือกรูป / คลิป</button></div>
     <input type="file" id="pbCamIn" accept="image/*" capture="environment" hidden><input type="file" id="pbPickIn" accept="image/*,video/*" multiple hidden>
@@ -4002,7 +4012,8 @@ function pbRender(){
   b.querySelectorAll('[data-pbx]').forEach(x=> x.onclick = ()=> { const [r] = s.tray.splice(+x.dataset.pbx, 1); URL.revokeObjectURL(r.url); pbRender(); });
   pbEl('pbRev').onchange = (e)=> { s.review = e.target.checked; };
   pbEl('pbSave').onclick = pbSave;
-  pbWireFiles();
+  if(pbEl('pbPast')) pbEl('pbPast').onclick = ()=> { if(!pbLeaveOk()) return; pbClearTray(); const hn = v.hn; Object.assign(s, { visit:null, done:null, err:'', files:null, gallery:null, sq:hn, sopen:'' }); pbSearch(); };
+  pbWireFiles(); pbWireThumbs(b);
 }
 /* แก้ / ลบ รูปที่อัปแล้ว (ออม 30/12/2569 · ERP staff-photos action files/edit/delete)
    ผู้จัดการสาขา = ทุกรูปของสาขา · คนอื่น = รูปที่ตัวเองอัปจากแอปนี้ · ย้ายประเภท/ย้ายไปคิวอื่นของวันเดียวกัน · ลบ = ถังขยะ Google Drive 30 วัน */
@@ -4053,14 +4064,112 @@ function pbWireFiles(){
 }
 const pbThDay = (d)=> { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d||''); return m ? `${+m[3]}/${+m[2]}/${+m[1]+543}` : ''; };
 // สาขา · วันที่ใช้บริการ · แพทย์ผู้ทำ (ดึงจากคิว ERP · ERP รุ่นเก่ายังไม่ส่งมา = ไม่แสดง)
-const pbInfo = (v)=> { const p = [v.branch ? `สาขา${String(v.branch).replace(/^สาขา/,'')}` : '', pbThDay(v.date||pbState.date) ? `วันที่ ${pbThDay(v.date||pbState.date)}` : '', v.doctor ? `แพทย์ ${v.doctor}` : ''].filter(Boolean); return p.length ? `<div class="pb-m">${docEsc(p.join(' · '))}</div>` : ''; };
+const pbInfo = (v)=> { const p = [v.branch ? `สาขา${String(v.branch).replace(/^สาขา/,'')}` : '', pbThDay(v.date||pbState.date) ? `วันที่ ${pbThDay(v.date||pbState.date)}` : '', v.doctor ? `แพทย์ ${v.doctor}` : '', (v.responsible||[]).length ? `ผู้รับผิดชอบลงรีวิว ${v.responsible.join(', ')}` : ''].filter(Boolean); return p.length ? `<div class="pb-m">${docEsc(p.join(' · '))}</div>` : ''; };
 const pbPill = (v)=> { const c = PB_CONSENT[v.consent]||PB_CONSENT.wait; return `<span class="qv-st ${c[1]}" style="display:inline-block;margin-top:4px;">${c[0]}</span>${v.saved?` <span class="qv-st ok" style="display:inline-block;margin-top:4px;">มีรูปแล้ว ${v.saved}</span>`:''}`; };
+/* ดูรูปลูกค้าในแอป + ค้นรีวิวย้อนหลัง (ออม 30/12/2569: ทุกคนในสาขาที่ถ่ายรูปได้เห็นรูปของสาขา · ค้นได้ตลอด แต่ไม่โหลดทั้งหมด)
+   ภาพย่อขอผ่าน ERP (action thumbs) ไม่เปิดไฟล์ใน Drive · ครั้งละ 12 รูป · ค้นทีละประมาณ 20 ครั้งรับบริการ กด "ดูเพิ่ม" */
+const PB_FAIL = { forbidden:'ไม่ใช่รูปของสาขาคุณ', not_found:'ไฟล์ถูกลบ', no_preview:'ยังไม่มีภาพย่อ', drive_error:'โหลดไม่สำเร็จ' };
+function pbThumbInner(f){
+  const t = pbState.thumbs[f.id], lab = (PB_KINDS.find(k=> k[0]===f.kind)||[,''])[1];
+  const tags = `${lab?`<b>${docEsc(lab)}</b>`:''}${f.media_type==='video'?'<i>คลิป</i>':''}`;
+  if(!t) return `กำลังโหลด…${tags}`;
+  if(!t.ok) return `${docEsc(PB_FAIL[t.reason]||PB_FAIL.drive_error)}${tags}`;
+  return `<img src="${t.dataUrl}" alt="${docEsc(lab||'รูป')}">${tags}`;
+}
+function pbGrid(files){
+  return `<div class="pb-tg">${files.map(f=> `<button type="button" class="pb-t" data-pbt="${docEsc(f.id)}" data-kind="${docEsc(f.kind||'')}" data-mt="${docEsc(f.media_type||'')}" aria-label="ดูรูปขนาดใหญ่">${pbThumbInner(f)}</button>`).join('')}</div>`;
+}
+function pbGalleryHTML(){
+  const g = pbState.gallery;
+  if(g === null) return '';
+  if(g === 'busy') return '<div class="pb-m">กำลังโหลดรูปของคิวนี้…</div>';
+  if(!g.length) return '';
+  const order = ['before','during','after','other'], files = [...g].sort((a,b)=> order.indexOf(a.kind)-order.indexOf(b.kind));
+  return `<div class="pb-m" style="margin-top:8px;"><b>รูปของคิวนี้ ${files.length} ไฟล์</b> · แตะเพื่อดูใหญ่</div>${pbGrid(files)}`;
+}
+async function pbGalleryLoad(){
+  const s = pbState, v = s.visit || (s.done && s.done.visit); if(!v || !v.id) return;
+  s.gallery = 'busy'; pbRender();
+  const r = await pbApi({ action:'files', queueEntryId:v.id });
+  if((s.visit || (s.done && s.done.visit)) !== v) return;
+  s.gallery = r.ok ? (r.files||[]) : [];
+  pbRender(); pbLoadThumbs(s.gallery.map(f=> f.id));
+}
+async function pbLoadThumbs(ids){
+  const need = ids.filter(id=> !pbState.thumbs[id]);
+  for(let i = 0; i < need.length; i += 12){
+    const part = need.slice(i, i+12);
+    const r = await pbApi({ action:'thumbs', ids:part, size:'card' }, 45000);
+    for(const id of part){ const p = r.ok ? (r.previews||[]).find(x=> x.id===id) : null; pbState.thumbs[id] = p || { id, ok:false, reason:'drive_error' }; }
+    document.querySelectorAll('#photoBody [data-pbt]').forEach(el=> { if(part.includes(el.dataset.pbt)) el.innerHTML = pbThumbInner({ id:el.dataset.pbt, kind:el.dataset.kind, media_type:el.dataset.mt }); });
+  }
+}
+function pbWireThumbs(root){
+  root.querySelectorAll('[data-pbt]').forEach(el=> el.onclick = ()=> pbBig(el.dataset.pbt, el.dataset.mt==='video'));
+}
+async function pbBig(id, video){
+  let lb = document.getElementById('pbLightbox');
+  if(!lb){ lb = document.createElement('div'); lb.id = 'pbLightbox'; lb.className = 'pb-lb'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-label','ดูรูป'); document.body.appendChild(lb); }
+  const close = ()=> lb.remove();
+  lb.innerHTML = '<div role="status">กำลังโหลดรูปใหญ่…</div><button type="button">ปิด</button>';
+  lb.querySelector('button').onclick = close; lb.onclick = (e)=> { if(e.target===lb) close(); };
+  const r = await pbApi({ action:'thumbs', ids:[id], size:'large' }, 60000);
+  if(!document.getElementById('pbLightbox')) return;
+  const p = r.ok ? (r.previews||[])[0] : null;
+  lb.innerHTML = `${p && p.ok ? `<img src="${p.dataUrl}" alt="รูปขนาดใหญ่">` : `<div>${docEsc(PB_FAIL[(p&&p.reason)||'drive_error'])}</div>`}${video?'<div class="pb-m" style="color:#ddd;">คลิป: แสดงภาพเฟรม</div>':''}<button type="button">ปิด</button>`;
+  lb.querySelector('button').onclick = close;
+}
+function pbSearchHTML(){
+  const s = pbState, r = s.search;
+  let h = `<div class="pb-sx"><input type="search" id="pbSq" class="pb-find" placeholder="ค้นรีวิวย้อนหลัง ชื่อ หรือ HN" aria-label="ค้นรีวิวย้อนหลัง ชื่อ หรือ HN" value="${docEsc(s.sq)}"><button type="button" class="btn" id="pbSgo" style="flex:none;">ค้นหา</button></div>`;
+  if(!r) return h + '<div class="pb-m">ค้นได้ทุกช่วงวันของสาขาคุณ · ลูกค้ามีปัญหาค้นดูรูปเก่าได้ทันที</div>';
+  h += `<button type="button" class="btn gray block" id="pbSclear" style="margin:6px 0;">กลับไปคิววันนี้</button>`;
+  if(r.busy && !r.visits.length) return h + '<div class="empty">กำลังค้นหา…</div>';
+  if(r.err) h += `<div class="msg err" role="alert">${docEsc(r.err)}</div>`;
+  if(!r.visits.length && !r.err) return h + '<div class="empty">ไม่พบรีวิวของชื่อ / HN นี้</div>';
+  h += `<div class="pb-m">พบ ${r.visits.length} ครั้งรับบริการ (ใหม่ไปเก่า) · แตะแถวเพื่อดูรูป</div>`;
+  h += r.visits.map(v=> {
+    const open = s.sopen === v.key, c = {};
+    v.files.forEach(f=> { const l = (PB_KINDS.find(k=> k[0]===f.kind)||[,'อื่น ๆ'])[1]; c[l] = (c[l]||0)+1; });
+    const cnt = Object.entries(c).map(([l,n])=> `${l} ${n}`).join(' · ');
+    return `<button type="button" class="pb-row" data-pbs="${docEsc(v.key)}" aria-expanded="${open}"><span class="pb-c">${docEsc(cnt)}</span><b>${docEsc(pbThDay(v.date))}</b> ${docEsc(v.name||'-')} <span style="color:#6B5A68;">${docEsc(v.hn||'')}</span><div class="pb-m" style="margin:2px 0 0;">${docEsc(v.service||'-')}</div></button>`
+      + (open ? `<div class="qv-card" style="margin-top:4px;">${pbInfo(v)}${pbPill(v)}<div class="pb-m">บันทึกโดย ${docEsc([...new Set(v.files.map(f=> f.uploaded_by_name).filter(Boolean))].join(', ')||'-')}</div>${pbGrid(v.files)}</div>` : '');
+  }).join('');
+  if(r.more) h += `<button type="button" class="btn ghost block" id="pbSmore" style="margin-top:10px;" ${r.busy?'disabled':''}>${r.busy?'กำลังโหลด…':'ดูเพิ่ม (เก่ากว่านี้)'}</button>`;
+  return h;
+}
+function pbWireSearch(root){
+  const s = pbState;
+  if(pbEl('pbSq')){ pbEl('pbSq').oninput = (e)=> { s.sq = e.target.value; }; pbEl('pbSq').onkeydown = (e)=> { if(e.key==='Enter') pbSearch(); }; }
+  if(pbEl('pbSgo')) pbEl('pbSgo').onclick = ()=> pbSearch();
+  if(pbEl('pbSclear')) pbEl('pbSclear').onclick = ()=> { s.search = null; s.sq = ''; s.sopen = ''; pbRender(); if(!s.list) pbLoad(); };
+  if(pbEl('pbSmore')) pbEl('pbSmore').onclick = ()=> pbSearch(s.search.nextBefore);
+  root.querySelectorAll('[data-pbs]').forEach(el=> el.onclick = ()=> {
+    s.sopen = s.sopen === el.dataset.pbs ? '' : el.dataset.pbs; pbRender();
+    const v = s.search && s.search.visits.find(x=> x.key===s.sopen); if(v) pbLoadThumbs(v.files.map(f=> f.id));
+  });
+  pbWireThumbs(root);
+}
+async function pbSearch(before){
+  const s = pbState, q = s.sq.trim();
+  if(q.length < 2){ showToast('พิมพ์ชื่อหรือ HN อย่างน้อย 2 ตัวอักษร'); return; }
+  const prev = before && s.search ? s.search.visits : [];
+  s.search = { q, busy:true, err:'', visits:prev, more:false, nextBefore:null }; if(!before) s.sopen = '';
+  pbRender();
+  const r = await pbApi({ action:'search', q, before: before || null }, 45000);
+  if(!s.search || s.search.q !== q) return;
+  if(r.ok) s.search = { q, busy:false, err:'', visits:[...prev, ...(r.visits||[])], more:!!r.more, nextBefore:r.nextBefore||null };
+  else s.search = { q, busy:false, err:r.message||'ค้นหาไม่สำเร็จ', visits:prev, more:false, nextBefore:null };
+  if(!before && s.search.visits.length === 1){ s.sopen = s.search.visits[0].key; }
+  pbRender();
+  const v = s.search.visits.find(x=> x.key===s.sopen); if(v) pbLoadThumbs(v.files.map(f=> f.id));
+}
 function pbList(){
   const box = pbEl('pbList'), k = pbState.find.trim().toLowerCase(), all = (pbState.list&&pbState.list.visits)||[];
   const l = all.filter(v=> !k || `${v.name||''} ${v.hn||''}`.toLowerCase().includes(k));
   box.innerHTML = l.length ? l.map(v=>`<button type="button" class="qv-card pb-v ${v.consent==='ok'?'ok':''}" data-pbv="${docEsc(v.id)}"><b>${docEsc(v.time||'-')} ${docEsc(v.name||'-')}</b><div class="pb-m">${docEsc(v.hn||'-')} · ${docEsc(v.service||'-')}${v.doctor?` · แพทย์ ${docEsc(v.doctor)}`:''}</div>${pbPill(v)}</button>`).join('')
     : `<div class="empty">${all.length?'ไม่พบชื่อที่ค้นหา':'ยังไม่มีคิวบริการในวันนี้ ให้หน้าร้านลงคิวก่อน'}</div>`;
-  box.querySelectorAll('[data-pbv]').forEach(x=> x.onclick = ()=> { const v = all.find(y=> y.id===x.dataset.pbv); Object.assign(pbState, { visit:v, kind:v.saved?'after':'before', review:false, err:'', files:null }); pbRender(); document.querySelector('#photoOverlay .modal').scrollTop = 0; });
+  box.querySelectorAll('[data-pbv]').forEach(x=> x.onclick = ()=> { const v = all.find(y=> y.id===x.dataset.pbv); Object.assign(pbState, { visit:v, kind:v.saved?'after':'before', review:false, err:'', files:null, gallery:null }); pbRender(); if(v.saved) pbGalleryLoad(); document.querySelector('#photoOverlay .modal').scrollTop = 0; });
 }
 async function pbLoad(){
   const s = pbState, day = s.date; s.busy = true; s.err = ''; pbRender();
@@ -4092,12 +4201,12 @@ async function pbSave(){
   s.saving = false; s.tray = left; v.saved = (v.saved||0) + files.length;
   if(left.length) s.err = `บันทึกแล้ว ${files.length} ไฟล์ · ไม่สำเร็จ ${left.length} ไฟล์ (${why}) รูปยังอยู่ กดยืนยันอีกครั้ง`;
   else { s.done = { visit:v, files, review:base.reviewOk }; s.review = false; }
-  pbRender();
+  pbRender(); if(files.length) pbGalleryLoad();
 }
 function openPhotoBA(){
   const emp = currentEmployee();
   if(!emp || !PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim())){ window.open(ERP_CUST_MEDIA_URL, '_blank', 'noopener'); return; }
-  Object.assign(pbState, { date:pbDay(0), visit:null, done:null, find:'', err:'' });
+  Object.assign(pbState, { date:pbDay(0), visit:null, done:null, find:'', err:'', gallery:null, search:null, sq:'', sopen:'' });
   pbEl('photoOverlay').classList.add('show'); pbLoad();
 }
 // ลิงก์ส่งให้พนักงาน: ?photo=1 เปิดหน้านี้ทันทีหลังล็อกอิน (เฉพาะ 4 ตำแหน่ง)
@@ -4109,7 +4218,7 @@ function openPhotoFromLink(){
 }
 document.getElementById('qaPhotoBA').onclick = openPhotoBA;
 document.getElementById('photoCloseBtn').onclick = ()=> { if(!pbLeaveOk()) return; pbClearTray(); pbEl('photoOverlay').classList.remove('show'); };
-document.getElementById('photoBackBtn').onclick = ()=> { if(!pbLeaveOk()) return; pbClearTray(); Object.assign(pbState, { visit:null, done:null, err:'', files:null }); pbLoad(); };
+document.getElementById('photoBackBtn').onclick = ()=> { if(!pbLeaveOk()) return; pbClearTray(); Object.assign(pbState, { visit:null, done:null, err:'', files:null, gallery:null }); pbLoad(); };
 document.getElementById('photoRefreshBtn').onclick = ()=> pbLoad();
 window.addEventListener('beforeunload', (e)=> { if(pbState.saving || pbState.tray.length){ e.preventDefault(); e.returnValue = ''; } });
 /* ดูตารางนัด/คิวของสาขาแบบหน้า "ตารางนัดหมาย" ใน ERP (ออม 29/12/2569 · ERP 00582 portal_branch_queue) — อ่านอย่างเดียว
