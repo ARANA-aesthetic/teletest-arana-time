@@ -3957,7 +3957,7 @@ function pbRender(){
   pbEl('photoBackBtn').classList.toggle('hidden', !s.visit); pbEl('photoRefreshBtn').classList.toggle('hidden', !!s.visit);
   if(s.done){
     const d = s.done;
-    h = `<div class="pb-ok">บันทึกแล้ว ${d.files.length} ไฟล์</div><div class="qv-card ok"><b>${docEsc(d.visit.name||'-')}</b><div class="pb-m">${docEsc(d.visit.hn||'-')} · ${docEsc(d.visit.service||'-')}</div></div>
+    h = `<div class="pb-ok">บันทึกแล้ว ${d.files.length} ไฟล์</div><div class="qv-card ok"><b>${docEsc(d.visit.name||'-')}</b><div class="pb-m">${docEsc(d.visit.hn||'-')} · ${docEsc(d.visit.service||'-')}</div>${pbInfo(d.visit)}</div>
       <div class="pb-m">ชื่อไฟล์ที่ระบบตั้งให้</div>${d.files.map(f=>`<div class="pb-f">${docEsc(f)}</div>`).join('')}
       <div class="pb-m" style="margin-top:8px;">${d.review?'เก็บในโฟลเดอร์ลูกค้ารีวิว':'เก็บในแฟ้มรูปการรักษา ห้ามใช้ทำสื่อ'}</div>
       <button type="button" class="btn ghost block" id="pbEditUp" style="margin-top:12px;">แก้ / ลบรูปที่อัปแล้ว</button>
@@ -3985,7 +3985,7 @@ function pbRender(){
     return;
   }
   const v = s.visit, can = v.consent === 'ok', dis = s.saving ? 'disabled' : '', lock = s.saving || s.tray.some(x=> x.fileId) ? 'disabled' : '';
-  h = `<div class="qv-card ${can?'ok':''}"><b>${docEsc(v.name||'-')}</b><div class="pb-m">${docEsc(v.hn||'-')} · ${docEsc(v.service||'-')} · ${docEsc(v.time||'-')}</div>${pbPill(v)}</div>
+  h = `<div class="qv-card ${can?'ok':''}"><b>${docEsc(v.name||'-')}</b><div class="pb-m">${docEsc(v.hn||'-')} · ${docEsc(v.service||'-')} · ${docEsc(v.time||'-')}</div>${pbInfo(v)}${pbPill(v)}</div>
     <div class="pb-m">รูปชุดนี้ถ่ายช่วงไหน</div><div class="pb-k">${PB_KINDS.map(([k,l])=>`<button type="button" data-pbk="${k}" aria-pressed="${s.kind===k}" class="${s.kind===k?'on':''}" ${lock}>${l}</button>`).join('')}</div>
     <div class="pb-2"><button type="button" class="btn ghost" id="pbCam" ${dis}>ถ่ายรูป</button><button type="button" class="btn ghost" id="pbPick" ${dis}>เลือกรูป / คลิป</button></div>
     <input type="file" id="pbCamIn" accept="image/*" capture="environment" hidden><input type="file" id="pbPickIn" accept="image/*,video/*" multiple hidden>
@@ -4051,11 +4051,14 @@ function pbWireFiles(){
     showToast('ลบรูปแล้ว'); pbFiles();
   });
 }
+const pbThDay = (d)=> { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d||''); return m ? `${+m[3]}/${+m[2]}/${+m[1]+543}` : ''; };
+// สาขา · วันที่ใช้บริการ · แพทย์ผู้ทำ (ดึงจากคิว ERP · ERP รุ่นเก่ายังไม่ส่งมา = ไม่แสดง)
+const pbInfo = (v)=> { const p = [v.branch ? `สาขา${String(v.branch).replace(/^สาขา/,'')}` : '', pbThDay(v.date||pbState.date) ? `วันที่ ${pbThDay(v.date||pbState.date)}` : '', v.doctor ? `แพทย์ ${v.doctor}` : ''].filter(Boolean); return p.length ? `<div class="pb-m">${docEsc(p.join(' · '))}</div>` : ''; };
 const pbPill = (v)=> { const c = PB_CONSENT[v.consent]||PB_CONSENT.wait; return `<span class="qv-st ${c[1]}" style="display:inline-block;margin-top:4px;">${c[0]}</span>${v.saved?` <span class="qv-st ok" style="display:inline-block;margin-top:4px;">มีรูปแล้ว ${v.saved}</span>`:''}`; };
 function pbList(){
   const box = pbEl('pbList'), k = pbState.find.trim().toLowerCase(), all = (pbState.list&&pbState.list.visits)||[];
   const l = all.filter(v=> !k || `${v.name||''} ${v.hn||''}`.toLowerCase().includes(k));
-  box.innerHTML = l.length ? l.map(v=>`<button type="button" class="qv-card pb-v ${v.consent==='ok'?'ok':''}" data-pbv="${docEsc(v.id)}"><b>${docEsc(v.time||'-')} ${docEsc(v.name||'-')}</b><div class="pb-m">${docEsc(v.hn||'-')} · ${docEsc(v.service||'-')}</div>${pbPill(v)}</button>`).join('')
+  box.innerHTML = l.length ? l.map(v=>`<button type="button" class="qv-card pb-v ${v.consent==='ok'?'ok':''}" data-pbv="${docEsc(v.id)}"><b>${docEsc(v.time||'-')} ${docEsc(v.name||'-')}</b><div class="pb-m">${docEsc(v.hn||'-')} · ${docEsc(v.service||'-')}${v.doctor?` · แพทย์ ${docEsc(v.doctor)}`:''}</div>${pbPill(v)}</button>`).join('')
     : `<div class="empty">${all.length?'ไม่พบชื่อที่ค้นหา':'ยังไม่มีคิวบริการในวันนี้ ให้หน้าร้านลงคิวก่อน'}</div>`;
   box.querySelectorAll('[data-pbv]').forEach(x=> x.onclick = ()=> { const v = all.find(y=> y.id===x.dataset.pbv); Object.assign(pbState, { visit:v, kind:v.saved?'after':'before', review:false, err:'', files:null }); pbRender(); document.querySelector('#photoOverlay .modal').scrollTop = 0; });
 }
