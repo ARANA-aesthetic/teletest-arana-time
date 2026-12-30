@@ -4051,6 +4051,7 @@ function pbRender(){
     <div class="pb-m">ไฟล์ชุดนี้เป็นหมวดไหน · ตัวเลข = มีแล้วในเคสนี้</div><div class="pb-k">${PB_KINDS.map(([k,l])=>{ const c = pbKindCount(k), on = pbMainKind(s.kind)===k; return `<button type="button" data-pbk="${k}" aria-pressed="${on}" class="${on?'on':''}" ${lock}>${l}${c?` <small>${c}</small>`:''}</button>`; }).join('')}</div>
     ${pbMainKind(s.kind)==='other'?`<select id="pbSub" class="pb-find" aria-label="หมวดย่อย" ${lock}>${PB_OTHER.map(([k,l])=>`<option value="${k}" ${s.kind===k?'selected':''}>${l}</option>`).join('')}</select>`:''}
     ${s.kind==='followup'?pbFollowHTML(lock):''}
+    ${v.opdPoints?'':`<input type="text" id="pbPoints" class="pb-find" maxlength="300" placeholder="จุดที่ฉีด / จุดที่ทำ (ยังไม่มีใน OPD) เช่น ใต้ตา 2 ข้าง คาง" aria-label="จุดที่ฉีด" value="${docEsc(s.points||'')}" ${dis}>`}
     <div class="pb-3"><button type="button" class="btn ghost" id="pbCam" ${dis}>ถ่ายรูป</button><button type="button" class="btn ghost" id="pbVid" ${dis}>อัดวิดีโอ</button><button type="button" class="btn ghost" id="pbPick" ${dis}>เลือกจากเครื่อง</button></div>
     <input type="file" id="pbCamIn" accept="image/*" capture="environment" hidden><input type="file" id="pbVidIn" accept="video/*" capture="environment" hidden><input type="file" id="pbPickIn" accept="image/*,video/*" multiple hidden>
     <div class="pb-g">${s.tray.map((x,i)=>`<div class="pb-i">${x.video?'<span>วิดีโอ</span>':`<img src="${x.url}" alt="รูปที่ ${i+1}">`}<button type="button" data-pbx="${i}" aria-label="เอารูปที่ ${i+1} ออก" ${dis}>×</button>${x.dup?'<em>อาจซ้ำ</em>':x.err?'<em>ส่งไม่สำเร็จ</em>':''}</div>`).join('')}</div>
@@ -4069,6 +4070,7 @@ function pbRender(){
   b.querySelectorAll('[data-pbk]').forEach(x=> x.onclick = ()=> { const k = x.dataset.pbk; s.kind = k==='other' ? (PB_OTHER.some(o=> o[0]===s.kind) ? s.kind : 'other') : k; pbRender(); if(k==='followup' && s.cases===null) pbLoadCases(); });
   if(pbEl('pbSub')) pbEl('pbSub').onchange = (e)=> { s.kind = e.target.value; };
   if(pbEl('pbFu')) pbEl('pbFu').onchange = (e)=> { s.fu = e.target.value; };
+  if(pbEl('pbPoints')) pbEl('pbPoints').oninput = (e)=> { s.points = e.target.value; };
   b.querySelectorAll('[data-pbdu]').forEach(x=> x.onclick = ()=> { const [r] = s.tray.splice(+x.dataset.pbdu, 1); URL.revokeObjectURL(r.url); if(!s.tray.length) s.err = ''; pbRender(); });
   b.querySelectorAll('[data-pbda]').forEach(x=> x.onclick = ()=> { const r = s.tray[+x.dataset.pbda]; r.allowDup = true; r.dup = null; pbRender(); });
   b.querySelectorAll('[data-pbx]').forEach(x=> x.onclick = ()=> { const [r] = s.tray.splice(+x.dataset.pbx, 1); URL.revokeObjectURL(r.url); pbRender(); });
@@ -4126,7 +4128,7 @@ function pbWireFiles(){
 }
 const pbThDay = (d)=> { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d||''); return m ? `${+m[3]}/${+m[2]}/${+m[1]+543}` : ''; };
 // สาขา · วันที่ใช้บริการ · แพทย์ผู้ทำ (ดึงจากคิว ERP · ERP รุ่นเก่ายังไม่ส่งมา = ไม่แสดง)
-const pbInfo = (v)=> { const p = [v.branch ? `สาขา${String(v.branch).replace(/^สาขา/,'')}` : '', pbThDay(v.date||pbState.date) ? `วันที่ ${pbThDay(v.date||pbState.date)}` : '', v.doctor ? `แพทย์ ${v.doctor}` : '', (v.responsible||[]).length ? `ผู้รับผิดชอบลงรีวิว ${v.responsible.join(', ')}` : ''].filter(Boolean); return p.length ? `<div class="pb-m">${docEsc(p.join(' · '))}</div>` : ''; };
+const pbInfo = (v)=> { const p = [v.branch ? `สาขา${String(v.branch).replace(/^สาขา/,'')}` : '', pbThDay(v.date||pbState.date) ? `วันที่ ${pbThDay(v.date||pbState.date)}` : '', v.doctor ? `แพทย์ ${v.doctor}` : '', (v.responsible||[]).length ? `ผู้รับผิดชอบลงรีวิว ${v.responsible.join(', ')}` : ''].filter(Boolean); return (p.length ? `<div class="pb-m">${docEsc(p.join(' · '))}</div>` : '') + (v.opdPoints ? `<div class="pb-m"><b>จุดที่ทำ (จาก OPD แพทย์):</b> ${docEsc(v.opdPoints)}</div>` : ''); };
 const pbPill = (v)=> { const c = PB_CONSENT[v.consent]||PB_CONSENT.wait; return `<span class="qv-st ${c[1]}" style="display:inline-block;margin-top:4px;">${c[0]}</span>${v.saved?` <span class="qv-st ok" style="display:inline-block;margin-top:4px;">มีรูปแล้ว ${v.saved}</span>`:''}`; };
 /* ดูรูปลูกค้าในแอป + ค้นรีวิวย้อนหลัง (ออม 30/12/2569: ทุกคนในสาขาที่ถ่ายรูปได้เห็นรูปของสาขา · ค้นได้ตลอด แต่ไม่โหลดทั้งหมด)
    ภาพย่อขอผ่าน ERP (action thumbs) ไม่เปิดไฟล์ใน Drive · ครั้งละ 12 รูป · ค้นทีละประมาณ 20 ครั้งรับบริการ กด "ดูเพิ่ม" */
@@ -4263,7 +4265,7 @@ function pbList(){
   const l = all.filter(v=> !k || `${v.name||''} ${v.hn||''}`.toLowerCase().includes(k));
   box.innerHTML = l.length ? l.map(v=>`<button type="button" class="qv-card pb-v ${v.consent==='ok'?'ok':''}" data-pbv="${docEsc(v.id)}"><b>${docEsc(v.time||'-')} ${docEsc(v.name||'-')}</b><div class="pb-m">${docEsc(v.hn||'-')} · ${docEsc(v.service||'-')}${v.doctor?` · แพทย์ ${docEsc(v.doctor)}`:''}</div>${pbPill(v)}</button>`).join('')
     : `<div class="empty">${all.length?'ไม่พบชื่อที่ค้นหา':'ยังไม่มีคิวบริการในวันนี้ ให้หน้าร้านลงคิวก่อน'}</div>`;
-  box.querySelectorAll('[data-pbv]').forEach(x=> x.onclick = ()=> { const v = all.find(y=> y.id===x.dataset.pbv); Object.assign(pbState, { visit:v, kind:v.saved?'after':'before', review:false, err:'', files:null, gallery:null, fu:'', cases:null }); pbRender(); pbGalleryLoad(); document.querySelector('#photoOverlay .modal').scrollTop = 0; });
+  box.querySelectorAll('[data-pbv]').forEach(x=> x.onclick = ()=> { const v = all.find(y=> y.id===x.dataset.pbv); Object.assign(pbState, { visit:v, kind:v.saved?'after':'before', review:false, err:'', files:null, gallery:null, fu:'', cases:null, points:'' }); pbRender(); pbGalleryLoad(); document.querySelector('#photoOverlay .modal').scrollTop = 0; });
 }
 async function pbLoad(){
   const s = pbState, day = s.date; s.busy = true; s.err = ''; pbRender();
@@ -4275,7 +4277,7 @@ async function pbLoad(){
 async function pbSave(){
   const s = pbState; if(s.saving) return;
   if(!s.tray.length){ s.err = 'ยังไม่มีรูป ถ่ายหรือเลือกรูปก่อน'; pbRender(); return; }
-  const v = s.visit, base = { queueEntryId:v.id, kind:s.kind, reviewOk: v.consent==='ok' && s.review, followupOf: s.kind==='followup' && s.fu ? s.fu : null };
+  const v = s.visit, base = { queueEntryId:v.id, kind:s.kind, reviewOk: v.consent==='ok' && s.review, followupOf: s.kind==='followup' && s.fu ? s.fu : null, note: (!v.opdPoints && (s.points||'').trim()) ? s.points.trim().slice(0,300) : null };
   s.saving = true; s.err = ''; pbRender();
   const n = s.tray.length, files = [], left = []; let why = '', dups = 0;
   for(let i = 0; i < n; i++){
