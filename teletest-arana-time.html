@@ -296,6 +296,7 @@
   .pb-tg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;} .pb-t{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#FCE7F3;border:1px solid #F3D5E3;padding:0;display:flex;align-items:center;justify-content:center;font:inherit;font-size:11px;color:#6B5A68;cursor:zoom-in;} .pb-t img{width:100%;height:100%;object-fit:cover;} .pb-t b{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-weight:400;font-size:11px;border-radius:6px;padding:1px 6px;} .pb-t i{position:absolute;right:4px;top:4px;background:rgba(0,0,0,.6);color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:1px 6px;}
   .pb-row{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:inherit;background:#fff;border:1.5px solid #F3D5E3;border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;} .pb-row .pb-c{float:right;font-size:12px;color:#9D174D;background:#FCE7F3;border-radius:999px;padding:1px 8px;margin-left:6px;} .pb-sx{display:flex;gap:8px;margin:10px 0 4px;} .pb-sx .pb-find{flex:1;margin:0;}
   .pb-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;} .pb-chips button{font:inherit;font-size:13px;border-radius:999px;padding:5px 12px;cursor:pointer;border:1.5px solid #E5D5DD;background:#fff;color:#4B3B47;} .pb-chips button.on{background:#EC4899;border-color:#EC4899;color:#fff;} .pb-rv{display:inline-block;margin-top:3px;font-size:12px;border-radius:999px;padding:1px 8px;background:#f4f4f5;color:#52525b;} .pb-rv.ok{background:#dcfce7;color:#166534;}
+  .am-seg{display:flex;gap:6px;margin:4px 0 12px;} .am-seg button{flex:1;padding:10px 0;border-radius:12px;border:1.5px solid #F3D5E3;background:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;color:var(--text);} .am-seg button.on{background:#C2185B;border-color:#C2185B;color:#fff;} .am-tag{display:inline-block;margin-top:3px;font-size:12px;border-radius:999px;padding:1px 8px;background:#EDE9FE;color:#5B21B6;}
   .pb-lb{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;color:#fff;} .pb-lb img{max-width:100%;max-height:78vh;border-radius:10px;} .pb-lb button{margin-top:12px;min-height:44px;padding:0 22px;border-radius:999px;border:none;background:#fff;color:#111;font:inherit;font-size:15px;cursor:pointer;}
   .pb-r{color:var(--text);display:flex;gap:8px;align-items:flex-start;font-size:14px;} .pb-r input{width:20px;height:20px;flex:none;margin:0;} .pb-r.off{color:#6B5A68;} .pb-ok{background:#F0FDF4;border:1.5px solid #86EFAC;color:#166534;font-weight:700;font-size:16px;border-radius:10px;padding:12px;margin-bottom:10px;} .pb-f{font-size:13px;overflow-wrap:anywhere;padding:6px 0;border-bottom:1px solid var(--border);}
   .qv-st.no{background:#F1F1F3;color:#555;}
@@ -914,6 +915,7 @@
           <div class="qa" id="qaWelfare"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-3-6-3-6 0 0 1.5 2 2 6 0zM12 8c2-3 6-3 6 0 0 1.5-2 2-6 0z"/></svg></div><div class="lbl">สวัสดิการ</div></div>
           <div class="qa hidden" id="qaDocs"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><div class="lbl">เอกสารบริษัท</div></div>
           <div class="qa hidden" id="qaPhotoBA"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></div><div class="lbl">ถ่ายรูปก่อน/หลัง</div></div>
+          <div class="qa hidden" id="qaAmb"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div><div class="lbl">ลงรูปบรรยากาศ</div></div>
           <div class="qa hidden" id="qaQueue"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 17h7"/></svg></div><div class="lbl">ดูคิวสาขา</div></div>
           <div class="qa" id="qaAnn"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg></div><div class="lbl">ประกาศ</div></div>
           <div class="qa" id="qaManual"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h7"/></svg></div><div class="lbl">คู่มือ</div></div>
@@ -2167,6 +2169,15 @@
 </div>
 
 <!-- เอกสารบริษัท (พนักงาน) 18/11/2569 — อ่านประกาศ + เซ็นรับทราบ + ดาวน์โหลด PDF -->
+<div class="overlay" id="ambOverlay">
+  <div class="modal">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <h3 style="margin:0;flex:1;">ลงรูปบรรยากาศ</h3>
+      <button class="btn gray sm" id="ambCloseBtn" type="button">ปิด</button>
+    </div>
+    <div id="ambBody"></div>
+  </div>
+</div>
 <div class="overlay" id="photoOverlay">
   <div class="modal">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
@@ -4108,13 +4119,13 @@ async function pbLoadThumbs(ids){
 function pbWireThumbs(root){
   root.querySelectorAll('[data-pbt]').forEach(el=> el.onclick = ()=> pbBig(el.dataset.pbt, el.dataset.mt==='video'));
 }
-async function pbBig(id, video){
+async function pbBig(id, video, action){
   let lb = document.getElementById('pbLightbox');
   if(!lb){ lb = document.createElement('div'); lb.id = 'pbLightbox'; lb.className = 'pb-lb'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-label','ดูรูป'); document.body.appendChild(lb); }
   const close = ()=> lb.remove();
   lb.innerHTML = '<div role="status">กำลังโหลดรูปใหญ่…</div><button type="button">ปิด</button>';
   lb.querySelector('button').onclick = close; lb.onclick = (e)=> { if(e.target===lb) close(); };
-  const r = await pbApi({ action:'thumbs', ids:[id], size:'large' }, 60000);
+  const r = await pbApi({ action: action || 'thumbs', ids:[id], size:'large' }, 60000);
   if(!document.getElementById('pbLightbox')) return;
   const p = r.ok ? (r.previews||[])[0] : null;
   lb.innerHTML = `${p && p.ok ? `<img src="${p.dataUrl}" alt="รูปขนาดใหญ่">` : `<div>${docEsc(PB_FAIL[(p&&p.reason)||'drive_error'])}</div>`}${video?'<div class="pb-m" style="color:#ddd;">คลิป: แสดงภาพเฟรม</div>':''}<button type="button">ปิด</button>`;
@@ -4225,10 +4236,160 @@ function openPhotoFromLink(){
   if(PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim())) openPhotoBA();
 }
 document.getElementById('qaPhotoBA').onclick = openPhotoBA;
+/* ลงรูปบรรยากาศ (ออม 30/12/2569 · ERP 00614 · staff-photos action amb_*)
+   ไม่ผูกลูกค้า/คิว · ลูกค้าอนุญาตแล้ว · เก็บ Drive โฟลเดอร์ บรรยากาศคลินิก/สาขา/เดือน · ส่งเข้าคิวผลิตสื่อ Social Hub ให้ AI หยิบไปทำ
+   หน้าตาเหมือนแท็บ "บรรยากาศ" ใน ERP: ลงรูป / ประวัติบรรยากาศ · ค้นหา · ปุ่มกรองหัวข้อ · แถวกดเปิด */
+const AM_TOPICS = [['front','หน้าร้าน / ห้องรับรอง'],['room','ห้องทำหัตถการ'],['procedure','ระหว่างทำหัตถการ'],['team','ทีมงาน'],['event','กิจกรรม / อีเวนต์'],['other','อื่น ๆ']];
+const AM_SHORT = { front:'หน้าร้าน', room:'ห้องทำ', procedure:'ระหว่างทำ', team:'ทีมงาน', event:'กิจกรรม', other:'อื่น ๆ' };
+const amLabel = (k)=> (AM_TOPICS.find(t=> t[0]===k)||[,'อื่น ๆ'])[1];
+const amState = { seg:'up', day:'', topic:'', note:'', tray:[], saving:false, err:'', done:null, q:'', list:null, busy:false, open:'', tf:'all', thumbs:{}, branch:'', edit:'' };
+const amEl = (id)=> document.getElementById(id);
+const amUuid = ()=> (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c=> (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16)));
+function amThumb(f){
+  const t = amState.thumbs[f.id], vid = f.media_type==='video' ? '<i>คลิป</i>' : '';
+  if(!t) return `กำลังโหลด…${vid}`;
+  if(!t.ok) return `${docEsc(PB_FAIL[t.reason]||PB_FAIL.drive_error)}${vid}`;
+  return `<img src="${t.dataUrl}" alt="รูปบรรยากาศ">${vid}`;
+}
+async function amLoadThumbs(ids){
+  const need = ids.filter(id=> !amState.thumbs[id]);
+  for(let i = 0; i < need.length; i += 12){
+    const part = need.slice(i, i+12);
+    const r = await pbApi({ action:'amb_thumbs', ids:part, size:'card' }, 45000);
+    for(const id of part){ const p = r.ok ? (r.previews||[]).find(x=> x.id===id) : null; amState.thumbs[id] = p || { id, ok:false, reason:'drive_error' }; }
+    document.querySelectorAll('#ambBody [data-amt]').forEach(el=> { if(part.includes(el.dataset.amt)) el.innerHTML = amThumb({ id:el.dataset.amt, media_type:el.dataset.mt }); });
+  }
+}
+function amRender(){
+  const s = amState, b = amEl('ambBody');
+  let h = `<div class="am-seg" role="tablist"><button type="button" role="tab" data-ams="up" class="${s.seg==='up'?'on':''}" aria-selected="${s.seg==='up'}">ลงรูป</button><button type="button" role="tab" data-ams="hist" class="${s.seg==='hist'?'on':''}" aria-selected="${s.seg==='hist'}">ประวัติบรรยากาศ</button></div>`;
+  if(s.seg === 'up'){
+    if(s.done){
+      h += `<div class="pb-ok">บันทึกรูปบรรยากาศแล้ว ${s.done.n} ไฟล์ · ${docEsc(amLabel(s.done.topic))}</div><div class="pb-m">เก็บใน Google Drive โฟลเดอร์ บรรยากาศคลินิก และส่งเข้าคิวผลิตสื่อ Social Hub ให้ AI หยิบไปทำ</div><button type="button" class="btn block" id="amAgain" style="margin-top:10px;">ลงชุดใหม่</button>`;
+    } else {
+      const dis = s.saving ? 'disabled' : '';
+      h += `<div class="qv-card"><b>${s.branch?`สาขา${docEsc(s.branch)} · `:''}${docEsc(pbThDay(s.day))}</b><div class="pb-m">ไม่ต้องผูกกับลูกค้าหรือคิว · ส่งเข้าคิวทำสื่อ Social Hub ได้เลย</div><div class="qv-date" style="margin-top:6px;">${dateSelectHTML('amDate', 1, 1)}</div></div>
+        <div class="pb-m">หัวข้อ</div><div class="pb-chips" role="group" aria-label="หัวข้อ">${AM_TOPICS.map(([k,l])=> `<button type="button" data-amk="${k}" aria-pressed="${s.topic===k}" class="${s.topic===k?'on':''}" ${dis}>${l}</button>`).join('')}</div>
+        <input type="text" id="amNote" class="pb-find" maxlength="200" placeholder="คำอธิบายสั้น ๆ (ไม่บังคับ) เช่น ฉีดฟิลเลอร์ ห้อง 2" aria-label="คำอธิบาย" value="${docEsc(s.note)}" ${dis}>
+        <div class="pb-2" style="margin-top:8px;"><button type="button" class="btn ghost" id="amCam" ${dis}>ถ่ายรูป</button><button type="button" class="btn ghost" id="amPick" ${dis}>เลือกรูป / คลิป</button></div>
+        <input type="file" id="amCamIn" accept="image/*" capture="environment" hidden><input type="file" id="amPickIn" accept="image/*,video/*" multiple hidden>
+        <div class="pb-g">${s.tray.map((x,i)=>`<div class="pb-i">${x.video?'<span>คลิป</span>':`<img src="${x.url}" alt="รูปที่ ${i+1}">`}<button type="button" data-amx="${i}" aria-label="เอารูปที่ ${i+1} ออก" ${dis}>×</button>${x.err?'<em>ส่งไม่สำเร็จ</em>':''}</div>`).join('')}</div>
+        ${s.err?`<div class="msg err" role="alert">${docEsc(s.err)}</div>`:''}
+        <button type="button" class="btn block" id="amSave" style="margin-top:10px;" ${dis}>${s.saving?'กำลังส่ง…':`ยืนยันเก็บรูปบรรยากาศ${s.tray.length?` (${s.tray.length})`:''}`}</button><div class="pb-m" id="amProg" role="status"></div>`;
+    }
+  } else {
+    const r = s.list, all = (r && r.batches) || [];
+    const cnt = { all: all.length }; AM_TOPICS.forEach(([k])=> cnt[k] = all.filter(x=> x.topic===k).length);
+    const list = s.tf === 'all' ? all : all.filter(x=> x.topic===s.tf);
+    h += `<div class="pb-sx"><input type="search" id="amQ" class="pb-find" placeholder="ค้นคำอธิบาย หรือชื่อคนลง" aria-label="ค้นรูปบรรยากาศ" value="${docEsc(s.q)}"><button type="button" class="btn" id="amGo" style="flex:none;">ค้นหา</button></div>`;
+    h += `<div class="pb-chips" role="group" aria-label="กรองหัวข้อ"><button type="button" data-amf="all" class="${s.tf==='all'?'on':''}" aria-pressed="${s.tf==='all'}">ทั้งหมด ${cnt.all}</button>${AM_TOPICS.map(([k])=> `<button type="button" data-amf="${k}" class="${s.tf===k?'on':''}" aria-pressed="${s.tf===k}">${AM_SHORT[k]} ${cnt[k]}</button>`).join('')}</div>`;
+    h += `<div class="pb-m">${r&&r.term?`ผลค้นหา “${docEsc(r.term)}” · `:''}กดแถวเพื่อดูรูปและรายละเอียด · ใหม่ไปเก่า</div>`;
+    if(s.err) h += `<div class="msg err" role="alert">${docEsc(s.err)}</div>`;
+    if(s.busy && !all.length) h += '<div class="empty">กำลังโหลด…</div>';
+    else if(!list.length) h += '<div class="empty">ยังไม่มีรูปบรรยากาศในเงื่อนไขนี้</div>';
+    h += list.map(x=> {
+      const img = x.files.filter(f=> f.media_type!=='video').length, vid = x.files.length - img, open = s.open === x.batch_id;
+      return `<button type="button" class="pb-row" data-amo="${docEsc(x.batch_id)}" aria-expanded="${open}"><span class="pb-c">${[img?`รูป ${img}`:'', vid?`คลิป ${vid}`:''].filter(Boolean).join(' · ')}</span><b>${docEsc(pbThDay(x.shot_date))} ${docEsc(x.time||'')}</b> สาขา${docEsc(String(x.branch||'').replace(/^สาขา/,''))}<div class="pb-m" style="margin:2px 0 0;">${docEsc(x.note||'-')}</div><span class="am-tag">${docEsc(amLabel(x.topic))}</span></button>`
+        + (open ? `<div class="qv-card" style="margin-top:4px;border-left:4px solid #EC4899;"><div class="pb-m">ลงโดย ${docEsc(x.uploaded_by_name||'-')} · ${x.hub_status==='sent'?'ส่งเข้าคิวทำสื่อแล้ว':'รอส่งเข้าคิวทำสื่อ'}</div>
+            <div class="pb-tg">${x.files.map(f=> `<div><button type="button" class="pb-t" data-amt="${docEsc(f.id)}" data-mt="${docEsc(f.media_type||'')}" aria-label="ดูรูปขนาดใหญ่" style="width:100%;">${amThumb(f)}</button>${x.canEdit && s.edit===x.batch_id?`<button type="button" class="btn ghost sm" data-amdel="${docEsc(f.id)}" style="width:100%;margin-top:4px;color:var(--red);border-color:var(--red);">ลบ</button>`:''}</div>`).join('')}</div>
+            ${x.canEdit && s.edit!==x.batch_id ? `<button type="button" class="btn ghost" data-amedit="${docEsc(x.batch_id)}" style="margin-top:4px;">แก้หัวข้อ / คำอธิบาย / ลบรูป</button>` : ''}
+            ${x.canEdit && s.edit===x.batch_id?`<div class="pb-m">แก้หัวข้อ</div><select data-ametopic="${docEsc(x.batch_id)}" class="pb-find" style="margin:0;">${AM_TOPICS.map(([k,l])=> `<option value="${k}" ${x.topic===k?'selected':''}>${l}</option>`).join('')}</select>
+              <input type="text" data-amenote="${docEsc(x.batch_id)}" class="pb-find" maxlength="200" style="margin-top:6px;" value="${docEsc(x.note||'')}" aria-label="แก้คำอธิบาย"><button type="button" class="btn block" data-amesave="${docEsc(x.batch_id)}" style="margin-top:6px;">บันทึกการแก้</button>`
+              : '<div class="pb-m">แก้/ลบได้เฉพาะคนลง หรือผู้จัดการสาขา</div>'}</div>` : '');
+    }).join('');
+    if(r && r.more) h += `<button type="button" class="btn ghost block" id="amMore" style="margin-top:10px;" ${s.busy?'disabled':''}>${s.busy?'กำลังโหลด…':'ดูเพิ่ม (เก่ากว่านี้)'}</button>`;
+  }
+  b.innerHTML = h;
+  amWire(b);
+}
+function amWire(b){
+  const s = amState;
+  b.querySelectorAll('[data-ams]').forEach(x=> x.onclick = ()=> { if(s.saving) return; s.seg = x.dataset.ams; s.err = ''; amRender(); if(s.seg==='hist' && !s.list) amList(); });
+  if(s.seg === 'up' && !s.done){
+    if(amEl('amDate')){ setDateVal('amDate', s.day); wireDateChange('amDate', ()=> { const v = getDateVal('amDate'); if(v && v >= pbDay(-30) && v <= pbDay(0)) s.day = v; else { setDateVal('amDate', s.day); showToast('เลือกได้ย้อนหลังไม่เกิน 30 วัน'); } amRender(); }); }
+    b.querySelectorAll('[data-amk]').forEach(x=> x.onclick = ()=> { s.topic = x.dataset.amk; s.err = ''; amRender(); });
+    if(amEl('amNote')) amEl('amNote').oninput = (e)=> { s.note = e.target.value; };
+    const add = (e)=> { for(const f of e.target.files||[]) s.tray.push({ f, url:URL.createObjectURL(f), video:pbType(f).startsWith('video/') }); s.err = ''; e.target.value = ''; amRender(); };
+    if(amEl('amCam')){ amEl('amCam').onclick = ()=> amEl('amCamIn').click(); amEl('amPick').onclick = ()=> amEl('amPickIn').click(); amEl('amCamIn').onchange = add; amEl('amPickIn').onchange = add; }
+    b.querySelectorAll('[data-amx]').forEach(x=> x.onclick = ()=> { const [r] = s.tray.splice(+x.dataset.amx, 1); URL.revokeObjectURL(r.url); amRender(); });
+    if(amEl('amSave')) amEl('amSave').onclick = amSave;
+  }
+  if(amEl('amAgain')) amEl('amAgain').onclick = ()=> { s.done = null; amRender(); };
+  if(s.seg === 'hist'){
+    if(amEl('amQ')){ amEl('amQ').oninput = (e)=> { s.q = e.target.value; }; amEl('amQ').onkeydown = (e)=> { if(e.key==='Enter') amList(); }; }
+    if(amEl('amGo')) amEl('amGo').onclick = ()=> amList();
+    if(amEl('amMore')) amEl('amMore').onclick = ()=> amList(s.list.nextBefore);
+    b.querySelectorAll('[data-amf]').forEach(x=> x.onclick = ()=> { s.tf = x.dataset.amf; amRender(); });
+    b.querySelectorAll('[data-amo]').forEach(x=> x.onclick = ()=> { s.open = s.open === x.dataset.amo ? '' : x.dataset.amo; amRender(); const g = s.list.batches.find(y=> y.batch_id===s.open); if(g) amLoadThumbs(g.files.map(f=> f.id)); });
+    b.querySelectorAll('[data-amt]').forEach(x=> x.onclick = ()=> pbBig(x.dataset.amt, x.dataset.mt==='video', 'amb_thumbs'));
+    b.querySelectorAll('[data-amedit]').forEach(x=> x.onclick = ()=> { s.edit = x.dataset.amedit; amRender(); });
+    b.querySelectorAll('[data-amdel]').forEach(x=> x.onclick = async ()=> {
+      if(!confirm('ลบรูปนี้?\n\nไฟล์จะย้ายไปถังขยะ Google Drive (กู้คืนได้ 30 วัน)')) return;
+      x.disabled = true; const r = await pbApi({ action:'amb_delete', id:x.dataset.amdel }, 60000);
+      if(!r.ok){ s.err = r.message || 'ลบไม่สำเร็จ'; amRender(); return; } showToast('ลบรูปแล้ว'); amList(null, true);
+    });
+    b.querySelectorAll('[data-amesave]').forEach(x=> x.onclick = async ()=> {
+      const id = x.dataset.amesave, topic = b.querySelector(`[data-ametopic="${id}"]`).value, note = b.querySelector(`[data-amenote="${id}"]`).value;
+      x.disabled = true; x.textContent = 'กำลังบันทึก…';
+      const r = await pbApi({ action:'amb_edit', batchId:id, topic, note: note.trim() || null }, 30000);
+      if(!r.ok){ s.err = r.message || 'แก้ไม่สำเร็จ'; amRender(); return; } showToast('บันทึกการแก้แล้ว'); amList(null, true);
+    });
+  }
+}
+async function amList(before, keepOpen){
+  const s = amState, q = s.q.trim();
+  if(q && q.length < 2){ showToast('พิมพ์อย่างน้อย 2 ตัวอักษร'); return; }
+  s.busy = true; s.err = ''; if(!before && !keepOpen) s.open = ''; amRender();
+  const r = await pbApi({ action:'amb_list', q: q || null, before: before || null }, 45000);
+  s.busy = false;
+  if(r.ok){ if(r.branch) s.branch = r.branch; s.list = before && s.list ? { ...r, batches:[...s.list.batches, ...r.batches] } : r; }
+  else s.err = r.message || 'โหลดไม่สำเร็จ';
+  amRender();
+  const g = s.list && s.list.batches.find(y=> y.batch_id===s.open); if(g) amLoadThumbs(g.files.map(f=> f.id));
+}
+async function amSave(){
+  const s = amState; if(s.saving) return;
+  if(!s.topic){ s.err = 'เลือกหัวข้อก่อน'; amRender(); return; }
+  if(!s.tray.length){ s.err = 'ยังไม่มีรูป ถ่ายหรือเลือกรูปก่อน'; amRender(); return; }
+  const batchId = amUuid(), base = { day:s.day, topic:s.topic, batchId };
+  s.saving = true; s.err = ''; amRender();
+  const n = s.tray.length, left = []; let ok = 0, why = '';
+  for(let i = 0; i < n; i++){
+    const x = s.tray[i], say = (p)=> { const e = amEl('amProg'); if(e) e.textContent = `กำลังส่ง ${i+1} จาก ${n}${p!=null?` · ${p}%`:''} อย่าเพิ่งปิดหน้านี้`; };
+    try{
+      say();
+      if(!x.fileId){
+        const a = await pbApi({ action:'amb_start', ...base, index:i+1, fileName:(x.f.name||'photo.jpg').slice(-200), mimeType:pbType(x.f), size:x.f.size });
+        if(!a.ok) throw new Error(a.message);
+        x.fileId = await pbPut(a.uploadUrl, x.f, pbType(x.f), say);
+      }
+      const z = await pbApi({ action:'amb_finish', ...base, fileId:x.fileId, note: s.note.trim() || null, takenAt: x.f.lastModified ? new Date(x.f.lastModified).toISOString() : null });
+      if(!z.ok) throw new Error(z.message);
+      ok++; URL.revokeObjectURL(x.url);
+    }catch(e){ x.err = true; why = e.message; left.push(x); }
+  }
+  s.saving = false; s.tray = left;
+  if(left.length) s.err = `บันทึกแล้ว ${ok} ไฟล์ · ไม่สำเร็จ ${left.length} ไฟล์ (${why}) รูปยังอยู่ กดยืนยันอีกครั้ง`;
+  else { s.done = { n:ok, topic:s.topic }; s.note = ''; s.list = null; }
+  amRender();
+}
+function openAmbience(){
+  const emp = currentEmployee();
+  if(!emp || !PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim())) return;
+  Object.assign(amState, { seg:'up', day:pbDay(0), topic:'', note:'', err:'', done:null, list:null, q:'', open:'', tf:'all', branch: String(((db.branches||[]).find(b=> b.id===emp.branchId)||{}).name||'').replace(/^สาขา/,'') });
+  amEl('ambOverlay').classList.add('show'); amRender();
+}
+document.getElementById('qaAmb').onclick = openAmbience;
+document.getElementById('ambCloseBtn').onclick = ()=> {
+  if(amState.saving){ showToast('กำลังส่งรูป รอสักครู่'); return; }
+  if(amState.tray.length && !confirm('มีรูปที่ยังไม่ได้บันทึก ออกแล้วรูปจะหายไป ออกเลยไหม')) return;
+  amState.tray.forEach(x=> URL.revokeObjectURL(x.url)); amState.tray = [];
+  amEl('ambOverlay').classList.remove('show');
+};
 document.getElementById('photoCloseBtn').onclick = ()=> { if(!pbLeaveOk()) return; pbClearTray(); pbEl('photoOverlay').classList.remove('show'); };
 document.getElementById('photoBackBtn').onclick = ()=> { if(!pbLeaveOk()) return; pbClearTray(); Object.assign(pbState, { visit:null, done:null, err:'', files:null, gallery:null }); pbLoad(); };
 document.getElementById('photoRefreshBtn').onclick = ()=> pbLoad();
-window.addEventListener('beforeunload', (e)=> { if(pbState.saving || pbState.tray.length){ e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', (e)=> { if(pbState.saving || pbState.tray.length || amState.saving || amState.tray.length){ e.preventDefault(); e.returnValue = ''; } });
 /* ดูตารางนัด/คิวของสาขาแบบหน้า "ตารางนัดหมาย" ใน ERP (ออม 29/12/2569 · ERP 00582 portal_branch_queue) — อ่านอย่างเดียว
    หน้าสาขา = เฉพาะสาขาตัวเอง · หลังบ้าน (กราฟิก / แอดมิน / CRM / ผู้จัดการเขต / ผู้บริหาร) = เลือกได้ทุกสาขา (ฐานข้อมูลเป็นคนตัดสิน)
    แถบหมอเข้า + แถบนัด "[นัด] ชื่อต้น | บริการ" สีเดียวกับ ERP · ครั้งละ 7 วัน · ไม่มีนามสกุล เบอร์ HN (ออม 29/12/2569) */
@@ -4638,6 +4799,7 @@ function renderEmployeeHome(){
 
   const br = currentBranch(emp);
   document.getElementById('qaGroom').classList.toggle('hidden', (emp.department||'').trim() !== 'หน้าร้าน');
+  document.getElementById('qaAmb').classList.toggle('hidden', !PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim()));
   document.getElementById('qaPhotoBA').classList.toggle('hidden', !(PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim()) || (emp.department||'').trim() === 'หน้าร้าน' || isExecEmp(emp)));
   document.getElementById('qaQueue').classList.toggle('hidden', !QUEUE_VIEW_JOBS.includes(String(emp.jobTitle||'').trim()));
   const onTransfer = isOnBranchTransferToday(emp);
