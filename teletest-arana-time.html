@@ -295,6 +295,7 @@
   .pb-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;} .pb-i{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#FCE7F3;display:flex;align-items:center;justify-content:center;font-size:13px;} .pb-i img{width:100%;height:100%;object-fit:cover;} .pb-i button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;cursor:pointer;} .pb-i em{position:absolute;left:0;right:0;bottom:0;background:#B91C1C;color:#fff;font-style:normal;font-size:12px;text-align:center;padding:2px;}
   .pb-tg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;} .pb-t{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#FCE7F3;border:1px solid #F3D5E3;padding:0;display:flex;align-items:center;justify-content:center;font:inherit;font-size:11px;color:#6B5A68;cursor:zoom-in;} .pb-t img{width:100%;height:100%;object-fit:cover;} .pb-t b{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-weight:400;font-size:11px;border-radius:6px;padding:1px 6px;} .pb-t i{position:absolute;right:4px;top:4px;background:rgba(0,0,0,.6);color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:1px 6px;}
   .pb-row{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:inherit;background:#fff;border:1.5px solid #F3D5E3;border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;} .pb-row .pb-c{float:right;font-size:12px;color:#9D174D;background:#FCE7F3;border-radius:999px;padding:1px 8px;margin-left:6px;} .pb-sx{display:flex;gap:8px;margin:10px 0 4px;} .pb-sx .pb-find{flex:1;margin:0;}
+  .pb-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;} .pb-chips button{font:inherit;font-size:13px;border-radius:999px;padding:5px 12px;cursor:pointer;border:1.5px solid #E5D5DD;background:#fff;color:#4B3B47;} .pb-chips button.on{background:#EC4899;border-color:#EC4899;color:#fff;} .pb-rv{display:inline-block;margin-top:3px;font-size:12px;border-radius:999px;padding:1px 8px;background:#f4f4f5;color:#52525b;} .pb-rv.ok{background:#dcfce7;color:#166534;}
   .pb-lb{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;color:#fff;} .pb-lb img{max-width:100%;max-height:78vh;border-radius:10px;} .pb-lb button{margin-top:12px;min-height:44px;padding:0 22px;border-radius:999px;border:none;background:#fff;color:#111;font:inherit;font-size:15px;cursor:pointer;}
   .pb-r{color:var(--text);display:flex;gap:8px;align-items:flex-start;font-size:14px;} .pb-r input{width:20px;height:20px;flex:none;margin:0;} .pb-r.off{color:#6B5A68;} .pb-ok{background:#F0FDF4;border:1.5px solid #86EFAC;color:#166534;font-weight:700;font-size:16px;border-radius:10px;padding:12px;margin-bottom:10px;} .pb-f{font-size:13px;overflow-wrap:anywhere;padding:6px 0;border-bottom:1px solid var(--border);}
   .qv-st.no{background:#F1F1F3;color:#555;}
@@ -3928,7 +3929,7 @@ const PHOTO_BA_API = 'https://arana-aesthetic-erp.netlify.app/api/public/staff-p
 const PHOTO_BA_JOBS = ['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการสาขา'];
 const PB_KINDS = [['before','ก่อน'],['during','ระหว่าง'],['after','หลัง'],['other','อื่น ๆ']];
 const PB_CONSENT = { ok:['ลูกค้ายินยอมรีวิว','ok'], no:['ลูกค้าไม่ให้รีวิว','no'], wait:['ยังไม่เซ็นยินยอมรีวิว',''] };
-const pbState = { date:'', list:null, err:'', busy:false, find:'', visit:null, kind:'before', review:false, tray:[], saving:false, done:null, wired:false, files:null, fbusy:false, gallery:null, thumbs:{}, sq:'', search:null, sopen:'' };
+const pbState = { date:'', list:null, err:'', busy:false, find:'', visit:null, kind:'before', review:false, tray:[], saving:false, done:null, wired:false, files:null, fbusy:false, gallery:null, thumbs:{}, sq:'', search:null, sopen:'', scons:'all' };
 const pbDay = (n)=> { const d = new Date(); d.setDate(d.getDate()+n); return dateKey(d); };
 const pbEl = (id)=> document.getElementById(id);
 async function pbApi(body, ms){
@@ -4127,12 +4128,18 @@ function pbSearchHTML(){
   if(r.busy && !r.visits.length) return h + '<div class="empty">กำลังค้นหา…</div>';
   if(r.err) h += `<div class="msg err" role="alert">${docEsc(r.err)}</div>`;
   if(!r.visits.length && !r.err) return h + '<div class="empty">ไม่พบรีวิวของชื่อ / HN นี้</div>';
-  h += `<div class="pb-m">พบ ${r.visits.length} ครั้งรับบริการ (ใหม่ไปเก่า) · แตะแถวเพื่อดูรูป</div>`;
-  h += r.visits.map(v=> {
+  // ตัวกรอง ลูกค้ารีวิว / ลูกค้าไม่รีวิว (เหมือนหน้า ERP · ยังไม่เซ็น = ไม่รีวิว)
+  const bucket = (v)=> v.consent === 'ok' ? 'ok' : 'no';
+  const cnt = { all:r.visits.length, ok:r.visits.filter(v=> bucket(v)==='ok').length }; cnt.no = cnt.all - cnt.ok;
+  const list = s.scons === 'all' ? r.visits : r.visits.filter(v=> bucket(v)===s.scons);
+  h += `<div class="pb-m">ผลค้นหา “${docEsc(r.q)}” ทุกช่วงวัน · ${r.visits.length} ครั้งรับบริการ (ใหม่ไปเก่า)</div>`;
+  h += `<div class="pb-chips" role="group" aria-label="กรองลูกค้ารีวิว">${[['all','ทั้งหมด'],['ok','ลูกค้ารีวิว'],['no','ลูกค้าไม่รีวิว']].map(([k,l])=> `<button type="button" data-pbc="${k}" aria-pressed="${s.scons===k}" class="${s.scons===k?'on':''}">${l} ${cnt[k]}</button>`).join('')}</div><div class="pb-m">กดแถวเพื่อดูรูปและรายละเอียด</div>`;
+  if(!list.length) h += '<div class="empty">ไม่พบรายการในเงื่อนไขนี้</div>';
+  h += list.map(v=> {
     const open = s.sopen === v.key, c = {};
     v.files.forEach(f=> { const l = (PB_KINDS.find(k=> k[0]===f.kind)||[,'อื่น ๆ'])[1]; c[l] = (c[l]||0)+1; });
     const cnt = Object.entries(c).map(([l,n])=> `${l} ${n}`).join(' · ');
-    return `<button type="button" class="pb-row" data-pbs="${docEsc(v.key)}" aria-expanded="${open}"><span class="pb-c">${docEsc(cnt)}</span><b>${docEsc(pbThDay(v.date))}</b> ${docEsc(v.name||'-')} <span style="color:#6B5A68;">${docEsc(v.hn||'')}</span><div class="pb-m" style="margin:2px 0 0;">${docEsc(v.service||'-')}</div></button>`
+    return `<button type="button" class="pb-row" data-pbs="${docEsc(v.key)}" aria-expanded="${open}"><span class="pb-c">${docEsc(cnt)}</span><b>${docEsc(pbThDay(v.date))}${v.time?` ${docEsc(v.time)}`:''}</b> ${docEsc(v.name||'-')} <span style="color:#6B5A68;">${docEsc(v.hn||'')}</span><div class="pb-m" style="margin:2px 0 0;">${docEsc(v.service||'-')}</div><span class="pb-rv ${bucket(v)==='ok'?'ok':''}">${bucket(v)==='ok'?'ลูกค้ารีวิว':'ลูกค้าไม่รีวิว'}</span></button>`
       + (open ? `<div class="qv-card" style="margin-top:4px;">${pbInfo(v)}${pbPill(v)}${(()=>{ const w = [...new Set(v.files.map(f=> f.uploaded_by_name).filter(Boolean))].join(', '); return w ? `<div class="pb-m">บันทึกโดย ${docEsc(w)}</div>` : ''; })()}${pbGrid(v.files)}</div>` : '');
   }).join('');
   if(r.more) h += `<button type="button" class="btn ghost block" id="pbSmore" style="margin-top:10px;" ${r.busy?'disabled':''}>${r.busy?'กำลังโหลด…':'ดูเพิ่ม (เก่ากว่านี้)'}</button>`;
@@ -4144,6 +4151,7 @@ function pbWireSearch(root){
   if(pbEl('pbSgo')) pbEl('pbSgo').onclick = ()=> pbSearch();
   if(pbEl('pbSclear')) pbEl('pbSclear').onclick = ()=> { s.search = null; s.sq = ''; s.sopen = ''; pbRender(); if(!s.list) pbLoad(); };
   if(pbEl('pbSmore')) pbEl('pbSmore').onclick = ()=> pbSearch(s.search.nextBefore);
+  root.querySelectorAll('[data-pbc]').forEach(el=> el.onclick = ()=> { s.scons = el.dataset.pbc; pbRender(); });
   root.querySelectorAll('[data-pbs]').forEach(el=> el.onclick = ()=> {
     s.sopen = s.sopen === el.dataset.pbs ? '' : el.dataset.pbs; pbRender();
     const v = s.search && s.search.visits.find(x=> x.key===s.sopen); if(v) pbLoadThumbs(v.files.map(f=> f.id));
@@ -4206,7 +4214,7 @@ async function pbSave(){
 function openPhotoBA(){
   const emp = currentEmployee();
   if(!emp || !PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim())){ window.open(ERP_CUST_MEDIA_URL, '_blank', 'noopener'); return; }
-  Object.assign(pbState, { date:pbDay(0), visit:null, done:null, find:'', err:'', gallery:null, search:null, sq:'', sopen:'' });
+  Object.assign(pbState, { date:pbDay(0), visit:null, done:null, find:'', err:'', gallery:null, search:null, sq:'', sopen:'', scons:'all' });
   pbEl('photoOverlay').classList.add('show'); pbLoad();
 }
 // ลิงก์ส่งให้พนักงาน: ?photo=1 เปิดหน้านี้ทันทีหลังล็อกอิน (เฉพาะ 4 ตำแหน่ง)
