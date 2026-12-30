@@ -291,7 +291,7 @@
   #docsOverlay .modal{max-width:760px;padding:16px;}
   #queueOverlay .modal{max-width:760px;padding:16px;}
   .pb-m{font-size:13px;color:#6B5A68;margin:4px 0;} .pb-v{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:inherit;cursor:pointer;} .pb-find{width:100%;min-height:42px;padding:0 12px;border:1.5px solid #E5D5DD;border-radius:10px;font:inherit;font-size:16px;box-sizing:border-box;}
-  .pb-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;} .pb-k button{min-height:44px;border-radius:10px;border:1.5px solid #E5D5DD;background:#fff;font:inherit;font-weight:700;font-size:14px;color:#5B4A53;cursor:pointer;} .pb-k button.on{background:#C2185B;border-color:#C2185B;color:#fff;} .pb-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .pb-2 .btn{min-height:46px;}
+  .pb-k{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;} .pb-k small{display:inline-block;min-width:20px;padding:0 5px;border-radius:9px;background:#FCE7F3;color:#9D174D;font-size:12px;} .pb-k button.on small{background:#fff;} .pb-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;} .pb-3 .btn{min-height:46px;padding:0 6px;font-size:14px;} .pb-dup{border-color:#F59E0B;margin-top:8px;} .pb-dup-r{display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:center;margin:6px 0;} .pb-dup-r .pb-t{aspect-ratio:1;} .pb-k button{min-height:44px;border-radius:10px;border:1.5px solid #E5D5DD;background:#fff;font:inherit;font-weight:700;font-size:14px;color:#5B4A53;cursor:pointer;} .pb-k button.on{background:#C2185B;border-color:#C2185B;color:#fff;} .pb-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .pb-2 .btn{min-height:46px;}
   .pb-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;} .pb-i{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#FCE7F3;display:flex;align-items:center;justify-content:center;font-size:13px;} .pb-i img{width:100%;height:100%;object-fit:cover;} .pb-i button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;cursor:pointer;} .pb-i em{position:absolute;left:0;right:0;bottom:0;background:#B91C1C;color:#fff;font-style:normal;font-size:12px;text-align:center;padding:2px;}
   .pb-tg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;} .pb-t{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#FCE7F3;border:1px solid #F3D5E3;padding:0;display:flex;align-items:center;justify-content:center;font:inherit;font-size:11px;color:#6B5A68;cursor:zoom-in;} .pb-t img{width:100%;height:100%;object-fit:cover;} .pb-t b{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-weight:400;font-size:11px;border-radius:6px;padding:1px 6px;} .pb-t i{position:absolute;right:4px;top:4px;background:rgba(0,0,0,.6);color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:1px 6px;}
   .pb-row{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:inherit;background:#fff;border:1.5px solid #F3D5E3;border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;} .pb-row .pb-c{float:right;font-size:12px;color:#9D174D;background:#FCE7F3;border-radius:999px;padding:1px 8px;margin-left:6px;} .pb-sx{display:flex;gap:8px;margin:10px 0 4px;} .pb-sx .pb-find{flex:1;margin:0;}
@@ -3938,9 +3938,15 @@ document.getElementById('qaAnn').onclick = ()=> openAnnouncements();
 const ERP_CUST_MEDIA_URL = 'https://arana-aesthetic-erp.netlify.app/?go=cust-media';
 const PHOTO_BA_API = 'https://arana-aesthetic-erp.netlify.app/api/public/staff-photos';
 const PHOTO_BA_JOBS = ['ผู้ช่วยแพทย์','ทรีทเม้นท์','Beauty Consult','ผู้จัดการสาขา'];
-const PB_KINDS = [['before','ก่อน'],['during','ระหว่าง'],['after','หลัง'],['other','อื่น ๆ']];
+// media v2 (ออม 30/12/2569): ปุ่มหลัก 6 หมวด · "อื่น ๆ" มีหมวดย่อย · ระบบแยกรูป/วิดีโอเองตามชนิดไฟล์
+const PB_KINDS = [['before','ก่อนทำ'],['during','ระหว่างทำ'],['after','หลังทำ'],['interview','สัมภาษณ์'],['followup','ติดตามผล'],['other','อื่น ๆ']];
+const PB_OTHER = [['other','อื่น ๆ'],['lifestyle','ไลฟ์สไตล์'],['customer_sent','ลูกค้าส่งเพิ่ม']];
+const PB_ALL_KINDS = [...PB_KINDS.slice(0,5), ...PB_OTHER];
+const pbKindLabel = (k)=> (PB_ALL_KINDS.find(x=> x[0]===k)||[,'อื่น ๆ'])[1];
+const pbMainKind = (k)=> PB_OTHER.some(x=> x[0]===k) ? 'other' : k;
+const PB_ERP = new URL(PHOTO_BA_API).origin;
 const PB_CONSENT = { ok:['ลูกค้ายินยอมรีวิว','ok'], no:['ลูกค้าไม่ให้รีวิว','no'], wait:['ยังไม่เซ็นยินยอมรีวิว',''] };
-const pbState = { date:'', list:null, err:'', busy:false, find:'', visit:null, kind:'before', review:false, tray:[], saving:false, done:null, wired:false, files:null, fbusy:false, gallery:null, thumbs:{}, sq:'', search:null, sopen:'', scons:'all' };
+const pbState = { date:'', list:null, err:'', busy:false, find:'', visit:null, kind:'before', review:false, tray:[], saving:false, done:null, wired:false, files:null, fbusy:false, gallery:null, thumbs:{}, sq:'', search:null, sopen:'', scons:'all', fu:'', cases:null };
 const pbDay = (n)=> { const d = new Date(); d.setDate(d.getDate()+n); return dateKey(d); };
 const pbEl = (id)=> document.getElementById(id);
 async function pbApi(body, ms){
@@ -3952,14 +3958,48 @@ async function pbApi(body, ms){
   }catch(e){ return { ok:false, message:'เชื่อมต่อไม่ได้ · ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง' }; }
   finally{ clearTimeout(t); }
 }
-function pbPut(url, file, type, onPct){
+// ส่งไฟล์เข้า Drive แบบต่อได้: เน็ตหลุดกลางทาง → ถาม Drive ว่าได้ถึงไหน แล้วส่งต่อจากตรงนั้น (ไม่เริ่มใหม่ ไม่สร้างไฟล์ซ้ำ)
+function pbPutOnce(url, body, type, headers, onPct, base, total){
   return new Promise((ok, no)=>{
     const x = new XMLHttpRequest(); x.open('PUT', url); x.setRequestHeader('Content-Type', type);
-    x.upload.onprogress = (e)=> { if(e.lengthComputable) onPct(Math.round(e.loaded/e.total*100)); };
-    x.onload = ()=> { try{ const j = JSON.parse(x.responseText); if(x.status<300 && j.id) return ok(j.id); }catch(e){} no(new Error(`ส่งเข้า Drive ไม่สำเร็จ (${x.status})`)); };
+    Object.entries(headers||{}).forEach(([k,v])=> x.setRequestHeader(k, v));
+    x.upload.onprogress = (e)=> { if(e.lengthComputable) onPct(Math.round((base + e.loaded)/total*100)); };
+    x.onload = ()=> ok({ status:x.status, text:x.responseText, range:x.getResponseHeader('Range') });
     x.onerror = ()=> no(new Error('อินเทอร์เน็ตหลุดระหว่างส่ง'));
-    x.send(file);
+    x.send(body);
   });
+}
+async function pbPut(url, file, type, onPct){
+  let start = 0, tries = 0;
+  for(;;){
+    try{
+      const r = start === 0 ? await pbPutOnce(url, file, type, null, onPct, 0, file.size)
+        : await pbPutOnce(url, file.slice(start), type, { 'Content-Range': `bytes ${start}-${file.size-1}/${file.size}` }, onPct, start, file.size);
+      if(r.status < 300){ const j = JSON.parse(r.text||'{}'); if(j.id) return j.id; }
+      throw new Error(`ส่งเข้า Drive ไม่สำเร็จ (${r.status})`);
+    }catch(e){
+      if(++tries > 3) throw e;
+      await new Promise(res=> setTimeout(res, 1500 * tries));
+      // ถามสถานะ: 308 + Range = ได้ถึงไบต์ไหน · 200/201 = ครบแล้ว
+      const q = await pbPutOnce(url, null, type, { 'Content-Range': `bytes */${file.size}` }, ()=>{}, 0, 1).catch(()=> null);
+      if(q && q.status < 300){ const j = JSON.parse(q.text||'{}'); if(j.id) return j.id; }
+      if(q && q.status === 308){ const m = /bytes=0-(\d+)/.exec(q.range||''); start = m ? +m[1] + 1 : 0; }
+      else if(q && q.status === 404) throw new Error('ช่องอัปหมดอายุ · กดยืนยันอีกครั้ง');
+    }
+  }
+}
+// ลายนิ้วมือไฟล์ (กันอัปซ้ำ): รูป = SHA-256 ทั้งไฟล์ · คลิป = SHA-256 ของต้น 1 MB + ท้าย 1 MB + ขนาด (เร็ว ไม่ต้องอ่านทั้งไฟล์)
+async function pbFingerprint(f){
+  try{
+    if(!(window.crypto && crypto.subtle)) return null;
+    const MB = 1024*1024, video = pbType(f).startsWith('video/');
+    let buf;
+    if(!video || f.size <= 2*MB) buf = await f.arrayBuffer();
+    else { const a = new Uint8Array(await f.slice(0, MB).arrayBuffer()), b = new Uint8Array(await f.slice(f.size-MB).arrayBuffer()), s = new TextEncoder().encode(String(f.size));
+      buf = new Uint8Array(a.length + b.length + s.length); buf.set(a,0); buf.set(b,a.length); buf.set(s,a.length+b.length); }
+    const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(x=> x.toString(16).padStart(2,'0')).join('');
+    return { hash:(video?'v1:':'i1:')+h, name:(f.name||'').slice(-300), modified: f.lastModified ? new Date(f.lastModified).toISOString() : null };
+  }catch(e){ return null; }
 }
 const pbType = (f)=> f.type || (/\.(mov|mp4|m4v)$/i.test(f.name) ? 'video/mp4' : 'image/jpeg');
 function pbClearTray(){ pbState.tray.forEach(x=> URL.revokeObjectURL(x.url)); pbState.tray = []; }
@@ -4008,19 +4048,29 @@ function pbRender(){
   h = `<div class="qv-card ${can?'ok':''}"><b>${docEsc(v.name||'-')}</b><div class="pb-m">${docEsc(v.hn||'-')} · ${docEsc(v.service||'-')} · ${docEsc(v.time||'-')}</div>${pbInfo(v)}${pbPill(v)}</div>
     ${pbGalleryHTML()}
     ${v.hn?`<button type="button" class="btn gray block" id="pbPast" style="margin:4px 0 10px;">ดูรีวิวเก่าของลูกค้าคนนี้</button>`:''}
-    <div class="pb-m">รูปชุดนี้ถ่ายช่วงไหน</div><div class="pb-k">${PB_KINDS.map(([k,l])=>`<button type="button" data-pbk="${k}" aria-pressed="${s.kind===k}" class="${s.kind===k?'on':''}" ${lock}>${l}</button>`).join('')}</div>
-    <div class="pb-2"><button type="button" class="btn ghost" id="pbCam" ${dis}>ถ่ายรูป</button><button type="button" class="btn ghost" id="pbPick" ${dis}>เลือกรูป / คลิป</button></div>
-    <input type="file" id="pbCamIn" accept="image/*" capture="environment" hidden><input type="file" id="pbPickIn" accept="image/*,video/*" multiple hidden>
-    <div class="pb-g">${s.tray.map((x,i)=>`<div class="pb-i">${x.video?'<span>คลิป</span>':`<img src="${x.url}" alt="รูปที่ ${i+1}">`}<button type="button" data-pbx="${i}" aria-label="เอารูปที่ ${i+1} ออก" ${dis}>×</button>${x.err?'<em>ส่งไม่สำเร็จ</em>':''}</div>`).join('')}</div>
+    <div class="pb-m">ไฟล์ชุดนี้เป็นหมวดไหน · ตัวเลข = มีแล้วในเคสนี้</div><div class="pb-k">${PB_KINDS.map(([k,l])=>{ const c = pbKindCount(k), on = pbMainKind(s.kind)===k; return `<button type="button" data-pbk="${k}" aria-pressed="${on}" class="${on?'on':''}" ${lock}>${l}${c?` <small>${c}</small>`:''}</button>`; }).join('')}</div>
+    ${pbMainKind(s.kind)==='other'?`<select id="pbSub" class="pb-find" aria-label="หมวดย่อย" ${lock}>${PB_OTHER.map(([k,l])=>`<option value="${k}" ${s.kind===k?'selected':''}>${l}</option>`).join('')}</select>`:''}
+    ${s.kind==='followup'?pbFollowHTML(lock):''}
+    <div class="pb-3"><button type="button" class="btn ghost" id="pbCam" ${dis}>ถ่ายรูป</button><button type="button" class="btn ghost" id="pbVid" ${dis}>อัดวิดีโอ</button><button type="button" class="btn ghost" id="pbPick" ${dis}>เลือกจากเครื่อง</button></div>
+    <input type="file" id="pbCamIn" accept="image/*" capture="environment" hidden><input type="file" id="pbVidIn" accept="video/*" capture="environment" hidden><input type="file" id="pbPickIn" accept="image/*,video/*" multiple hidden>
+    <div class="pb-g">${s.tray.map((x,i)=>`<div class="pb-i">${x.video?'<span>วิดีโอ</span>':`<img src="${x.url}" alt="รูปที่ ${i+1}">`}<button type="button" data-pbx="${i}" aria-label="เอารูปที่ ${i+1} ออก" ${dis}>×</button>${x.dup?'<em>อาจซ้ำ</em>':x.err?'<em>ส่งไม่สำเร็จ</em>':''}</div>`).join('')}</div>
+    ${s.tray.map((x,i)=> x.dup ? `<div class="qv-card pb-dup" role="alert"><b>ไฟล์นี้อาจเคยอัปโหลดแล้ว</b> (ไฟล์ที่ ${i+1})
+      <div class="pb-dup-r"><div class="pb-t" data-kind="${docEsc(x.dup.kind||'')}" data-mt="${docEsc(x.dup.media_type||'')}" data-pbt="${docEsc(x.dup.id)}">${pbThumbInner(x.dup)}</div>
+      <div class="pb-m">ของเดิม: ${docEsc(pbThDay(x.dup.visit_date))} · ${docEsc(pbKindLabel(x.dup.kind))}${x.dup.uploaded_by_name?` · อัปโดย ${docEsc(x.dup.uploaded_by_name)}`:''}</div></div>
+      <div class="pb-2"><button type="button" class="btn gray" data-pbdu="${i}" ${dis}>ใช้ไฟล์เดิม (ไม่อัปซ้ำ)</button><button type="button" class="btn ghost" data-pbda="${i}" ${dis}>ไม่ซ้ำ อัปเพิ่ม</button></div></div>` : '').join('')}
     <label class="pb-r ${can?'':'off'}"><input type="checkbox" id="pbRev" ${can&&s.review?'checked':''} ${can&&!lock?'':'disabled'}> <span>${can?'ตรวจแล้ว ส่งรูปชุดนี้ทำรีวิวได้':'ส่งทำรีวิวไม่ได้ ลูกค้ายังไม่ได้เซ็นยินยอมรีวิว'}</span></label>
     ${s.err?`<div class="msg err" role="alert">${docEsc(s.err)}</div>`:''}
     ${pbFilesHTML()}
     <button type="button" class="btn block" id="pbSave" style="margin-top:12px;" ${dis}>${s.saving?'กำลังส่ง…':`ยืนยันเก็บเข้าแฟ้มลูกค้า${s.tray.length?` (${s.tray.length})`:''}`}</button><div class="pb-m" id="pbProg" role="status"></div>`;
   b.innerHTML = h;
   const add = (e)=> { for(const f of e.target.files||[]) s.tray.push({ f, url:URL.createObjectURL(f), video:pbType(f).startsWith('video/') }); s.err = ''; e.target.value = ''; pbRender(); };
-  pbEl('pbCam').onclick = ()=> pbEl('pbCamIn').click(); pbEl('pbPick').onclick = ()=> pbEl('pbPickIn').click();
-  pbEl('pbCamIn').onchange = add; pbEl('pbPickIn').onchange = add;
-  b.querySelectorAll('[data-pbk]').forEach(x=> x.onclick = ()=> { s.kind = x.dataset.pbk; pbRender(); });
+  pbEl('pbCam').onclick = ()=> pbEl('pbCamIn').click(); pbEl('pbPick').onclick = ()=> pbEl('pbPickIn').click(); pbEl('pbVid').onclick = ()=> pbEl('pbVidIn').click();
+  pbEl('pbCamIn').onchange = add; pbEl('pbPickIn').onchange = add; pbEl('pbVidIn').onchange = add;
+  b.querySelectorAll('[data-pbk]').forEach(x=> x.onclick = ()=> { const k = x.dataset.pbk; s.kind = k==='other' ? (PB_OTHER.some(o=> o[0]===s.kind) ? s.kind : 'other') : k; pbRender(); if(k==='followup' && s.cases===null) pbLoadCases(); });
+  if(pbEl('pbSub')) pbEl('pbSub').onchange = (e)=> { s.kind = e.target.value; };
+  if(pbEl('pbFu')) pbEl('pbFu').onchange = (e)=> { s.fu = e.target.value; };
+  b.querySelectorAll('[data-pbdu]').forEach(x=> x.onclick = ()=> { const [r] = s.tray.splice(+x.dataset.pbdu, 1); URL.revokeObjectURL(r.url); if(!s.tray.length) s.err = ''; pbRender(); });
+  b.querySelectorAll('[data-pbda]').forEach(x=> x.onclick = ()=> { const r = s.tray[+x.dataset.pbda]; r.allowDup = true; r.dup = null; pbRender(); });
   b.querySelectorAll('[data-pbx]').forEach(x=> x.onclick = ()=> { const [r] = s.tray.splice(+x.dataset.pbx, 1); URL.revokeObjectURL(r.url); pbRender(); });
   pbEl('pbRev').onchange = (e)=> { s.review = e.target.checked; };
   pbEl('pbSave').onclick = pbSave;
@@ -4036,7 +4086,7 @@ function pbFilesHTML(){
   const visits = ((s.list && s.list.visits) || []);
   const rows = s.files.map(f=> `<div class="qv-card" style="margin-top:8px;"><div class="pb-f" style="border:0;padding:0;"><a href="${docEsc(f.drive_url||'#')}" target="_blank" rel="noopener">${docEsc(f.file_name||'ไฟล์')}</a></div>
     <div class="pb-m">อัปโดย ${docEsc(f.uploaded_by_name||'-')}</div>
-    ${f.canEdit ? `<div class="pb-m" style="margin-top:6px;">ประเภท</div><select data-pfk="${docEsc(f.id)}" class="pb-find" style="margin:0;">${PB_KINDS.map(([k,l])=>`<option value="${k}" ${f.kind===k?'selected':''}>${l}</option>`).join('')}</select>
+    ${f.canEdit ? `<div class="pb-m" style="margin-top:6px;">ประเภท</div><select data-pfk="${docEsc(f.id)}" class="pb-find" style="margin:0;">${PB_ALL_KINDS.map(([k,l])=>`<option value="${k}" ${f.kind===k?'selected':''}>${l}</option>`).join('')}</select>
       <div class="pb-m" style="margin-top:6px;">ย้ายไปหัตถการ / ลูกค้าคิว</div><select data-pfv="${docEsc(f.id)}" class="pb-find" style="margin:0;">${visits.map(x=>`<option value="${docEsc(x.id)}" ${x.id===v.id?'selected':''}>${docEsc(x.time||'')} ${docEsc(x.name||'')} · ${docEsc(x.service||'')}</option>`).join('')}</select>
       <div class="pb-2" style="margin-top:8px;"><button type="button" class="btn ghost" data-pfdel="${docEsc(f.id)}" style="color:var(--red);border-color:var(--red);">ลบรูป</button><button type="button" class="btn" data-pfsave="${docEsc(f.id)}">บันทึก</button></div>`
       : '<div class="pb-m">แก้/ลบได้เฉพาะคนที่อัป หรือผู้จัดการสาขา</div>'}</div>`).join('');
@@ -4082,8 +4132,8 @@ const pbPill = (v)=> { const c = PB_CONSENT[v.consent]||PB_CONSENT.wait; return 
    ภาพย่อขอผ่าน ERP (action thumbs) ไม่เปิดไฟล์ใน Drive · ครั้งละ 12 รูป · ค้นทีละประมาณ 20 ครั้งรับบริการ กด "ดูเพิ่ม" */
 const PB_FAIL = { forbidden:'ไม่ใช่รูปของสาขาคุณ', not_found:'ไฟล์ถูกลบ', no_preview:'ยังไม่มีภาพย่อ', drive_error:'โหลดไม่สำเร็จ' };
 function pbThumbInner(f){
-  const t = pbState.thumbs[f.id], lab = (PB_KINDS.find(k=> k[0]===f.kind)||[,''])[1];
-  const tags = `${lab?`<b>${docEsc(lab)}</b>`:''}${f.media_type==='video'?'<i>คลิป</i>':''}`;
+  const t = pbState.thumbs[f.id], lab = pbKindLabel(f.kind);
+  const tags = `${lab?`<b>${docEsc(lab)}</b>`:''}${f.media_type==='video'?'<i>วิดีโอ</i>':''}`;
   if(!t) return `กำลังโหลด…${tags}`;
   if(!t.ok) return `${docEsc(PB_FAIL[t.reason]||PB_FAIL.drive_error)}${tags}`;
   return `<img src="${t.dataUrl}" alt="${docEsc(lab||'รูป')}">${tags}`;
@@ -4094,10 +4144,16 @@ function pbGrid(files){
 function pbGalleryHTML(){
   const g = pbState.gallery;
   if(g === null) return '';
-  if(g === 'busy') return '<div class="pb-m">กำลังโหลดรูปของคิวนี้…</div>';
-  if(!g.length) return '';
-  const order = ['before','during','after','other'], files = [...g].sort((a,b)=> order.indexOf(a.kind)-order.indexOf(b.kind));
-  return `<div class="pb-m" style="margin-top:8px;"><b>รูปของคิวนี้ ${files.length} ไฟล์</b> · แตะเพื่อดูใหญ่</div>${pbGrid(files)}`;
+  if(g === 'busy') return '<div class="pb-m">กำลังโหลดไฟล์ของเคสนี้…</div>';
+  if(!g.length) return '<div class="pb-m" style="margin-top:8px;">เคสนี้ยังไม่มีรูปหรือคลิป</div>';
+  const order = PB_ALL_KINDS.map(k=> k[0]), files = [...g].sort((a,b)=> order.indexOf(a.kind)-order.indexOf(b.kind));
+  const img = files.filter(f=> f.media_type!=='video').length, vid = files.length - img;
+  return `<div class="pb-m" style="margin-top:8px;"><b>ไฟล์ของเคสนี้ (ทุกหัตถการวันนี้)</b> · รูป ${img} · วิดีโอ ${vid} · แตะเพื่อดู</div>${pbGrid(files)}`;
+}
+/** จำนวนไฟล์ที่มีแล้วต่อหมวด (ปุ่มหมวดแสดงตัวเลข · ไม่บังคับให้ครบทุกหมวด) */
+function pbKindCount(k){
+  const g = Array.isArray(pbState.gallery) ? pbState.gallery : [];
+  return g.filter(f=> pbMainKind(f.kind) === k).length;
 }
 async function pbGalleryLoad(){
   const s = pbState, v = s.visit || (s.done && s.done.visit); if(!v || !v.id) return;
@@ -4121,14 +4177,33 @@ function pbWireThumbs(root){
 }
 async function pbBig(id, video, action){
   let lb = document.getElementById('pbLightbox');
-  if(!lb){ lb = document.createElement('div'); lb.id = 'pbLightbox'; lb.className = 'pb-lb'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-label','ดูรูป'); document.body.appendChild(lb); }
-  const close = ()=> lb.remove();
-  lb.innerHTML = '<div role="status">กำลังโหลดรูปใหญ่…</div><button type="button">ปิด</button>';
+  if(!lb){ lb = document.createElement('div'); lb.id = 'pbLightbox'; lb.className = 'pb-lb'; lb.setAttribute('role','dialog'); document.body.appendChild(lb); }
+  lb.setAttribute('aria-label', video ? 'ดูวิดีโอ' : 'ดูรูป');
+  const close = ()=> { const v = lb.querySelector('video'); if(v){ v.pause(); v.removeAttribute('src'); v.load(); } lb.remove(); };
+  lb.innerHTML = `<div role="status">${video?'กำลังเตรียมวิดีโอ…':'กำลังโหลดรูปใหญ่…'}</div><button type="button">ปิด</button>`;
   lb.querySelector('button').onclick = close; lb.onclick = (e)=> { if(e.target===lb) close(); };
+  if(video){
+    // วิดีโอเล่นในหน้านี้ ไม่ต้องไป Google Drive · ERP ตรวจสิทธิ์สาขาก่อนให้ลิงก์ชั่วคราว 15 นาที
+    const r = await pbApi({ action:'video', id, source: action==='amb_thumbs' ? 'amb' : 'customer' }, 45000);
+    if(!document.getElementById('pbLightbox')) return;
+    const dur = r.durationMs ? `${Math.floor(r.durationMs/60000)}:${String(Math.round(r.durationMs/1000)%60).padStart(2,'0')} นาที` : '';
+    if(!r.ok || !r.url){
+      lb.innerHTML = `<div>${docEsc(r.label || r.message || 'เปิดวิดีโอไม่ได้')}</div><button type="button">ปิด</button>`;
+      lb.querySelector('button').onclick = close; return;
+    }
+    lb.innerHTML = `<video controls playsinline preload="metadata" src="${docEsc(PB_ERP + r.url)}" style="max-width:100%;max-height:72vh;border-radius:10px;background:#000;"></video>
+      <div class="pb-m" style="color:#ddd;" id="pbVidInfo">${docEsc(r.label||'')}${dur?` · ยาว ${dur}`:''}</div><div class="pb-m" style="color:#fde68a;" id="pbVidErr" role="alert"></div><button type="button">ปิด</button>`;
+    lb.querySelector('button').onclick = close;
+    const v = lb.querySelector('video');
+    v.onerror = ()=> { const i = document.getElementById('pbVidErr'); if(i) i.textContent = r.maybeHevc
+      ? 'เครื่องนี้เล่นคลิปแบบ iPhone (HEVC) ไม่ได้ · เปิดบน iPhone / คอม หรือให้ผู้จัดการดาวน์โหลดต้นฉบับ'
+      : (r.state==='processing' ? 'Drive ยังประมวลผลคลิปไม่เสร็จ · ลองใหม่อีกสักครู่' : 'เล่นคลิปไม่ได้ · ลองใหม่ หรืออัปโหลดใหม่'); };
+    return;
+  }
   const r = await pbApi({ action: action || 'thumbs', ids:[id], size:'large' }, 60000);
   if(!document.getElementById('pbLightbox')) return;
   const p = r.ok ? (r.previews||[])[0] : null;
-  lb.innerHTML = `${p && p.ok ? `<img src="${p.dataUrl}" alt="รูปขนาดใหญ่">` : `<div>${docEsc(PB_FAIL[(p&&p.reason)||'drive_error'])}</div>`}${video?'<div class="pb-m" style="color:#ddd;">คลิป: แสดงภาพเฟรม</div>':''}<button type="button">ปิด</button>`;
+  lb.innerHTML = `${p && p.ok ? `<img src="${p.dataUrl}" alt="รูปขนาดใหญ่">` : `<div>${docEsc(PB_FAIL[(p&&p.reason)||'drive_error'])}</div>`}<button type="button">ปิด</button>`;
   lb.querySelector('button').onclick = close;
 }
 function pbSearchHTML(){
@@ -4148,7 +4223,7 @@ function pbSearchHTML(){
   if(!list.length) h += '<div class="empty">ไม่พบรายการในเงื่อนไขนี้</div>';
   h += list.map(v=> {
     const open = s.sopen === v.key, c = {};
-    v.files.forEach(f=> { const l = (PB_KINDS.find(k=> k[0]===f.kind)||[,'อื่น ๆ'])[1]; c[l] = (c[l]||0)+1; });
+    v.files.forEach(f=> { const l = pbKindLabel(f.kind); c[l] = (c[l]||0)+1; });
     const cnt = Object.entries(c).map(([l,n])=> `${l} ${n}`).join(' · ');
     return `<button type="button" class="pb-row" data-pbs="${docEsc(v.key)}" aria-expanded="${open}"><span class="pb-c">${docEsc(cnt)}</span><b>${docEsc(pbThDay(v.date))}${v.time?` ${docEsc(v.time)}`:''}</b> ${docEsc(v.name||'-')} <span style="color:#6B5A68;">${docEsc(v.hn||'')}</span><div class="pb-m" style="margin:2px 0 0;">${docEsc(v.service||'-')}</div><span class="pb-rv ${bucket(v)==='ok'?'ok':''}">${bucket(v)==='ok'?'ลูกค้ารีวิว':'ลูกค้าไม่รีวิว'}</span></button>`
       + (open ? `<div class="qv-card" style="margin-top:4px;">${pbInfo(v)}${pbPill(v)}${(()=>{ const w = [...new Set(v.files.map(f=> f.uploaded_by_name).filter(Boolean))].join(', '); return w ? `<div class="pb-m">บันทึกโดย ${docEsc(w)}</div>` : ''; })()}${pbGrid(v.files)}</div>` : '');
@@ -4188,7 +4263,7 @@ function pbList(){
   const l = all.filter(v=> !k || `${v.name||''} ${v.hn||''}`.toLowerCase().includes(k));
   box.innerHTML = l.length ? l.map(v=>`<button type="button" class="qv-card pb-v ${v.consent==='ok'?'ok':''}" data-pbv="${docEsc(v.id)}"><b>${docEsc(v.time||'-')} ${docEsc(v.name||'-')}</b><div class="pb-m">${docEsc(v.hn||'-')} · ${docEsc(v.service||'-')}${v.doctor?` · แพทย์ ${docEsc(v.doctor)}`:''}</div>${pbPill(v)}</button>`).join('')
     : `<div class="empty">${all.length?'ไม่พบชื่อที่ค้นหา':'ยังไม่มีคิวบริการในวันนี้ ให้หน้าร้านลงคิวก่อน'}</div>`;
-  box.querySelectorAll('[data-pbv]').forEach(x=> x.onclick = ()=> { const v = all.find(y=> y.id===x.dataset.pbv); Object.assign(pbState, { visit:v, kind:v.saved?'after':'before', review:false, err:'', files:null, gallery:null }); pbRender(); if(v.saved) pbGalleryLoad(); document.querySelector('#photoOverlay .modal').scrollTop = 0; });
+  box.querySelectorAll('[data-pbv]').forEach(x=> x.onclick = ()=> { const v = all.find(y=> y.id===x.dataset.pbv); Object.assign(pbState, { visit:v, kind:v.saved?'after':'before', review:false, err:'', files:null, gallery:null, fu:'', cases:null }); pbRender(); pbGalleryLoad(); document.querySelector('#photoOverlay .modal').scrollTop = 0; });
 }
 async function pbLoad(){
   const s = pbState, day = s.date; s.busy = true; s.err = ''; pbRender();
@@ -4200,49 +4275,78 @@ async function pbLoad(){
 async function pbSave(){
   const s = pbState; if(s.saving) return;
   if(!s.tray.length){ s.err = 'ยังไม่มีรูป ถ่ายหรือเลือกรูปก่อน'; pbRender(); return; }
-  const v = s.visit, base = { queueEntryId:v.id, kind:s.kind, reviewOk: v.consent==='ok' && s.review };
+  const v = s.visit, base = { queueEntryId:v.id, kind:s.kind, reviewOk: v.consent==='ok' && s.review, followupOf: s.kind==='followup' && s.fu ? s.fu : null };
   s.saving = true; s.err = ''; pbRender();
-  const n = s.tray.length, files = [], left = []; let why = '';
+  const n = s.tray.length, files = [], left = []; let why = '', dups = 0;
   for(let i = 0; i < n; i++){
     const x = s.tray[i], say = (p)=> { const e = pbEl('pbProg'); if(e) e.textContent = `กำลังส่ง ${i+1} จาก ${n}${p!=null?` · ${p}%`:''} อย่าเพิ่งปิดหน้านี้`; };
     try{
       say();
+      x.key = x.key || (crypto.randomUUID ? crypto.randomUUID() : null);
+      if(x.fp === undefined) x.fp = await pbFingerprint(x.f);
+      const more = { fingerprint:x.fp, uploadKey:x.key, allowDuplicate: !!x.allowDup };
       if(!x.fileId){ // ส่งเข้า Drive แล้วแต่บันทึกไม่ผ่าน → รอบหน้าบันทึกต่อ ไม่ส่งรูปซ้ำ
-        const a = await pbApi({ action:'start', ...base, fileName:(x.f.name||'photo.jpg').slice(-200), mimeType:pbType(x.f), size:x.f.size });
-        if(!a.ok) throw new Error(a.message);
-        x.fileId = await pbPut(a.uploadUrl, x.f, pbType(x.f), say);
+        if(!x.uploadUrl){
+          const a = await pbApi({ action:'start', ...base, ...more, fileName:(x.f.name||'photo.jpg').slice(-200), mimeType:pbType(x.f), size:x.f.size });
+          if(!a.ok) throw new Error(a.message);
+          if(a.duplicate){ x.dup = a.duplicate; dups++; left.push(x); continue; }
+          x.uploadUrl = a.uploadUrl;
+        }
+        x.fileId = await pbPut(x.uploadUrl, x.f, pbType(x.f), say);
       }
-      const z = await pbApi({ action:'finish', ...base, fileId:x.fileId, takenAt: x.f.lastModified ? new Date(x.f.lastModified).toISOString() : null });
+      const z = await pbApi({ action:'finish', ...base, ...more, fileId:x.fileId, takenAt: x.f.lastModified ? new Date(x.f.lastModified).toISOString() : null });
       if(!z.ok) throw new Error(z.message);
+      if(z.duplicate){ x.dup = z.duplicate; x.fileId = null; x.uploadUrl = null; dups++; left.push(x); continue; }
       files.push(z.fileName); URL.revokeObjectURL(x.url);
     }catch(e){ x.err = true; why = e.message; left.push(x); }
   }
   s.saving = false; s.tray = left; v.saved = (v.saved||0) + files.length;
-  if(left.length) s.err = `บันทึกแล้ว ${files.length} ไฟล์ · ไม่สำเร็จ ${left.length} ไฟล์ (${why}) รูปยังอยู่ กดยืนยันอีกครั้ง`;
+  if(dups) pbLoadThumbs(left.filter(x=> x.dup).map(x=> x.dup.id));
+  if(left.length) s.err = `บันทึกแล้ว ${files.length} ไฟล์${dups?` · อาจซ้ำ ${dups} ไฟล์ (ดูด้านบน)`:''}${left.length>dups?` · ไม่สำเร็จ ${left.length-dups} ไฟล์ (${why}) รูปยังอยู่ กดยืนยันอีกครั้ง`:''}`;
   else { s.done = { visit:v, files, review:base.reviewOk }; s.review = false; }
   pbRender(); if(files.length) pbGalleryLoad();
+}
+/* ติดตามผล: เลือกว่าเป็นผลของเคสไหน (เคสเดิมของลูกค้า) · ระบบไม่รวมคนละรอบเอง · ไม่เลือก = ติดตามผลของวันนี้ */
+function pbFollowHTML(lock){
+  const c = pbState.cases;
+  if(c === null) return '<div class="pb-m">กำลังโหลดเคสเดิมของลูกค้า…</div>';
+  return `<div class="pb-m">ติดตามผลของเคสไหน</div><select id="pbFu" class="pb-find" aria-label="ติดตามผลของเคสไหน" ${lock}>
+    <option value="">ไม่ผูกเคสเดิม (เก็บในวันนี้)</option>${c.map(x=> `<option value="${docEsc(x.date)}" ${pbState.fu===x.date?'selected':''}>${docEsc(pbThDay(x.date))} · ${docEsc(x.label||'-')}</option>`).join('')}</select>
+    ${c.length?'':'<div class="pb-m">ยังไม่พบเคสเดิมที่มีรูปของลูกค้าคนนี้</div>'}`;
+}
+async function pbLoadCases(){
+  const s = pbState, v = s.visit; if(!v) return;
+  s.cases = null; pbRender();
+  const r = await pbApi({ action:'cases', queueEntryId:v.id });
+  if(s.visit !== v) return;
+  s.cases = r.ok ? (r.cases||[]) : [];
+  if(!s.fu && s.cases.length) s.fu = s.cases[0].date;
+  pbRender();
 }
 function openPhotoBA(){
   const emp = currentEmployee();
   if(!emp || !PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim())){ window.open(ERP_CUST_MEDIA_URL, '_blank', 'noopener'); return; }
-  Object.assign(pbState, { date:pbDay(0), visit:null, done:null, find:'', err:'', gallery:null, search:null, sq:'', sopen:'', scons:'all' });
+  Object.assign(pbState, { date:pbDay(0), visit:null, done:null, find:'', err:'', gallery:null, search:null, sq:'', sopen:'', scons:'all', fu:'', cases:null, kind:'before' });
   pbEl('photoOverlay').classList.add('show'); pbLoad();
 }
 // ลิงก์ส่งให้พนักงาน: ?photo=1 เปิดหน้านี้ทันทีหลังล็อกอิน (เฉพาะ 4 ตำแหน่ง)
 function openPhotoFromLink(){
-  if(new URLSearchParams(location.search).get('photo')===null) return;
+  const q = new URLSearchParams(location.search), photo = q.get('photo')!==null, amb = q.get('amb')!==null;
+  if(!photo && !amb) return;
   const emp = currentEmployee(); if(!emp) return;
   history.replaceState(null, '', location.pathname);
-  if(PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim())) openPhotoBA();
+  if(!PHOTO_BA_JOBS.includes(String(emp.jobTitle||'').trim())) return;
+  // ?amb=1 เปิดหน้าลงรูปบรรยากาศ (สาขามาจากบัญชีที่ล็อกอิน) · ?photo=1 เปิดหน้าถ่ายรูปลูกค้า
+  if(amb) openAmbience(); else openPhotoBA();
 }
 document.getElementById('qaPhotoBA').onclick = openPhotoBA;
 /* ลงรูปบรรยากาศ (ออม 30/12/2569 · ERP 00614 · staff-photos action amb_*)
    ไม่ผูกลูกค้า/คิว · ลูกค้าอนุญาตแล้ว · เก็บ Drive โฟลเดอร์ บรรยากาศคลินิก/สาขา/เดือน · ส่งเข้าคิวผลิตสื่อ Social Hub ให้ AI หยิบไปทำ
    หน้าตาเหมือนแท็บ "บรรยากาศ" ใน ERP: ลงรูป / ประวัติบรรยากาศ · ค้นหา · ปุ่มกรองหัวข้อ · แถวกดเปิด */
-const AM_TOPICS = [['front','หน้าร้าน / ห้องรับรอง'],['room','ห้องทำหัตถการ'],['procedure','ระหว่างทำหัตถการ'],['team','ทีมงาน'],['event','กิจกรรม / อีเวนต์'],['other','อื่น ๆ']];
-const AM_SHORT = { front:'หน้าร้าน', room:'ห้องทำ', procedure:'ระหว่างทำ', team:'ทีมงาน', event:'กิจกรรม', other:'อื่น ๆ' };
+const AM_TOPICS = [['front','หน้าร้าน'],['inside','ภายในคลินิก'],['room','ห้องหัตถการ'],['equipment','เครื่องมือ'],['team','ทีมงาน'],['service','การให้บริการ'],['procedure','ระหว่างทำหัตถการ'],['event','กิจกรรมสาขา'],['other','อื่น ๆ']];
+const AM_SHORT = { front:'หน้าร้าน', inside:'ภายใน', room:'ห้องทำ', equipment:'เครื่องมือ', team:'ทีมงาน', service:'บริการ', procedure:'ระหว่างทำ', event:'กิจกรรม', other:'อื่น ๆ' };
 const amLabel = (k)=> (AM_TOPICS.find(t=> t[0]===k)||[,'อื่น ๆ'])[1];
-const amState = { seg:'up', day:'', topic:'', note:'', tray:[], saving:false, err:'', done:null, q:'', list:null, busy:false, open:'', tf:'all', thumbs:{}, branch:'', edit:'' };
+const amState = { seg:'up', day:'', topic:'', note:'', tray:[], saving:false, err:'', done:null, q:'', list:null, busy:false, open:'', tf:'all', thumbs:{}, branch:'', edit:'', people:false };
 const amEl = (id)=> document.getElementById(id);
 const amUuid = ()=> (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c=> (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16)));
 function amThumb(f){
@@ -4271,6 +4375,7 @@ function amRender(){
       h += `<div class="qv-card"><b>${s.branch?`สาขา${docEsc(s.branch)} · `:''}${docEsc(pbThDay(s.day))}</b><div class="pb-m">ไม่ต้องผูกกับลูกค้าหรือคิว · ส่งเข้าคิวทำสื่อ Social Hub ได้เลย</div><div class="qv-date" style="margin-top:6px;">${dateSelectHTML('amDate', 1, 1)}</div></div>
         <div class="pb-m">หัวข้อ</div><div class="pb-chips" role="group" aria-label="หัวข้อ">${AM_TOPICS.map(([k,l])=> `<button type="button" data-amk="${k}" aria-pressed="${s.topic===k}" class="${s.topic===k?'on':''}" ${dis}>${l}</button>`).join('')}</div>
         <input type="text" id="amNote" class="pb-find" maxlength="200" placeholder="คำอธิบายสั้น ๆ (ไม่บังคับ) เช่น ฉีดฟิลเลอร์ ห้อง 2" aria-label="คำอธิบาย" value="${docEsc(s.note)}" ${dis}>
+        <label class="pb-r"><input type="checkbox" id="amPeople" ${s.people?'checked':''} ${dis}> <span>มีหน้าหรือเสียงลูกค้าในรูป/คลิป (ทีมกลางต้องตรวจสิทธิ์ก่อนใช้)</span></label>
         <div class="pb-2" style="margin-top:8px;"><button type="button" class="btn ghost" id="amCam" ${dis}>ถ่ายรูป</button><button type="button" class="btn ghost" id="amPick" ${dis}>เลือกรูป / คลิป</button></div>
         <input type="file" id="amCamIn" accept="image/*" capture="environment" hidden><input type="file" id="amPickIn" accept="image/*,video/*" multiple hidden>
         <div class="pb-g">${s.tray.map((x,i)=>`<div class="pb-i">${x.video?'<span>คลิป</span>':`<img src="${x.url}" alt="รูปที่ ${i+1}">`}<button type="button" data-amx="${i}" aria-label="เอารูปที่ ${i+1} ออก" ${dis}>×</button>${x.err?'<em>ส่งไม่สำเร็จ</em>':''}</div>`).join('')}</div>
@@ -4309,6 +4414,7 @@ function amWire(b){
     if(amEl('amDate')){ setDateVal('amDate', s.day); wireDateChange('amDate', ()=> { const v = getDateVal('amDate'); if(v && v >= pbDay(-30) && v <= pbDay(0)) s.day = v; else { setDateVal('amDate', s.day); showToast('เลือกได้ย้อนหลังไม่เกิน 30 วัน'); } amRender(); }); }
     b.querySelectorAll('[data-amk]').forEach(x=> x.onclick = ()=> { s.topic = x.dataset.amk; s.err = ''; amRender(); });
     if(amEl('amNote')) amEl('amNote').oninput = (e)=> { s.note = e.target.value; };
+    if(amEl('amPeople')) amEl('amPeople').onchange = (e)=> { s.people = e.target.checked; };
     const add = (e)=> { for(const f of e.target.files||[]) s.tray.push({ f, url:URL.createObjectURL(f), video:pbType(f).startsWith('video/') }); s.err = ''; e.target.value = ''; amRender(); };
     if(amEl('amCam')){ amEl('amCam').onclick = ()=> amEl('amCamIn').click(); amEl('amPick').onclick = ()=> amEl('amPickIn').click(); amEl('amCamIn').onchange = add; amEl('amPickIn').onchange = add; }
     b.querySelectorAll('[data-amx]').forEach(x=> x.onclick = ()=> { const [r] = s.tray.splice(+x.dataset.amx, 1); URL.revokeObjectURL(r.url); amRender(); });
@@ -4351,7 +4457,7 @@ async function amSave(){
   const s = amState; if(s.saving) return;
   if(!s.topic){ s.err = 'เลือกหัวข้อก่อน'; amRender(); return; }
   if(!s.tray.length){ s.err = 'ยังไม่มีรูป ถ่ายหรือเลือกรูปก่อน'; amRender(); return; }
-  const batchId = amUuid(), base = { day:s.day, topic:s.topic, batchId };
+  const batchId = amUuid(), base = { day:s.day, topic:s.topic, batchId, hasPeople: !!s.people };
   s.saving = true; s.err = ''; amRender();
   const n = s.tray.length, left = []; let ok = 0, why = '';
   for(let i = 0; i < n; i++){
@@ -4370,7 +4476,7 @@ async function amSave(){
   }
   s.saving = false; s.tray = left;
   if(left.length) s.err = `บันทึกแล้ว ${ok} ไฟล์ · ไม่สำเร็จ ${left.length} ไฟล์ (${why}) รูปยังอยู่ กดยืนยันอีกครั้ง`;
-  else { s.done = { n:ok, topic:s.topic }; s.note = ''; s.list = null; }
+  else { s.done = { n:ok, topic:s.topic }; s.note = ''; s.people = false; s.list = null; }
   amRender();
 }
 function openAmbience(){
