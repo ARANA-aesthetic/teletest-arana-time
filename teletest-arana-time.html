@@ -4133,7 +4133,7 @@ function pbSearchHTML(){
     v.files.forEach(f=> { const l = (PB_KINDS.find(k=> k[0]===f.kind)||[,'อื่น ๆ'])[1]; c[l] = (c[l]||0)+1; });
     const cnt = Object.entries(c).map(([l,n])=> `${l} ${n}`).join(' · ');
     return `<button type="button" class="pb-row" data-pbs="${docEsc(v.key)}" aria-expanded="${open}"><span class="pb-c">${docEsc(cnt)}</span><b>${docEsc(pbThDay(v.date))}</b> ${docEsc(v.name||'-')} <span style="color:#6B5A68;">${docEsc(v.hn||'')}</span><div class="pb-m" style="margin:2px 0 0;">${docEsc(v.service||'-')}</div></button>`
-      + (open ? `<div class="qv-card" style="margin-top:4px;">${pbInfo(v)}${pbPill(v)}<div class="pb-m">บันทึกโดย ${docEsc([...new Set(v.files.map(f=> f.uploaded_by_name).filter(Boolean))].join(', ')||'-')}</div>${pbGrid(v.files)}</div>` : '');
+      + (open ? `<div class="qv-card" style="margin-top:4px;">${pbInfo(v)}${pbPill(v)}${(()=>{ const w = [...new Set(v.files.map(f=> f.uploaded_by_name).filter(Boolean))].join(', '); return w ? `<div class="pb-m">บันทึกโดย ${docEsc(w)}</div>` : ''; })()}${pbGrid(v.files)}</div>` : '');
   }).join('');
   if(r.more) h += `<button type="button" class="btn ghost block" id="pbSmore" style="margin-top:10px;" ${r.busy?'disabled':''}>${r.busy?'กำลังโหลด…':'ดูเพิ่ม (เก่ากว่านี้)'}</button>`;
   return h;
