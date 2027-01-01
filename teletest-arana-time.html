@@ -227,6 +227,29 @@
   .scancard h3{margin:0 0 4px;font-size:16px;}
   .scancard p{color:var(--muted);font-size:12.5px;margin:0 0 16px;}
 
+  /* หน้าแรกแบบใหม่ (ออม 01/01/2570): การ์ดเวลาใหญ่ + ปุ่มสแกน + เวลาเข้า/ออก + สิทธิ์การลา */
+  .hdate{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:14px;margin:0 2px 10px;}
+  .sc2{padding:0;overflow:hidden;background:linear-gradient(160deg,#fff 0%,#FFF0F7 55%,#FCE7F3 100%);box-shadow:0 8px 24px rgba(236,72,153,.10);border-radius:22px;}
+  .sc2-top{position:relative;padding:16px 16px 14px;min-height:228px;}
+  .sc2-pill{display:inline-flex;gap:6px;align-items:center;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid var(--border);font-size:13.5px;font-weight:600;color:#6B5B66;position:relative;z-index:2;}
+  .sc2-pill.in{background:#E8F7EE;border-color:#BFE8CE;color:var(--green);} .sc2-pill.late{background:#FEF3C7;border-color:#FDE68A;color:var(--amber);} .sc2-pill.out{background:#EEF0FE;border-color:#D4D8FB;color:var(--blue);}
+  .sc2-clock{font-family:'Prompt',sans-serif;font-size:46px;font-weight:800;letter-spacing:-1px;margin:8px 0 2px;color:#2A1730;position:relative;z-index:2;line-height:1.1;}
+  .sc2-loc{display:flex;gap:6px;align-items:flex-start;font-size:14.5px;color:#5E4E5A;position:relative;z-index:2;max-width:60%;line-height:1.45;}
+  .sc2-loc small{display:block;color:var(--muted);font-size:13px;}
+  .sc2-btn{position:relative;z-index:2;margin-top:14px;display:inline-flex;align-items:center;gap:9px;background:var(--pink);color:#fff;border:none;border-radius:15px;padding:14px 20px;font-family:'Prompt',sans-serif;font-size:17px;font-weight:600;box-shadow:0 8px 18px rgba(236,72,153,.35);cursor:pointer;}
+  .sc2-btn.out{background:var(--blue);box-shadow:0 8px 18px rgba(79,70,229,.3);} .sc2-btn.done{background:#fff;color:var(--green);border:1px solid #BFE8CE;box-shadow:none;}
+  .sc2-btn:disabled{opacity:.6;cursor:wait;}
+  .sc2 .msg{position:relative;z-index:2;text-align:left;max-width:62%;} .sc2 .backlink{position:relative;z-index:2;}
+  .sc2-art{position:absolute;right:-8px;bottom:0;width:165px;z-index:1;pointer-events:none;}
+  .sc2-times{display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;background:rgba(255,255,255,.78);border-top:1px solid var(--border);padding:12px 8px;}
+  .sc2-times .sep{background:var(--border);height:38px;}
+  .sc2-t{display:flex;gap:10px;align-items:center;justify-content:center;} .sc2-t .ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;}
+  .sc2-t .l{font-size:13px;color:var(--muted);} .sc2-t .v{font-family:'Prompt',sans-serif;font-size:18px;font-weight:700;}
+  .hlv{display:flex;gap:12px;align-items:center;padding:9px 0;} .hlv .ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .hlv .b{flex:1;min-width:0;} .hlv .r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;} .hlv .n{font-weight:700;font-size:15px;}
+  .hlv .left{font-size:13px;color:var(--muted);white-space:nowrap;} .hlv .left b{font-family:'Prompt',sans-serif;font-size:20px;color:var(--text);margin:0 3px;}
+  .hlv .bar{height:7px;border-radius:9px;background:#F3EDF0;margin:5px 0 2px;overflow:hidden;} .hlv .bar i{display:block;height:100%;border-radius:9px;}
+  .hlv .u{font-size:12.5px;color:var(--muted);}
   .qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
   .qa{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 6px;text-align:center;position:relative;cursor:pointer;}
   .qa .ic{width:38px;height:38px;border-radius:11px;background:var(--pink-pale);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;color:var(--pink-dark);}
@@ -889,16 +912,37 @@
       <div id="annBanner" class="docsbanner hidden"></div>
       <div id="warnBanner" class="docsbanner hidden"></div>
       <section id="empScanSec">
-        <div class="card scancard">
-          <div class="scanring">◎</div>
-          <h3 id="empScanTitle">สแกนใบหน้าเพื่อเช็กอิน</h3>
-          <p>ต้องอยู่ในพื้นที่สาขาของคุณเท่านั้นจึงจะเช็กอินได้</p>
-          <button class="btn" id="empScanBtn" disabled>กำลังโหลดระบบจดจำใบหน้า…</button>
-          <div class="msg" id="empScanNote"></div>
-          <button class="backlink hidden" id="cancelLastScanBtn" style="margin-top:8px;"></button>
+        <div class="hdate"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span id="scDate"></span></div>
+        <div class="card sc2">
+          <div class="sc2-top">
+            <span class="sc2-pill" id="scPill"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="scPillTxt">ยังไม่ได้เข้างาน</span></span>
+            <div class="sc2-clock" id="scClock">--:--:--</div>
+            <div class="sc2-loc"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div><span id="scLoc">-</span><small id="scShift"></small></div></div>
+            <h3 id="empScanTitle" class="hidden">สแกนใบหน้าเพื่อเช็กอิน</h3>
+            <button class="sc2-btn" id="empScanBtn" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0"/></svg><span id="empScanBtnTxt">กำลังโหลดระบบจดจำใบหน้า…</span></button>
+            <div class="msg" id="empScanNote"></div>
+            <button class="backlink hidden" id="cancelLastScanBtn" ></button>
+            <svg class="sc2-art" viewBox="0 0 240 200" aria-hidden="true">
+              <defs><linearGradient id="scG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBCFE8"/><stop offset="1" stop-color="#F9A8D4"/></linearGradient></defs>
+              <circle cx="200" cy="40" r="16" fill="#FDE68A" opacity=".8"/><ellipse cx="60" cy="38" rx="26" ry="9" fill="#fff"/><ellipse cx="160" cy="24" rx="20" ry="7" fill="#fff"/>
+              <rect x="40" y="80" width="40" height="110" fill="#FCE7F3"/><rect x="190" y="70" width="40" height="120" fill="#FCE7F3"/>
+              <rect x="70" y="62" width="130" height="128" rx="6" fill="#fff" stroke="#F9A8D4" stroke-width="2"/><rect x="70" y="62" width="130" height="30" rx="6" fill="url(#scG1)"/>
+              <text x="135" y="83" text-anchor="middle" font-family="Prompt" font-weight="700" font-size="16" fill="#9D174D" letter-spacing="3">ARANA</text>
+              <g fill="#FDF2F8" stroke="#F9A8D4" stroke-width="1.5"><rect x="84" y="102" width="26" height="22" rx="3"/><rect x="122" y="102" width="26" height="22" rx="3"/><rect x="160" y="102" width="26" height="22" rx="3"/><rect x="84" y="134" width="26" height="22" rx="3"/><rect x="160" y="134" width="26" height="22" rx="3"/></g>
+              <rect x="120" y="140" width="30" height="50" rx="3" fill="#EC4899"/><rect x="133" y="140" width="4" height="50" fill="#fff" opacity=".6"/><path d="M112 136h46l-6-8h-34z" fill="#DB2777"/>
+              <g fill="#86EFAC"><circle cx="30" cy="160" r="16"/><circle cx="222" cy="158" r="15"/><circle cx="60" cy="172" r="12"/></g>
+              <g stroke="#15803D" stroke-width="3"><path d="M30 190v-24"/><path d="M222 190v-24"/><path d="M60 190v-14"/></g><rect x="0" y="188" width="240" height="12" fill="#FBCFE8"/>
+            </svg>
+          </div>
+          <div class="sc2-times">
+            <div class="sc2-t"><div class="ic" style="background:#F1EEF8"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></div><div><div class="l">เข้างาน</div><div class="v" id="scIn">--:-- น.</div></div></div>
+            <div class="sep"></div>
+            <div class="sc2-t"><div class="ic" style="background:#E8F7EE"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></div><div><div class="l">ออกงาน</div><div class="v" id="scOut">--:-- น.</div></div></div>
+          </div>
         </div>
       </section>
       <!-- สต็อกวันนี้ อยู่ใต้ปุ่มสแกน เปิดง่าย (ออม 20/12/2569) -->
+      <section id="homeLeaveSec"><div class="card hcard" id="homeLeaveCard"></div></section>
       <section id="stockSec">
         <div class="card hcard hidden" id="stockHomeCard" style="cursor:default;"></div>
       </section>
@@ -3114,7 +3158,11 @@ function updateScanButtonLabel(){
   const emp = currentEmployee(); if(!emp) return;
   const cur = todayStatus(emp.id);
   const btn = document.getElementById('empScanBtn'); if(!btn) return;
-  btn.textContent = modelsReady ? (!cur.inTime ? 'สแกนใบหน้าเพื่อเช็กอิน' : !cur.outTime ? 'สแกนใบหน้าเพื่อเช็กเอาท์' : 'สแกนใบหน้า (เข้างานรอบใหม่)') : 'กำลังโหลดระบบจดจำใบหน้า…';
+  // todayStatus: เข้างานค้างอยู่ = inTime · ออกงานแล้ว = outTime (inTime ว่าง) — สแกนครั้งถัดไปเป็นเข้างานรอบใหม่
+  const label = modelsReady ? (cur.inTime ? 'สแกนหน้าออกงาน' : cur.outTime ? 'สแกนหน้า (เข้างานรอบใหม่)' : 'สแกนหน้าเข้างาน') : 'กำลังโหลดระบบจดจำใบหน้า…';
+  const span = document.getElementById('empScanBtnTxt');
+  if(span) span.textContent = label; else btn.textContent = label;
+  btn.classList.toggle('out', !!cur.inTime);
 }
 
 function currentEmployee(){ return db.employees.find(e=>e.id===session.employeeId) || null; }
@@ -4924,13 +4972,70 @@ function renderHomeExtras(emp){
   renderMonthWorkCard(emp);
   renderWeekCard(emp);
 }
+// หน้าแรกแบบใหม่ (ออม 01/01/2570): นาฬิกา · สาขา/กะ · สถานะวันนี้ · เวลาเข้า/ออก — ใช้ todayStatus() ตัวเดียวกับปุ่มสแกน
+function renderScanHero(emp){
+  const cur = todayStatus(emp.id);
+  const br = currentBranch(emp);
+  const set = (id, v)=>{ const el = document.getElementById(id); if(el) el.textContent = v; };
+  const hhmm = (t)=> t ? `${fmtTime(new Date(t)).slice(0,5)} น.` : '--:-- น.';
+  // เวลาที่แสดง: เข้างานครั้งแรกของวัน · ออกงานครั้งล่าสุด (ถ้าเข้างานรอบใหม่อยู่ ยังไม่ถือว่าออก)
+  const dayLogs = db.logs.filter(l=>l.employeeId===emp.id && (l.type==='IN'||l.type==='OUT') && todayKey(new Date(l.time))===todayKey()).sort((a,b)=>new Date(a.time)-new Date(b.time));
+  const firstIn = cur.overnight ? { time: cur.inTime } : dayLogs.find(l=>l.type==='IN');
+  const lastOut = cur.inTime ? null : dayLogs.filter(l=>l.type==='OUT').slice(-1)[0];
+  set('scDate', new Date().toLocaleDateString('th-TH',{weekday:'long', day:'numeric', month:'long', year:'numeric'}));
+  set('scLoc', br ? br.name : 'ยังไม่ได้กำหนดสาขา');
+  set('scShift', emp.shiftStart ? `กะ ${emp.shiftStart}${emp.shiftEnd ? '–'+emp.shiftEnd : ''} น.` : '');
+  set('scIn', hhmm(firstIn?.time)); set('scOut', hhmm(lastOut?.time));
+  const late = firstIn ? (firstIn.lateMinutes||0) : 0;
+  const pill = document.getElementById('scPill'); const btn = document.getElementById('empScanBtn');
+  let cls = '', txt = 'ยังไม่ได้เข้างาน';
+  if(cur.inTime){ cls = late>0 ? 'late' : 'in'; txt = late>0 ? `เข้างานแล้ว · สาย ${late} นาที` : 'เข้างานแล้ว · ตรงเวลา'; }
+  else if(lastOut && firstIn){
+    const mins = Math.max(0, Math.round((new Date(lastOut.time) - new Date(firstIn.time))/60000));
+    cls = 'out'; txt = `ออกงานแล้ว · วันนี้ ${Math.floor(mins/60)} ชม. ${mins%60} นาที`;
+  }
+  if(pill) pill.className = 'sc2-pill ' + cls;
+  set('scPillTxt', txt);
+  if(btn) btn.classList.toggle('done', !cur.inTime && !!lastOut);
+  tickScanClock();
+  if(!window.__scClockTimer) window.__scClockTimer = setInterval(tickScanClock, 1000);
+}
+function tickScanClock(){
+  const el = document.getElementById('scClock'); if(!el) return;
+  const d = new Date();
+  el.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
+}
+// สิทธิ์การลาปีนี้: พักร้อน/ลาประเพณีใช้ leaveQuotaFor() (จุดคำนวณเดียวของระบบ) · ลาป่วย/ลากิจไม่มีโควต้าในแอป แสดงวันที่ใช้ไป
+function renderHomeLeaveCard(emp){
+  const box = document.getElementById('homeLeaveCard'); if(!box) return;
+  const y = new Date().getFullYear() + 543;
+  const icon = (c, bg, path)=>`<div class="ic" style="background:${bg}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2">${path}</svg></div>`;
+  const quota = (key, label, c, bg, path)=>{
+    const q = leaveQuotaFor(emp, key);
+    if(!q.eligible) return `<div class="hlv">${icon(c,bg,path)}<div class="b"><div class="r"><span class="n">${label}</span><span class="left">ใช้ได้เมื่ออายุงานครบ ${q.monthsNeeded===12?'1 ปี':'1 เดือน'}</span></div></div></div>`;
+    const pct = q.total ? Math.round(q.remaining/q.total*100) : 0;
+    return `<div class="hlv">${icon(c,bg,path)}<div class="b"><div class="r"><span class="n">${label}</span><span class="left">เหลือ<b>${q.remaining}</b>วัน</span></div><div class="bar"><i style="width:${pct}%;background:${c}"></i></div><div class="u">ใช้แล้ว ${q.used} จาก ${q.total} วัน</div></div></div>`;
+  };
+  const used = (keys, label, c, bg, path)=>{
+    const n = keys.reduce((s,k)=> s + usedLeaveDaysThisYear(emp.id, k), 0);
+    return `<div class="hlv">${icon(c,bg,path)}<div class="b"><div class="r"><span class="n">${label}</span><span class="left">ใช้ไปแล้ว<b>${n}</b>วัน</span></div></div></div>`;
+  };
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;"><b style="font-family:'Prompt',sans-serif;font-size:17px;">สิทธิ์การลา ปี ${y}</b><a href="#" id="homeLeaveAll" style="color:var(--pink-dark);font-weight:600;font-size:14px;text-decoration:none;">ดูทั้งหมด ›</a></div>`
+    + quota('vacation','ลาพักร้อน','#4F46E5','#EEF0FE','<path d="M12 22V10M5 10c0-4 3-7 7-7s7 3 7 7M5 10h14"/>')
+    + quota('traditional','ลาประเพณี','#D97706','#FDF4E4','<path d="M4 20h16M6 20V9l6-5 6 5v11"/>')
+    + used(['sick_cert','sick_nocert'],'ลาป่วย','#DC2626','#FDECEC','<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/>')
+    + used(['personal_nodeduct','personal_deduct'],'ลากิจ','#16A34A','#E8F7EE','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>');
+  const a = document.getElementById('homeLeaveAll');
+  if(a) a.onclick = (e)=>{ e.preventDefault(); switchETab('Leave'); };
+}
 function renderEmployeeHome(){
   const emp = currentEmployee(); if(!emp) return;
   // ผู้บริหาร = กรรมการบริษัท 2 คน (กุลวรินทร์ MVP1 · ฐณรินทร์ MVP2 · ออม 20/12/2569): ไม่ต้องสแกนหน้า
   // ซ่อนส่วนสแกน/เข้างาน · หน้าแรกเป็นภาพรวมงานพนักงานวันนี้ + สต็อกทุกสาขา
   const exec = isExecEmp(emp);
-  ['empScanSec','monthWorkCard','weekCard'].forEach(id=>{ const el = document.getElementById(id); if(el) el.classList.toggle('hidden', exec); });
+  ['empScanSec','homeLeaveSec','monthWorkCard','weekCard'].forEach(id=>{ const el = document.getElementById(id); if(el) el.classList.toggle('hidden', exec); });
   updateScanButtonLabel();
+  try{ renderScanHero(emp); renderHomeLeaveCard(emp); }catch(e){ console.error('renderScanHero', e); }
   try{ renderHomeExtras(emp); }catch(e){ console.error('renderHomeExtras', e); }
   const lastScan = db.logs.filter(l=>l.employeeId===emp.id && (l.type==='IN'||l.type==='OUT') && todayKey(new Date(l.time))===todayKey()).sort((a,b)=>new Date(b.time)-new Date(a.time))[0];
   const cancelBtn = document.getElementById('cancelLastScanBtn');
