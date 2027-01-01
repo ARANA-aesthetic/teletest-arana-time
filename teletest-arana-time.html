@@ -813,6 +813,124 @@
     #warningPrintArea{display:block;position:absolute;top:0;left:0;width:100%;}
     @page{size:A4;margin:15mm;}
   }
+
+  /* ================= UI v2 · ARANA design system (ออม 01/01/2570) =================
+     ชั้นสไตล์ใหม่วางท้ายสุด ทับของเดิม · เปลี่ยนหน้าตาเท่านั้น ไม่แตะตรรกะ · ย้อนกลับได้โดยลบบล็อกนี้ */
+  :root{
+    --brand:#981344; --primary:#B71856; --soft:#FBE6EF; --bg:#FFF8FB; --card:#FFFFFF; --border:#E9E5EB;
+    --text:#161525; --text2:#606068; --inactive:#77747C;
+    --lavender:#896AF2; --mint:#19BC89; --coral:#F34C75; --turq:#1FB2C4;
+    --pink:var(--primary); --pink-dark:var(--brand); --pink-pale:var(--soft); --muted:var(--text2); --navy:var(--text);
+    --r-card:20px; --r-btn:14px; --ease:180ms cubic-bezier(.2,.7,.2,1);
+  }
+  body, body *{font-family:'LINE Seed Sans TH','Sarabun',sans-serif !important;}
+  body{background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;}
+  h1,h2,h3{font-weight:700;}
+  .card{border-radius:var(--r-card);border:1px solid var(--border);box-shadow:0 8px 24px -16px rgba(152,19,68,.22);}
+  .btn{background:var(--primary);border-radius:var(--r-btn);min-height:48px;font-size:16px;font-weight:700;transition:transform var(--ease),box-shadow var(--ease);}
+  .btn:active{transform:scale(.98);}
+  input,select,textarea{border-radius:12px;}
+  .sectitle{color:var(--brand);font-size:16px;font-weight:700;}
+  /* header */
+  .apphead{background:var(--bg) !important;color:var(--text) !important;padding:16px 20px 4px !important;border-radius:0 !important;box-shadow:none !important;}
+  .apphead .eyebrow{color:var(--brand);font-size:17px;font-weight:700;letter-spacing:1.6px;opacity:1;}
+  .apphead .eyebrow .dot{display:none;}
+  .apphead .ibtn{background:var(--soft);border:none;color:var(--brand);width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+  .apphead .ibtn svg{width:22px;height:22px;}
+  .apphead h1{font-size:26px;font-weight:700;color:var(--text);margin:8px 0 2px;line-height:1.3;}
+  .apphead .meta{color:var(--text2);font-size:14px;opacity:1;}
+  #empBackBtn2{background:var(--soft) !important;color:var(--brand) !important;font-size:13.5px !important;padding:6px 14px !important;}
+  body[data-etab="Home"] #empPageMeta{display:none;}
+  .hdate{color:var(--text2);font-size:15px;margin:0 2px 14px;}
+  /* hero card */
+  .sc2{background:linear-gradient(180deg,#EEF6FD 0%,#FFF9FC 46%,#FBE6EF 100%) !important;border:1px solid #F1E2E9 !important;border-radius:24px !important;box-shadow:0 14px 32px -18px rgba(152,19,68,.28) !important;}
+  .sc2-top{min-height:256px;padding:18px;}
+  .sc2-pill{background:#FFF6EA;border-color:#F4E5CF;color:#3B3240;font-size:14px;padding:6px 12px;}
+  .sc2-pill.in{background:#E3F7F0;border-color:#BDEBDB;color:#0E8A63;} .sc2-pill.late{background:#FFF1DB;border-color:#F6DDB0;color:#9A5B00;} .sc2-pill.out{background:#F0EBFE;border-color:#DDD3FC;color:#5B3FD0;}
+  .sc2-clock{font-size:42px;font-weight:800;color:var(--text);letter-spacing:-1px;margin:12px 0 6px;position:relative;z-index:3;}
+  @media (max-width:380px){ .sc2-clock{font-size:38px;} }
+  .sc2-loc{max-width:50%;font-size:15px;color:var(--text);}
+  .sc2-loc small{color:var(--text2);font-size:13.5px;margin-top:2px;}
+  .sc2-btn{background:var(--primary) !important;border-radius:14px;padding:14px 20px;font-size:17px;font-weight:700;min-height:52px;box-shadow:0 12px 22px -10px rgba(183,24,86,.6) !important;transition:transform var(--ease);}
+  .sc2-btn:active{transform:scale(.98);}
+  .sc2-btn.out{background:var(--brand) !important;}
+  .sc2-btn.done{background:#fff !important;color:#0E8A63 !important;border:1px solid #BDEBDB;box-shadow:none !important;}
+  .sc2 .msg{max-width:52%;}
+  .sc2-scene{position:absolute;top:0;right:0;bottom:0;width:58%;overflow:hidden;z-index:1;pointer-events:none;
+    -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.35) 18%,#000 46%);mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.35) 18%,#000 46%);}
+  .sc2-scene .sc2-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right bottom;transition:filter 600ms ease;}
+  .sc2-scene .sc2-art{z-index:1;}
+  .sc2-sky,.sc2-glow{position:absolute;inset:0;pointer-events:none;transition:opacity 600ms ease;z-index:2;}
+  /* ท้องฟ้าอมฟ้า (ออม 01/01/2570) + บรรยากาศตามเวลา Asia/Bangkok */
+  .sc2-scene .sc2-sky{background:linear-gradient(180deg,rgba(150,196,245,1) 0%,rgba(170,208,247,.85) 20%,rgba(195,222,250,.45) 36%,rgba(220,236,252,0) 52%);mix-blend-mode:multiply;}
+  .sc2-scene[data-tod="day"] .sc2-glow,.sc2-scene[data-tod="morning"] .sc2-glow{opacity:1;}
+  .sc2-scene[data-tod="day"] .sc2-glow{background:radial-gradient(circle at 19% 9%,rgba(255,236,170,.95) 0 5%,rgba(255,236,170,.0) 10%);mix-blend-mode:screen;}
+  .sc2-scene[data-tod="morning"] .sc2-art{filter:brightness(1.04) saturate(1.02);}
+  .sc2-scene[data-tod="morning"] .sc2-glow{background:radial-gradient(circle at 30% 8%,rgba(255,226,170,.45),transparent 45%);mix-blend-mode:screen;}
+  .sc2-scene[data-tod="sunset"] .sc2-sky{background:linear-gradient(180deg,rgba(255,176,120,1) 0%,rgba(255,190,160,.8) 28%,rgba(255,220,210,0) 58%);mix-blend-mode:multiply;}
+  .sc2-scene[data-tod="sunset"] .sc2-art{filter:saturate(1.12) brightness(.97);}
+  .sc2-scene[data-tod="sunset"] .sc2-glow{background:radial-gradient(circle at 20% 20%,rgba(255,200,140,.5),transparent 50%);mix-blend-mode:screen;}
+  .sc2-scene[data-tod="night"] .sc2-art{filter:brightness(.55) saturate(.8) contrast(1.05) hue-rotate(-8deg);}
+  .sc2:has(#scScene[data-tod="night"]){background:linear-gradient(180deg,#E6E8F7 0%,#F6F2FA 48%,#FBE6EF 100%) !important;}
+  .sc2:has(#scScene[data-tod="sunset"]){background:linear-gradient(180deg,#FFEDE3 0%,#FFF6F6 48%,#FBE6EF 100%) !important;}
+  .sc2-scene[data-tod="night"] .sc2-sky{background:linear-gradient(180deg,rgba(20,24,72,.7) 0%,rgba(36,32,88,.35) 55%,rgba(0,0,0,.05));mix-blend-mode:multiply;}
+  .sc2-scene[data-tod="night"] .sc2-glow{mix-blend-mode:screen;background:
+    radial-gradient(ellipse 34% 13% at 66% 22%,rgba(255,206,130,.95),transparent 72%),
+    radial-gradient(ellipse 30% 14% at 76% 46%,rgba(255,206,130,.9),transparent 72%),
+    radial-gradient(ellipse 30% 13% at 40% 73%,rgba(255,190,110,1),transparent 72%),
+    radial-gradient(ellipse 28% 13% at 78% 72%,rgba(255,206,130,.9),transparent 72%),
+    radial-gradient(circle at 38% 12%,rgba(230,235,255,.55) 0 3%,transparent 4%);}
+  .sc2-times{background:#fff;border-top:1px solid #F1E2E9;padding:14px 10px;}
+  .sc2-t .ic{width:46px;height:46px;border-radius:14px;}
+  .sc2-t:first-child .ic{background:#F0EBFE !important;} .sc2-t:first-child .ic svg{stroke:var(--lavender);}
+  .sc2-t:last-child .ic{background:#E3F7F0 !important;} .sc2-t:last-child .ic svg{stroke:var(--mint);}
+  .sc2-t .l{font-size:14px;color:var(--text2);} .sc2-t .v{font-size:20px;font-weight:700;color:var(--text);}
+  /* leave card */
+  #homeLeaveCard{padding:20px;}
+  .hlv{padding:10px 0;} .hlv .ic{width:46px;height:46px;border-radius:14px;}
+  .hlv .n{font-size:16px;font-weight:700;} .hlv .left{font-size:14px;color:var(--text2);} .hlv .left b{font-size:22px;font-weight:800;}
+  .hlv .bar{height:8px;border-radius:99px;background:#EFEAF0;margin:7px 0 3px;} .hlv .bar i{border-radius:99px;}
+  .hlv .u{font-size:13px;color:var(--text2);}
+  /* quick actions */
+  .qtitle{font-size:20px;font-weight:700;color:var(--text);margin:22px 2px 12px;}
+  .qa-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+  .qa{background:var(--soft);border:1px solid #F5DCE6;border-radius:16px;min-height:96px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:transform var(--ease),background var(--ease);}
+  .qa:active{transform:scale(.97);}
+  .qa .ic{background:transparent !important;width:34px;height:34px;margin:0;color:var(--brand) !important;font-weight:700;}
+  .qa .ic svg{width:30px;height:30px;stroke-width:1.8;}
+  .qa .lbl{font-size:13.5px;font-weight:700;color:var(--text);line-height:1.3;}
+  /* bottom nav */
+  .bottomnav{background:#fff;border-top:1px solid var(--border);box-shadow:0 -6px 20px -14px rgba(22,21,37,.25);}
+  .navbtn{color:var(--inactive);} .navbtn.active{color:var(--primary);}
+  .navbtn .lbl{font-size:12px;font-weight:700;} .navbtn svg{width:24px;height:24px;}
+  /* login */
+  .lg-hero{background:linear-gradient(180deg,#EEF6FD 0%,#FFFFFF 38%,#FFF8FB 70%,#FBE6EF 100%) !important;color:var(--text) !important;padding:34px 22px 0 !important;border-radius:0 0 32px 32px !important;}
+  .lg-hero::before,.lg-hero::after{display:none !important;}
+  .lg-logo{width:80px;height:80px;border-radius:20px;box-shadow:0 12px 26px -12px rgba(152,19,68,.5);}
+  .lg-title{position:relative;z-index:2;font-size:24px;font-weight:800;color:var(--brand);letter-spacing:2px;margin-top:14px;}
+  .lg-sub{color:var(--text2) !important;opacity:1 !important;font-size:14.5px !important;margin-top:4px !important;}
+  .lg-art{position:relative;z-index:1;display:block;width:100%;max-width:340px;height:auto;margin:10px auto 0;
+    -webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 100%),linear-gradient(to right,transparent 0,#000 10%,#000 90%,transparent 100%);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(to bottom,#000 72%,transparent 100%);}
+  .lg-art{height:200px;width:100%;max-width:380px;object-fit:cover;object-position:62% 78%;border-radius:20px 20px 0 0;}
+  .lg-body{margin-top:-22px !important;}
+  @media (min-width:700px){
+    .sc2-top{min-height:300px;}
+    .sc2-scene{width:46%;}
+    .sc2-scene .sc2-art{object-position:right center;}
+  }
+  #loginView .card{background:#fff !important;border:1px solid var(--border) !important;border-radius:20px !important;padding:20px !important;box-shadow:0 16px 34px -18px rgba(152,19,68,.3) !important;}
+  #loginView .card > label:first-child,#loginView .card > .backlink:first-child{color:var(--text) !important;text-shadow:none !important;}
+  #loginView label{font-size:15px;font-weight:700;}
+  #loginView input{min-height:50px;font-size:16px;border:1px solid var(--border);background:#fff;}
+  #loginView input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(183,24,86,.14);}
+  @media (min-width:1024px){
+    .lg-hero{align-items:center !important;text-align:center !important;border-radius:0 !important;padding:48px 40px !important;}
+    .lg-logo{margin:0 auto !important;}
+    .lg-art{max-width:440px;height:300px;}
+    .navbtn.active{background:var(--soft);}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important;} }
 </style>
 </head>
 <body>
@@ -824,7 +942,9 @@
   <div class="lg-hero">
     <!-- โลโก้ ARANA STAFF แบบเดียวกับไอคอนแอป (ออม 11/12/2569) -->
     <img class="lg-logo" src="staff-icon-192.png" alt="ARANA STAFF" width="96" height="96">
+    <div class="lg-title">ARANA STAFF</div>
     <div class="lg-sub">ระบบพนักงาน · ลงเวลา · ค่าคอม</div>
+    <img class="lg-art" src="staff-clinic.webp" alt="" width="414" height="432" decoding="async">
     <div class="lg-heroinfo">
       <h2>บันทึกเวลาทำงาน ดูแลทีมทุกสาขา ในที่เดียว</h2>
       <p>เช็กอิน-เช็กเอาท์ด้วยใบหน้า ยื่นใบลา ขอ OT และดูค่าคอม/ค่ามือของตัวเองได้ในที่เดียว</p>
@@ -888,7 +1008,7 @@
     <div class="top">
       <div class="eyebrow"><span class="dot"></span>ARANA Staff</div>
       <div class="accountmenu">
-        <button class="ibtn" id="empAccountBtn">▾</button>
+        <button class="ibtn" id="empAccountBtn" aria-label="บัญชีของฉัน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
         <div class="dropdownpanel" id="empDropdown">
           <div class="dname" id="empDropdownName">-</div>
           <div class="drole">พนักงาน</div>
@@ -922,17 +1042,7 @@
             <button class="sc2-btn" id="empScanBtn" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0"/></svg><span id="empScanBtnTxt">กำลังโหลดระบบจดจำใบหน้า…</span></button>
             <div class="msg" id="empScanNote"></div>
             <button class="backlink hidden" id="cancelLastScanBtn" ></button>
-            <svg class="sc2-art" viewBox="0 0 240 200" aria-hidden="true">
-              <defs><linearGradient id="scG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBCFE8"/><stop offset="1" stop-color="#F9A8D4"/></linearGradient></defs>
-              <circle cx="200" cy="40" r="16" fill="#FDE68A" opacity=".8"/><ellipse cx="60" cy="38" rx="26" ry="9" fill="#fff"/><ellipse cx="160" cy="24" rx="20" ry="7" fill="#fff"/>
-              <rect x="40" y="80" width="40" height="110" fill="#FCE7F3"/><rect x="190" y="70" width="40" height="120" fill="#FCE7F3"/>
-              <rect x="70" y="62" width="130" height="128" rx="6" fill="#fff" stroke="#F9A8D4" stroke-width="2"/><rect x="70" y="62" width="130" height="30" rx="6" fill="url(#scG1)"/>
-              <text x="135" y="83" text-anchor="middle" font-family="Prompt" font-weight="700" font-size="16" fill="#9D174D" letter-spacing="3">ARANA</text>
-              <g fill="#FDF2F8" stroke="#F9A8D4" stroke-width="1.5"><rect x="84" y="102" width="26" height="22" rx="3"/><rect x="122" y="102" width="26" height="22" rx="3"/><rect x="160" y="102" width="26" height="22" rx="3"/><rect x="84" y="134" width="26" height="22" rx="3"/><rect x="160" y="134" width="26" height="22" rx="3"/></g>
-              <rect x="120" y="140" width="30" height="50" rx="3" fill="#EC4899"/><rect x="133" y="140" width="4" height="50" fill="#fff" opacity=".6"/><path d="M112 136h46l-6-8h-34z" fill="#DB2777"/>
-              <g fill="#86EFAC"><circle cx="30" cy="160" r="16"/><circle cx="222" cy="158" r="15"/><circle cx="60" cy="172" r="12"/></g>
-              <g stroke="#15803D" stroke-width="3"><path d="M30 190v-24"/><path d="M222 190v-24"/><path d="M60 190v-14"/></g><rect x="0" y="188" width="240" height="12" fill="#FBCFE8"/>
-            </svg>
+            <div class="sc2-scene" id="scScene" data-tod="day" aria-hidden="true"><img class="sc2-art" src="staff-clinic.webp" alt="" width="414" height="432" decoding="async"><div class="sc2-sky"></div><div class="sc2-glow"></div></div>
           </div>
           <div class="sc2-times">
             <div class="sc2-t"><div class="ic" style="background:#F1EEF8"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></div><div><div class="l">เข้างาน</div><div class="v" id="scIn">--:-- น.</div></div></div>
@@ -947,23 +1057,25 @@
         <div class="card hcard hidden" id="stockHomeCard" style="cursor:default;"></div>
       </section>
       <section>
+        <div class="qtitle">เมนูด่วน</div>
         <div class="qa-grid">
-          <div class="qa hidden" id="qaStock"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div><div class="lbl">เช็กสต็อก</div></div>
-          <div class="qa hidden" id="qaRecv"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5L12 16l2.5-2.5"/></svg></div><div class="lbl">รับเข้า/เบิกใช้</div></div>
-          <div class="qa" id="qaAc"><div class="ic">AC</div><div class="lbl">ปิดแอร์</div></div>
-          <div class="qa" id="qaClean"><div class="ic">◫</div><div class="lbl">ความสะอาด</div></div>
-          <div class="qa hidden" id="qaOt"><div class="ic">◷</div><div class="lbl">ขอ OT</div></div>
-          <div class="qa hidden" id="qaGroom"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8 15c1 1.3 2.5 2 4 2s3-.7 4-2"/></svg></div><div class="lbl">ความเรียบร้อย</div></div>
-          <div class="qa hidden" id="qaCal"><div class="ic">▦</div><div class="lbl">ปฏิทิน</div></div>
-          <div class="qa hidden" id="qaDebt"><div class="ic">฿</div><div class="lbl">ค้างชำระบริษัท</div></div>
-          <div class="qa" id="qaWelfare"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-3-6-3-6 0 0 1.5 2 2 6 0zM12 8c2-3 6-3 6 0 0 1.5-2 2-6 0z"/></svg></div><div class="lbl">สวัสดิการ</div></div>
+          <div class="qa" id="qaLeave"><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15l2 2 4-4"/></svg></div><div class="lbl">ขอลา</div></div>
+          <div class="qa hidden" id="qaOt"><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="lbl">ขอ OT</div></div>
+          <div class="qa hidden" id="qaCal"><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7.5 13h.01M12 13h.01M16.5 13h.01M7.5 17h.01M12 17h.01"/></svg></div><div class="lbl">ปฏิทิน</div></div>
           <div class="qa hidden" id="qaDocs"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><div class="lbl">เอกสารบริษัท</div></div>
-          <div class="qa hidden" id="qaPhotoBA"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></div><div class="lbl">ถ่ายรูปก่อน/หลัง</div></div>
-          <div class="qa hidden" id="qaAmb"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div><div class="lbl">ลงรูปบรรยากาศ</div></div>
+          <div class="qa" id="qaAc"><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18"/><path d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/></svg></div><div class="lbl">ปิดแอร์</div></div>
+          <div class="qa" id="qaClean"><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div><div class="lbl">ความสะอาด</div></div>
+          <div class="qa" id="qaWelfare"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-3-6-3-6 0 0 1.5 2 2 6 0zM12 8c2-3 6-3 6 0 0 1.5-2 2-6 0z"/></svg></div><div class="lbl">สวัสดิการ</div></div>
           <div class="qa hidden" id="qaQueue"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 17h7"/></svg></div><div class="lbl">ดูคิวสาขา</div></div>
           <div class="qa" id="qaAnn"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg></div><div class="lbl">ประกาศ</div></div>
+          <div class="qa hidden" id="qaStock"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div><div class="lbl">เช็กสต็อก</div></div>
+          <div class="qa hidden" id="qaRecv"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5L12 16l2.5-2.5"/></svg></div><div class="lbl">รับเข้า/เบิกใช้</div></div>
+          <div class="qa hidden" id="qaGroom"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8 15c1 1.3 2.5 2 4 2s3-.7 4-2"/></svg></div><div class="lbl">ความเรียบร้อย</div></div>
+          <div class="qa hidden" id="qaPhotoBA"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></div><div class="lbl">ถ่ายรูปก่อน/หลัง</div></div>
+          <div class="qa hidden" id="qaAmb"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div><div class="lbl">ลงรูปบรรยากาศ</div></div>
+          <div class="qa hidden" id="qaDebt"><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.2"/></svg></div><div class="lbl">ค้างชำระบริษัท</div></div>
           <div class="qa" id="qaManual"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h7"/></svg></div><div class="lbl">คู่มือ</div></div>
-          <div class="qa" id="qaProfile"><div class="ic">☰</div><div class="lbl">โปรไฟล์</div></div>
+          <div class="qa" id="qaProfile"><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><div class="lbl">โปรไฟล์</div></div>
         </div>
       </section>
       <!-- ปุ่มลัดอยู่บนสุด แล้วตามด้วย วันหยุดถัดไป + เดือนนี้ของฉัน + สัปดาห์นี้ (แบบ C · ออม 14/12/2569) -->
@@ -3714,6 +3826,7 @@ function enterEmployeeView(){
 // ปุ่มย้อนกลับของหน้าย่อย (คุณออม 19/12): ใบลา/OT/ปฏิทิน → ฝ่ายบุคคล · โปรไฟล์ → หน้าที่กดเข้ามา (หน้าแรก หรือ ฝ่ายบุคคล)
 let etabCurrent = 'Home', profileFrom = 'Home';
 function switchETab(tab){
+  document.body.setAttribute('data-etab', tab); // UI v2: ใช้จัดหน้าตาตามแท็บ
   if(tab==='Profile' && (etabCurrent==='Home' || etabCurrent==='Hr')) profileFrom = etabCurrent;
   etabCurrent = tab;
   { const bb = document.getElementById('empBackBtn2');
@@ -3727,7 +3840,7 @@ function switchETab(tab){
   document.querySelectorAll('#employeeView .navbtn').forEach(b=> b.classList.toggle('active', b.dataset.etab===navTab));
   const emp = currentEmployee(); if(!emp) return;
   const br = currentBranch(emp);
-  const titles = {Home:`สวัสดี, ${emp.name.split(' ')[0]}`, Cal:'ปฏิทินการทำงาน', Leave:'ใบลาของฉัน', Ac:'จุดปิดแอร์', Clean:'ตรวจความสะอาด', Ot:'ขอ OT', Noti:'แจ้งเตือน', Comm:'เงินของฉัน', Profile:'โปรไฟล์', Hr:'ฝ่ายบุคคล'};
+  const titles = {Home:`สวัสดี คุณ${emp.name.split(' ')[0]} 👋`, Cal:'ปฏิทินการทำงาน', Leave:'ใบลาของฉัน', Ac:'จุดปิดแอร์', Clean:'ตรวจความสะอาด', Ot:'ขอ OT', Noti:'แจ้งเตือน', Comm:'เงินของฉัน', Profile:'โปรไฟล์', Hr:'ฝ่ายบุคคล'};
   const metas = {Home:`${br?.name||'-'}${isOnBranchTransferToday(emp)?' (ชั่วคราว)':''} · กะ ${emp.shiftStart||'-'}–${emp.shiftEnd||'-'} น.${emp.startDate&&tenureText(emp.startDate)!=='-'?` · ทำงานมาแล้ว ${tenureText(emp.startDate)}`:''}`, Cal:br?.name||'-', Leave:'ยื่นและติดตามใบลาของคุณ', Ac:br?.name||'-', Clean:br?.name||'-', Ot:'ยื่นและติดตามคำขอ OT', Noti:'ประวัติการแจ้งเตือนของคุณ', Comm:'เห็นเฉพาะของคุณ', Profile:'จัดการบัญชีของคุณ', Hr:'ใบลา · OT · สวัสดิการ · เอกสาร'};
   document.getElementById('empPageTitle').textContent = titles[tab];
   document.getElementById('empPageMeta').textContent = metas[tab];
@@ -4747,6 +4860,7 @@ function openMoneyTab(t){ setMoneyTab(t); switchETab('Comm'); window.scrollTo({t
 document.querySelectorAll('#moneyTabBar [data-mtab]').forEach(b=> b.onclick = ()=> setMoneyTab(b.dataset.mtab));
 document.querySelectorAll('#homeMoneySec [data-mtab]').forEach(c=> c.onclick = ()=> openMoneyTab(c.dataset.mtab));
 document.getElementById('qaCal').onclick = ()=> switchETab('Cal');
+document.getElementById('qaLeave').onclick = ()=> switchETab('Leave');
 document.getElementById('qaProfile').onclick = ()=> switchETab('Profile');
 document.getElementById('menuAcShort').onclick = ()=> switchETab('Ac');
 
@@ -5004,6 +5118,13 @@ function tickScanClock(){
   const el = document.getElementById('scClock'); if(!el) return;
   const d = new Date();
   el.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
+  // บรรยากาศภาพอาคารตามเวลาไทย: 05–10 เช้า · 11–15 กลางวัน · 16–18 พระอาทิตย์ตก · 19–04 กลางคืน
+  const sc = document.getElementById('scScene');
+  if(sc){
+    const h = Number(d.toLocaleString('en-GB',{hour:'2-digit',hour12:false,timeZone:'Asia/Bangkok'})) % 24;
+    const tod = h>=5 && h<11 ? 'morning' : h>=11 && h<16 ? 'day' : h>=16 && h<19 ? 'sunset' : 'night';
+    if(sc.dataset.tod !== tod) sc.dataset.tod = tod;
+  }
 }
 // สิทธิ์การลาปีนี้: พักร้อน/ลาประเพณีใช้ leaveQuotaFor() (จุดคำนวณเดียวของระบบ) · ลาป่วย/ลากิจไม่มีโควต้าในแอป แสดงวันที่ใช้ไป
 function renderHomeLeaveCard(emp){
@@ -5021,10 +5142,10 @@ function renderHomeLeaveCard(emp){
     return `<div class="hlv">${icon(c,bg,path)}<div class="b"><div class="r"><span class="n">${label}</span><span class="left">ใช้ไปแล้ว<b>${n}</b>วัน</span></div></div></div>`;
   };
   box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;"><b style="font-family:'Prompt',sans-serif;font-size:17px;">สิทธิ์การลา ปี ${y}</b><a href="#" id="homeLeaveAll" style="color:var(--pink-dark);font-weight:600;font-size:14px;text-decoration:none;">ดูทั้งหมด ›</a></div>`
-    + quota('vacation','ลาพักร้อน','#4F46E5','#EEF0FE','<path d="M12 22V10M5 10c0-4 3-7 7-7s7 3 7 7M5 10h14"/>')
-    + quota('traditional','ลาประเพณี','#D97706','#FDF4E4','<path d="M4 20h16M6 20V9l6-5 6 5v11"/>')
-    + used(['sick_cert','sick_nocert'],'ลาป่วย','#DC2626','#FDECEC','<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/>')
-    + used(['personal_nodeduct','personal_deduct'],'ลากิจ','#16A34A','#E8F7EE','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>');
+    + quota('vacation','ลาพักร้อน','#896AF2','#F0EBFE','<path d="M12 22V10M5 10c0-4 3-7 7-7s7 3 7 7M5 10h14"/>')
+    + used(['personal_nodeduct','personal_deduct'],'ลากิจ','#19BC89','#E3F7F0','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>')
+    + used(['sick_cert','sick_nocert'],'ลาป่วย','#F34C75','#FEE8EE','<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/><path d="M7 11h2.5l1.5-2 2 4 1.5-2H17"/>')
+    + quota('traditional','ลาประเพณี','#1FB2C4','#E2F6F8','<path d="M4 20h16M6 20V9l6-5 6 5v11"/>');
   const a = document.getElementById('homeLeaveAll');
   if(a) a.onclick = (e)=>{ e.preventDefault(); switchETab('Leave'); };
 }
@@ -8984,6 +9105,10 @@ function staffSlipHTML(o){
   return `<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=820">
 <title>${moneyEsc(o.docTitle)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- UI v2 (ออม 01/01/2570): ฟอนต์ LINE Seed Sans TH (SIL OFL 1.1) -->
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/line-seed-sans-th@6.0.2/400.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/line-seed-sans-th@6.0.2/700.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/line-seed-sans-th@6.0.2/800.css" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Sarabun',sans-serif;color:#1F2937;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
