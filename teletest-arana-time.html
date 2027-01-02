@@ -18,10 +18,10 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
   :root{
-    --pink:#EC4899; --pink-dark:#DB2777; --pink-pale:#FCE7F3;
-    --bg:#FFF5F9; --card:#FFFFFF; --border:#F6DCEA;
+    --pink:#B71856; --pink-dark:#981344; --pink-pale:#FBE6EF;
+    --bg:#FFF8FB; --card:#FFFFFF; --border:#F0E3E9;
     --text:#241827; --muted:#9CA3AF; --navy:#20293D;
-    --green:#16A34A; --amber:#D97706; --red:#DC2626; --blue:#4F46E5;
+    --green:#16A34A; --amber:#D97706; --red:#DC2626; --blue:#896AF2;
   }
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--text);font-family:'Sarabun',sans-serif;}
@@ -48,7 +48,7 @@
 
   /* login: hero ไล่สีชมพูอ่อน + การ์ดลอยทับ */
   .lg-hero{
-    background:linear-gradient(150deg, #FDE6F0 0%, #F7B8D3 32%, #EC7FB0 64%, #D6488C 100%);
+    background:linear-gradient(150deg, #FBE6EF 0%, #F3C6D6 32%, #E07AA0 64%, #B71856 100%);
     padding:52px 24px 60px;text-align:center;color:#fff;border-radius:0 0 38px 38px;
     position:relative;overflow:hidden;
   }
@@ -141,7 +141,7 @@
   .msg{font-size:12.5px;margin-top:8px;}
   .msg.ok{color:var(--green);} .msg.err{color:var(--red);}
   .empty{padding:16px;text-align:center;color:var(--muted);font-size:13px;}
-  .avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,#8B5CF6,#EC4899);
+  .avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,#896AF2,#B71856);
     color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Prompt',sans-serif;}
   .listrow{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);}
   .card > .listrow:last-child{border-bottom:none;}
@@ -200,7 +200,7 @@
 
   /* ---------- app header ---------- */
   .apphead{
-    background:linear-gradient(120deg,#F2377A 0%,#EC4899 55%,#F472B6 100%);
+    background:linear-gradient(120deg,#B71856 0%,#B71856 55%,#E07AA0 100%);
     padding:20px 20px 24px;color:#fff;border-radius:0 0 28px 28px;
   }
   .apphead .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
@@ -222,21 +222,21 @@
 
   /* ---------- home / scan ---------- */
   .scancard{text-align:center;padding:24px 18px;}
-  .scanring{width:92px;height:92px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(135deg,#8B5CF6,#EC4899);
+  .scanring{width:92px;height:92px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(135deg,#896AF2,#B71856);
     display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 0 0 6px var(--pink-pale);color:#fff;}
   .scancard h3{margin:0 0 4px;font-size:16px;}
   .scancard p{color:var(--muted);font-size:12.5px;margin:0 0 16px;}
 
   /* หน้าแรกแบบใหม่ (ออม 01/01/2570): การ์ดเวลาใหญ่ + ปุ่มสแกน + เวลาเข้า/ออก + สิทธิ์การลา */
   .hdate{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:14px;margin:0 2px 10px;}
-  .sc2{padding:0;overflow:hidden;background:linear-gradient(160deg,#fff 0%,#FFF0F7 55%,#FCE7F3 100%);box-shadow:0 8px 24px rgba(236,72,153,.10);border-radius:22px;}
+  .sc2{padding:0;overflow:hidden;background:linear-gradient(160deg,#fff 0%,#FFF0F7 55%,#FBE6EF 100%);box-shadow:0 8px 24px rgba(183,24,86,.10);border-radius:22px;}
   .sc2-top{position:relative;padding:16px 16px 14px;min-height:228px;}
   .sc2-pill{display:inline-flex;gap:6px;align-items:center;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid var(--border);font-size:13.5px;font-weight:600;color:#6B5B66;position:relative;z-index:2;}
   .sc2-pill.in{background:#E8F7EE;border-color:#BFE8CE;color:var(--green);} .sc2-pill.late{background:#FEF3C7;border-color:#FDE68A;color:var(--amber);} .sc2-pill.out{background:#EEF0FE;border-color:#D4D8FB;color:var(--blue);}
   .sc2-clock{font-family:'Prompt',sans-serif;font-size:46px;font-weight:800;letter-spacing:-1px;margin:8px 0 2px;color:#2A1730;position:relative;z-index:2;line-height:1.1;}
   .sc2-loc{display:flex;gap:6px;align-items:flex-start;font-size:14.5px;color:#5E4E5A;position:relative;z-index:2;max-width:60%;line-height:1.45;}
   .sc2-loc small{display:block;color:var(--muted);font-size:13px;}
-  .sc2-btn{position:relative;z-index:2;margin-top:14px;display:inline-flex;align-items:center;gap:9px;background:var(--pink);color:#fff;border:none;border-radius:15px;padding:14px 20px;font-family:'Prompt',sans-serif;font-size:17px;font-weight:600;box-shadow:0 8px 18px rgba(236,72,153,.35);cursor:pointer;}
+  .sc2-btn{position:relative;z-index:2;margin-top:14px;display:inline-flex;align-items:center;gap:9px;background:var(--pink);color:#fff;border:none;border-radius:15px;padding:14px 20px;font-family:'Prompt',sans-serif;font-size:17px;font-weight:600;box-shadow:0 8px 18px rgba(183,24,86,.35);cursor:pointer;}
   .sc2-btn.out{background:var(--blue);box-shadow:0 8px 18px rgba(79,70,229,.3);} .sc2-btn.done{background:#fff;color:var(--green);border:1px solid #BFE8CE;box-shadow:none;}
   .sc2-btn:disabled{opacity:.6;cursor:wait;}
   .sc2 .msg{position:relative;z-index:2;text-align:left;max-width:62%;} .sc2 .backlink{position:relative;z-index:2;}
@@ -271,14 +271,14 @@
   .sttbl .r{text-align:right;white-space:nowrap;}
   .sttbl tr[data-stockbr]{cursor:pointer;}
   .sttbl tr.brh td{background:#FFF1E6;font-weight:700;font-size:12px;padding:4px 10px;}
-  .stsec{border:1px solid #F3D1E0;border-radius:14px;overflow:hidden;margin-top:16px;background:#fff;}
-  .stsec .sh{background:#FCE7F1;color:#9D174D;border-bottom:1px solid #F3D1E0;padding:9px 12px;font-weight:700;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+  .stsec{border:1px solid #F0DCE5;border-radius:14px;overflow:hidden;margin-top:16px;background:#fff;}
+  .stsec .sh{background:#FBE6EF;color:#981344;border-bottom:1px solid #F0DCE5;padding:9px 12px;font-weight:700;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
   .stsec .sh.shut{border-bottom:0;}
   .stsec .sh span{font-size:12.5px;font-weight:600;}
   .stsec .sb{padding:8px 10px 10px;}
   .stsec .sd{font-size:12px;color:var(--muted);}
   /* ออม 24/12/2569: แถบสีอยู่ที่หัวข้อย่อย (ชมพูอ่อนกว่าหัวกล่อง) · สถานะเหลือแค่ตัวอักษรสี */
-  .stcat{margin:10px 0 0;padding:6px 10px;border-radius:8px;background:#FFF5F9;font-size:12.5px;font-weight:700;color:#6B5560;}
+  .stcat{margin:10px 0 0;padding:6px 10px;border-radius:8px;background:#FFF8FB;font-size:12.5px;font-weight:700;color:#6B5560;}
   .stsec .stbar{background:none !important;border:0 !important;border-radius:0 !important;margin-top:0;padding:10px;}
   .stsec .stbar ~ .stbar{border-top:1px solid #F7EAF0 !important;}
   .stsec .stcat ~ .stcat + .stbar{border-top:0 !important;}
@@ -300,7 +300,7 @@
   .hweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
   .hweek .wd{text-align:center;border-radius:12px;padding:7px 0 6px;background:var(--bg);font-size:11px;color:var(--muted);cursor:pointer;border:2px solid transparent;}
   .hweek .wd b{display:block;font-family:'Prompt',sans-serif;font-size:15px;color:var(--text);margin:1px 0;}
-  .hweek .wd i{display:block;width:8px;height:8px;border-radius:50%;margin:3px auto 0;background:transparent;border:1.5px solid #E5D5DD;}
+  .hweek .wd i{display:block;width:8px;height:8px;border-radius:50%;margin:3px auto 0;background:transparent;border:1.5px solid #E9E5EB;}
   .hweek .wd.ok i{background:var(--green);border-color:var(--green);} .hweek .wd.lt i{background:var(--amber);border-color:var(--amber);}
   .hweek .wd.bad i{background:var(--red);border-color:var(--red);} .hweek .wd.off i{background:#D1D5DB;border-color:#D1D5DB;}
   .hweek .wd.on{border-color:var(--pink);background:#fff;}
@@ -313,22 +313,22 @@
   .docsbanner .go{margin-left:auto;background:#DC2626;color:#fff;border-radius:99px;padding:5px 12px;font-size:12.5px;white-space:nowrap;}
   #docsOverlay .modal{max-width:760px;padding:16px;}
   #queueOverlay .modal{max-width:760px;padding:16px;}
-  .pb-m{font-size:13px;color:#6B5A68;margin:4px 0;} .pb-v{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:inherit;cursor:pointer;} .pb-find{width:100%;min-height:42px;padding:0 12px;border:1.5px solid #E5D5DD;border-radius:10px;font:inherit;font-size:16px;box-sizing:border-box;}
-  .pb-k{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;} .pb-k small{display:inline-block;min-width:20px;padding:0 5px;border-radius:9px;background:#FCE7F3;color:#9D174D;font-size:12px;} .pb-k button.on small{background:#fff;} .pb-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;} .pb-3 .btn{min-height:46px;padding:0 6px;font-size:14px;} .pb-dup{border-color:#F59E0B;margin-top:8px;} .pb-dup-r{display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:center;margin:6px 0;} .pb-dup-r .pb-t{aspect-ratio:1;} .pb-k button{min-height:44px;border-radius:10px;border:1.5px solid #E5D5DD;background:#fff;font:inherit;font-weight:700;font-size:14px;color:#5B4A53;cursor:pointer;} .pb-k button.on{background:#C2185B;border-color:#C2185B;color:#fff;} .pb-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .pb-2 .btn{min-height:46px;}
-  .pb-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;} .pb-i{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#FCE7F3;display:flex;align-items:center;justify-content:center;font-size:13px;} .pb-i img{width:100%;height:100%;object-fit:cover;} .pb-i button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;cursor:pointer;} .pb-i em{position:absolute;left:0;right:0;bottom:0;background:#B91C1C;color:#fff;font-style:normal;font-size:12px;text-align:center;padding:2px;}
-  .pb-tg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;} .pb-t{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#FCE7F3;border:1px solid #F3D5E3;padding:0;display:flex;align-items:center;justify-content:center;font:inherit;font-size:11px;color:#6B5A68;cursor:zoom-in;} .pb-t img{width:100%;height:100%;object-fit:cover;} .pb-t b{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-weight:400;font-size:11px;border-radius:6px;padding:1px 6px;} .pb-t i{position:absolute;right:4px;top:4px;background:rgba(0,0,0,.6);color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:1px 6px;}
-  .pb-row{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:inherit;background:#fff;border:1.5px solid #F3D5E3;border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;} .pb-row .pb-c{float:right;font-size:12px;color:#9D174D;background:#FCE7F3;border-radius:999px;padding:1px 8px;margin-left:6px;} .pb-sx{display:flex;gap:8px;margin:10px 0 4px;} .pb-sx .pb-find{flex:1;margin:0;}
-  .pb-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;} .pb-chips button{font:inherit;font-size:13px;border-radius:999px;padding:5px 12px;cursor:pointer;border:1.5px solid #E5D5DD;background:#fff;color:#4B3B47;} .pb-chips button.on{background:#EC4899;border-color:#EC4899;color:#fff;} .pb-rv{display:inline-block;margin-top:3px;font-size:12px;border-radius:999px;padding:1px 8px;background:#f4f4f5;color:#52525b;} .pb-rv.ok{background:#dcfce7;color:#166534;}
-  .am-seg{display:flex;gap:6px;margin:4px 0 12px;} .am-seg button{flex:1;padding:10px 0;border-radius:12px;border:1.5px solid #F3D5E3;background:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;color:var(--text);} .am-seg button.on{background:#C2185B;border-color:#C2185B;color:#fff;} .am-tag{display:inline-block;margin-top:3px;font-size:12px;border-radius:999px;padding:1px 8px;background:#EDE9FE;color:#5B21B6;}
+  .pb-m{font-size:13px;color:#6B5A68;margin:4px 0;} .pb-v{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:inherit;cursor:pointer;} .pb-find{width:100%;min-height:42px;padding:0 12px;border:1.5px solid #E9E5EB;border-radius:10px;font:inherit;font-size:16px;box-sizing:border-box;}
+  .pb-k{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;} .pb-k small{display:inline-block;min-width:20px;padding:0 5px;border-radius:9px;background:#FBE6EF;color:#981344;font-size:12px;} .pb-k button.on small{background:#fff;} .pb-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;} .pb-3 .btn{min-height:46px;padding:0 6px;font-size:14px;} .pb-dup{border-color:#F59E0B;margin-top:8px;} .pb-dup-r{display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:center;margin:6px 0;} .pb-dup-r .pb-t{aspect-ratio:1;} .pb-k button{min-height:44px;border-radius:10px;border:1.5px solid #E9E5EB;background:#fff;font:inherit;font-weight:700;font-size:14px;color:#5B4A53;cursor:pointer;} .pb-k button.on{background:#B71856;border-color:#B71856;color:#fff;} .pb-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .pb-2 .btn{min-height:46px;}
+  .pb-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;} .pb-i{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#FBE6EF;display:flex;align-items:center;justify-content:center;font-size:13px;} .pb-i img{width:100%;height:100%;object-fit:cover;} .pb-i button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;cursor:pointer;} .pb-i em{position:absolute;left:0;right:0;bottom:0;background:#B91C1C;color:#fff;font-style:normal;font-size:12px;text-align:center;padding:2px;}
+  .pb-tg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;} .pb-t{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#FBE6EF;border:1px solid #F0DCE5;padding:0;display:flex;align-items:center;justify-content:center;font:inherit;font-size:11px;color:#6B5A68;cursor:zoom-in;} .pb-t img{width:100%;height:100%;object-fit:cover;} .pb-t b{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-weight:400;font-size:11px;border-radius:6px;padding:1px 6px;} .pb-t i{position:absolute;right:4px;top:4px;background:rgba(0,0,0,.6);color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:1px 6px;}
+  .pb-row{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:inherit;background:#fff;border:1.5px solid #F0DCE5;border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;} .pb-row .pb-c{float:right;font-size:12px;color:#981344;background:#FBE6EF;border-radius:999px;padding:1px 8px;margin-left:6px;} .pb-sx{display:flex;gap:8px;margin:10px 0 4px;} .pb-sx .pb-find{flex:1;margin:0;}
+  .pb-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;} .pb-chips button{font:inherit;font-size:13px;border-radius:999px;padding:5px 12px;cursor:pointer;border:1.5px solid #E9E5EB;background:#fff;color:#4B3B47;} .pb-chips button.on{background:#B71856;border-color:#B71856;color:#fff;} .pb-rv{display:inline-block;margin-top:3px;font-size:12px;border-radius:999px;padding:1px 8px;background:#f4f4f5;color:#52525b;} .pb-rv.ok{background:#dcfce7;color:#166534;}
+  .am-seg{display:flex;gap:6px;margin:4px 0 12px;} .am-seg button{flex:1;padding:10px 0;border-radius:12px;border:1.5px solid #F0DCE5;background:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;color:var(--text);} .am-seg button.on{background:#B71856;border-color:#B71856;color:#fff;} .am-tag{display:inline-block;margin-top:3px;font-size:12px;border-radius:999px;padding:1px 8px;background:#EDE9FE;color:#5B21B6;}
   .pb-lb{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;color:#fff;} .pb-lb img{max-width:100%;max-height:78vh;border-radius:10px;} .pb-lb button{margin-top:12px;min-height:44px;padding:0 22px;border-radius:999px;border:none;background:#fff;color:#111;font:inherit;font-size:15px;cursor:pointer;}
   .pb-r{color:var(--text);display:flex;gap:8px;align-items:flex-start;font-size:14px;} .pb-r input{width:20px;height:20px;flex:none;margin:0;} .pb-r.off{color:#6B5A68;} .pb-ok{background:#F0FDF4;border:1.5px solid #86EFAC;color:#166534;font-weight:700;font-size:16px;border-radius:10px;padding:12px;margin-bottom:10px;} .pb-f{font-size:13px;overflow-wrap:anywhere;padding:6px 0;border-bottom:1px solid var(--border);}
   .qv-st.no{background:#F1F1F3;color:#555;}
-  .qv-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;} .qv-bar select,.qv-nb{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid #E5D5DD;background:#fff;font:inherit;font-size:14px;cursor:pointer;color:#5B4A53;} .qv-bar select{border-radius:10px;font-weight:700;} .qv-nb.on{border-color:#C2185B;color:#C2185B;font-weight:700;} .qv-br{font-weight:800;margin-right:4px;} .qv-date{flex:1 1 150px;min-width:0;} .qv-date .caldate-input{min-height:38px;border-radius:10px;}
-  .qv-tabs{display:flex;gap:6px;margin:4px 0 10px;} .qv-tabs button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid #E5D5DD;background:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;color:#5B4A53;} .qv-tabs button.on{background:#C2185B;border-color:#C2185B;color:#fff;}
+  .qv-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;} .qv-bar select,.qv-nb{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid #E9E5EB;background:#fff;font:inherit;font-size:14px;cursor:pointer;color:#5B4A53;} .qv-bar select{border-radius:10px;font-weight:700;} .qv-nb.on{border-color:#B71856;color:#B71856;font-weight:700;} .qv-br{font-weight:800;margin-right:4px;} .qv-date{flex:1 1 150px;min-width:0;} .qv-date .caldate-input{min-height:38px;border-radius:10px;}
+  .qv-tabs{display:flex;gap:6px;margin:4px 0 10px;} .qv-tabs button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid #E9E5EB;background:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;color:#5B4A53;} .qv-tabs button.on{background:#B71856;border-color:#B71856;color:#fff;}
   .qv-leg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#8A6D7B;margin-bottom:8px;} .qv-leg span{display:inline-flex;align-items:center;gap:4px;} .qv-leg i{width:10px;height:10px;border-radius:3px;display:inline-block;}
-  .qv-agenda{background:#fff;border:1px solid #F1E6EC;border-radius:14px;padding:8px 10px 2px;} .qv-day{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #F1E6EC;} .qv-day:last-child{border-bottom:0;} .qv-dd{width:46px;flex:none;text-align:center;color:#8A6D7B;font-size:12px;} .qv-dd .n{width:38px;height:38px;margin:2px auto;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:800;color:#2B1B24;} .qv-dd .n.t{background:#C2185B;color:#fff;}
+  .qv-agenda{background:#fff;border:1px solid #EFE7EC;border-radius:14px;padding:8px 10px 2px;} .qv-day{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #EFE7EC;} .qv-day:last-child{border-bottom:0;} .qv-dd{width:46px;flex:none;text-align:center;color:#8A6D7B;font-size:12px;} .qv-dd .n{width:38px;height:38px;margin:2px auto;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:800;color:#2B1B24;} .qv-dd .n.t{background:#B71856;color:#fff;}
   .qv-blk{color:#fff;border-radius:8px;padding:7px 10px;margin-bottom:6px;cursor:default;} .qv-blk[data-qvo]{cursor:pointer;} .qv-blk .t{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .qv-blk.open .t{white-space:normal;} .qv-blk .s{font-size:13px;opacity:.95;} .qv-blk .d{font-size:13px;margin-top:6px;line-height:1.6;}
-  .qv-h{font-weight:800;margin:12px 0 6px;} .qv-card{background:#fff;border:1px solid #F1E6EC;border-left:3px solid #D97706;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px;} .qv-card.ok{border-left-color:#16A34A;} .qv-st{flex:none;font-size:12px;padding:2px 8px;border-radius:10px;background:#FEF3C7;color:#92400E;white-space:nowrap;align-self:flex-start;} .qv-st.ok{background:#DCFCE7;color:#166534;}
+  .qv-h{font-weight:800;margin:12px 0 6px;} .qv-card{background:#fff;border:1px solid #EFE7EC;border-left:3px solid #D97706;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px;} .qv-card.ok{border-left-color:#16A34A;} .qv-st{flex:none;font-size:12px;padding:2px 8px;border-radius:10px;background:#FEF3C7;color:#92400E;white-space:nowrap;align-self:flex-start;} .qv-st.ok{background:#DCFCE7;color:#166534;}
   .doctabs{display:flex;gap:6px;margin:4px 0 12px;}
   .doctabs button{flex:1;padding:9px 6px;border-radius:12px;border:1px solid var(--border);background:#fff;font-weight:600;font-size:13px;cursor:pointer;font-family:inherit;color:var(--text);}
   .doctabs button.on{background:var(--pink-dark);border-color:var(--pink-dark);color:#fff;}
@@ -565,7 +565,7 @@
     .menu-grid{grid-template-columns:repeat(4,1fr);}
   }
   @media (min-width: 1024px){
-    body{background:#F3E4EC;}
+    body{background:#F6EEF2;}
     .phonewrap{max-width:900px;box-shadow:0 0 50px -20px rgba(0,0,0,.18);}
     .bottomnav{max-width:900px;}
     .qa-grid{grid-template-columns:repeat(8,1fr);}
@@ -931,6 +931,33 @@
     .navbtn.active{background:var(--soft);}
   }
   @media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important;} }
+
+/* ---- UI v2: components (rest of app) ---- */
+.overlay{background:rgba(22,21,37,.42)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.overlay .modal{border-radius:24px;border:0;box-shadow:0 20px 48px rgba(22,21,37,.18)}
+.overlay .modal h3{color:var(--text);font-weight:800}
+.ss-icon{width:64px;height:64px;border-radius:50%;margin:4px auto 12px;background:#E3F7F0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2319BC89' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/34px no-repeat}
+.ss-icon.warn{background:#FDE8ED url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F34C75' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 6v8M12 18v.5'/%3E%3C/svg%3E") center/34px no-repeat}
+.menu-item{border-radius:20px;border-color:var(--border);box-shadow:0 2px 10px rgba(152,19,68,.04);transition:transform .15s ease,box-shadow .15s ease;min-height:96px}
+.menu-item:active{transform:scale(.98)}
+.menu-item .ic{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--brand)}
+.menu-item .lbl{font-size:12px;font-weight:700;color:var(--text)}
+#menuLogout .ic{background:#FDE8ED;color:var(--coral)}
+.sethub .ic{color:var(--brand)}
+.settingsrow .ic svg{display:block}
+.avatar{background:linear-gradient(135deg,var(--primary),var(--brand))!important;color:#fff}
+select,input[type=text],input[type=date],input[type=time],input[type=number],input[type=password],input[type=tel],textarea{border-radius:12px;border:1px solid var(--border);background:#fff;color:var(--text);min-height:44px}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(183,24,86,.14)}
+input[type=file]{font-size:13px;color:var(--text2)}
+input[type=file]::file-selector-button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 14px;margin-right:10px;background:var(--soft);color:var(--brand);cursor:pointer}
+.empty,.emptystate{color:var(--text2)}
+.badge.approved,.pill.approved{background:#E3F7F0;color:#0E8A63}
+.badge.pending,.pill.pending{background:#FFF4DE;color:#A35F00}
+.badge.rejected,.pill.rejected{background:#FDE8ED;color:#C42A52}
+.btn.ghost{border-color:var(--border);color:var(--brand);background:#fff}
+.btn.secondary,.btn.gray{background:#F3F1F4;color:var(--text)}
+h2,.sh,.sectitle{color:var(--brand)}
+@media (prefers-reduced-motion:reduce){.menu-item{transition:none}}
 </style>
 </head>
 <body>
@@ -1045,7 +1072,7 @@
             <div class="sc2-scene" id="scScene" data-tod="day" aria-hidden="true"><img class="sc2-art" src="staff-clinic.webp" alt="" width="414" height="432" decoding="async"><div class="sc2-sky"></div><div class="sc2-glow"></div></div>
           </div>
           <div class="sc2-times">
-            <div class="sc2-t"><div class="ic" style="background:#F1EEF8"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></div><div><div class="l">เข้างาน</div><div class="v" id="scIn">--:-- น.</div></div></div>
+            <div class="sc2-t"><div class="ic" style="background:#F1EEF8"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#896AF2" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></div><div><div class="l">เข้างาน</div><div class="v" id="scIn">--:-- น.</div></div></div>
             <div class="sep"></div>
             <div class="sc2-t"><div class="ic" style="background:#E8F7EE"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></div><div><div class="l">ออกงาน</div><div class="v" id="scOut">--:-- น.</div></div></div>
           </div>
@@ -1321,12 +1348,12 @@
       <!-- ข้อมูลการทำงานของฉัน 4 ช่อง (ออม 15/12/2569) — จากทะเบียนพนักงาน ไม่ต้องกรอกเพิ่ม -->
       <div class="pinfo" id="profInfo"></div>
       <div class="menu-grid">
-        <div class="menu-item" id="menuPin"><div class="ic">⚿</div><div class="lbl">เปลี่ยน PIN</div></div>
-        <div class="menu-item" id="menuFace"><div class="ic">◎</div><div class="lbl">ลงทะเบียนหน้าใหม่</div></div>
-        <div class="menu-item" id="menuHome"><div class="ic">◐</div><div class="lbl" id="menuHomeLbl">ตั้งพิกัดบ้าน</div></div>
-        <div class="menu-item" id="menuAcShort"><div class="ic">AC</div><div class="lbl">จุดปิดแอร์</div></div>
-        <div class="menu-item" id="menuBranchTransfer"><div class="ic">⇄</div><div class="lbl">ขอไปสาขาอื่น</div></div>
-        <div class="menu-item" id="menuLogout"><div class="ic">⏻</div><div class="lbl">ออกจากระบบ</div></div>
+        <div class="menu-item" id="menuPin"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div class="lbl">เปลี่ยน PIN</div></div>
+        <div class="menu-item" id="menuFace"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 14c.8.9 1.8 1.3 3 1.3s2.2-.4 3-1.3M9.5 9.5v.5M14.5 9.5v.5"/></svg></div><div class="lbl">ลงทะเบียนหน้าใหม่</div></div>
+        <div class="menu-item" id="menuHome"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></div><div class="lbl" id="menuHomeLbl">ตั้งพิกัดบ้าน</div></div>
+        <div class="menu-item" id="menuAcShort"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2"/></svg></div><div class="lbl">จุดปิดแอร์</div></div>
+        <div class="menu-item" id="menuBranchTransfer"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></div><div class="lbl">ขอไปสาขาอื่น</div></div>
+        <div class="menu-item" id="menuLogout"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></div><div class="lbl">ออกจากระบบ</div></div>
       </div>
     </div>
 
@@ -1576,15 +1603,15 @@
            แทนแบบเดิมที่กดเปิดกลุ่มเดียวแล้วรายการข้างในกางออกพร้อมกันเป็นร้อยแถว -->
       <div id="setHub">
         <div class="sethubgrid">
-          <button class="sethub" data-gopane="emp"><span class="ic">◍</span><span class="t">พนักงาน</span><span class="s">ข้อมูล · กะ · วันหยุดรายคน</span><span class="n" id="hubn-emp"></span></button>
-          <button class="sethub" data-gopane="branch"><span class="ic">▦</span><span class="t">สาขา</span><span class="s">พิกัด · รัศมี · ห้องแจ้งเตือน</span><span class="n" id="hubn-branch"></span></button>
-          <button class="sethub" data-gopane="points"><span class="ic">✦</span><span class="t">จุดตรวจ</span><span class="s">ปิดแอร์ · ความสะอาด</span><span class="n" id="hubn-points"></span></button>
-          <button class="sethub" data-gopane="rules"><span class="ic">◷</span><span class="t">กฎเวลาทำงาน</span><span class="s">เกณฑ์สาย · เข้างานพิเศษ</span><span class="n" id="hubn-rules"></span></button>
-          <button class="sethub" data-gopane="holiday"><span class="ic">▤</span><span class="t">วันหยุด</span><span class="s">วันหยุดบริษัททั้งปี</span><span class="n" id="hubn-holiday"></span></button>
-          <button class="sethub" data-gopane="notify"><span class="ic">◈</span><span class="t">แจ้งเตือน</span><span class="s">Telegram · สถานะการส่ง</span><span class="n" id="hubn-notify"></span></button>
-          <button class="sethub" data-gopane="access"><span class="ic">◎</span><span class="t">สิทธิ์ผู้ใช้</span><span class="s">ผู้บริหาร · รหัสผ่าน · บริษัทในเครือ</span><span class="n" id="hubn-access"></span></button>
+          <button class="sethub" data-gopane="emp"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M16 5a3 3 0 0 1 0 6M18 14c1.7.7 2.7 2.4 3 5"/></svg></span><span class="t">พนักงาน</span><span class="s">ข้อมูล · กะ · วันหยุดรายคน</span><span class="n" id="hubn-emp"></span></button>
+          <button class="sethub" data-gopane="branch"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-4h6v4M8 9h2M14 9h2M8 13h2M14 13h2"/></svg></span><span class="t">สาขา</span><span class="s">พิกัด · รัศมี · ห้องแจ้งเตือน</span><span class="n" id="hubn-branch"></span></button>
+          <button class="sethub" data-gopane="points"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span><span class="t">จุดตรวจ</span><span class="s">ปิดแอร์ · ความสะอาด</span><span class="n" id="hubn-points"></span></button>
+          <button class="sethub" data-gopane="rules"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="t">กฎเวลาทำงาน</span><span class="s">เกณฑ์สาย · เข้างานพิเศษ</span><span class="n" id="hubn-rules"></span></button>
+          <button class="sethub" data-gopane="holiday"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span class="t">วันหยุด</span><span class="s">วันหยุดบริษัททั้งปี</span><span class="n" id="hubn-holiday"></span></button>
+          <button class="sethub" data-gopane="notify"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span class="t">แจ้งเตือน</span><span class="s">Telegram · สถานะการส่ง</span><span class="n" id="hubn-notify"></span></button>
+          <button class="sethub" data-gopane="access"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="t">สิทธิ์ผู้ใช้</span><span class="s">ผู้บริหาร · รหัสผ่าน · บริษัทในเครือ</span><span class="n" id="hubn-access"></span></button>
           <button class="sethub" data-gopane="audit"><span class="ic">≡</span><span class="t">ประวัติการแก้ไข</span><span class="s">ใครแก้อะไร เมื่อไหร่</span><span class="n" id="hubn-audit"></span></button>
-          <button class="sethub" data-gopane="system"><span class="ic">⛁</span><span class="t">ระบบ &amp; ข้อมูล</span><span class="s">สถานะเชื่อมต่อ · สำรองข้อมูล · เครื่องมือ</span><span class="n" id="hubn-system"></span></button>
+          <button class="sethub" data-gopane="system"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg></span><span class="t">ระบบ &amp; ข้อมูล</span><span class="s">สถานะเชื่อมต่อ · สำรองข้อมูล · เครื่องมือ</span><span class="n" id="hubn-system"></span></button>
         </div>
       </div>
 
@@ -1818,7 +1845,7 @@
         <div class="setgroupbody">
           <!-- เครื่องมือสองตัวนี้ใช้เฉพาะตอนย้ายข้อมูลหรือตอนข้อมูลเสียหาย ไม่ใช่งานประจำวัน
                และกดผิดแล้วข้อมูลเพี้ยนได้ จึงพับเก็บไว้ ไม่ให้เกะกะและไม่ให้กดโดนโดยบังเอิญ -->
-          <button class="btn ghost block" id="advToolsToggle" style="margin-bottom:4px;">⚙ เครื่องมือขั้นสูง (ใช้เฉพาะตอนย้าย/ซ่อมข้อมูล)</button>
+          <button class="btn ghost block" id="advToolsToggle" style="margin-bottom:4px;">เครื่องมือขั้นสูง (ใช้เฉพาะตอนย้าย/ซ่อมข้อมูล)</button>
           <div style="color:var(--muted);font-size:11.5px;margin-bottom:12px;" id="advToolsHint">ปกติไม่ต้องใช้ — กดเปิดเมื่อต้องนำเข้าข้อมูลเก่า หรือมีรายการที่ชื่อพนักงานหลุด</div>
           <div id="advToolsBody" class="hidden">
           <section>
@@ -1845,7 +1872,7 @@
                 จับคู่พนักงานด้วยชื่อ-นามสกุล หรือชื่อเล่น (ต้องตรงกับในระบบเป๊ะ) · ประเภทการลาต้องเป็นคำที่ระบบรู้จัก เช่น <code>ลากิจ (หักเงิน)</code>, <code>ลาป่วย (มีใบรับรองแพทย์)</code>, <code>ลาเป็นชั่วโมง (กิจ)</code><br>
                 ถ้าไม่มีไฟล์ .xlsx ใช้ .csv แทนได้ แต่คอลัมน์วันที่ (ลาวันที่/ลาถึงวันที่) ต้องเป็นรูปแบบ <b>DD-MM-YYYY</b> เท่านั้น (เช่น <code>30-08-2026</code>) เพื่อไม่ให้วัน/เดือนสลับกัน<br>
                 <b style="color:var(--pink-dark);">พนักงานที่ลาออกไปแล้ว (ก่อนมีระบบนี้):</b> ไม่ต้องแก้ไฟล์อะไรเพิ่ม — ชื่อไหนไม่พบในระบบเลยจะถูกสร้างประวัติพนักงานใหม่ให้อัตโนมัติ (ตั้งสถานะ "ปิดการใช้งาน" ไว้ก่อน ยังไม่โผล่ในรายงาน/แจ้งเตือนประจำวัน) ให้ HR เข้าไปกรอกวันที่พ้นสภาพจริงย้อนหลังเองทีหลังในหน้าจัดการพนักงานได้ตามสบาย · ถ้าอยากระบุวันที่ลาออกให้เสร็จในคราวเดียว เพิ่มคอลัมน์ <code>วันที่ลาออก</code> ต่อท้ายในไฟล์ได้ (ไม่บังคับ)<br>
-                <span style="color:var(--red);">⚠️ตรวจสอบรายชื่อที่ระบบจะสร้างใหม่ในขั้นตอน "ตรวจไฟล์ก่อนนำเข้า" ให้ดีก่อนกดยืนยันเสมอ — พิมพ์ชื่อผิดจะกลายเป็นสร้างพนักงานซ้ำคนใหม่แทนที่จะจับคู่กับตัวจริง</span><br>
+                <span style="color:var(--red);">ตรวจสอบรายชื่อที่ระบบจะสร้างใหม่ในขั้นตอน "ตรวจไฟล์ก่อนนำเข้า" ให้ดีก่อนกดยืนยันเสมอ — พิมพ์ชื่อผิดจะกลายเป็นสร้างพนักงานซ้ำคนใหม่แทนที่จะจับคู่กับตัวจริง</span><br>
                 บันทึกเป็น <b>อนุมัติแล้ว</b> · <b>ไม่ส่งแจ้งเตือนเข้ากลุ่มใดๆ</b>
                 <button class="btn ghost sm block" style="margin-top:8px;" id="downloadLeaveTemplateBtn">ดาวน์โหลดไฟล์ตัวอย่าง .csv (พร้อมชื่อพนักงานจริง)</button>
               </div>
@@ -2240,7 +2267,7 @@
      so the employee is in no doubt the request actually went through and won't resubmit it -->
 <div class="overlay" id="submitSuccessOverlay">
   <div class="modal" style="text-align:center;max-width:340px;">
-    <div id="submitSuccessIcon" style="font-size:52px;line-height:1;margin-bottom:8px;">✅</div>
+    <div id="submitSuccessIcon" class="ss-icon"></div>
     <h3 id="submitSuccessTitle" style="margin-bottom:6px;">ส่งคำขอเรียบร้อย</h3>
     <div id="submitSuccessBody" style="color:var(--muted);font-size:14px;margin-bottom:16px;"></div>
     <button class="btn block" id="closeSubmitSuccessBtn">รับทราบ</button>
@@ -2418,7 +2445,7 @@
     <div style="color:var(--muted);font-size:11.5px;margin:2px 0 8px;">ข้ามการเช็กพิกัด/GPS เฉพาะพนักงานคนนี้ ยังต้องยืนยันใบหน้า และนับสายตามปกติ</div>
     <label>พิกัดบ้าน (สำหรับสุ่มตรวจวันลาป่วย)</label>
     <div class="settingsrow" style="padding:8px 0;" id="empHomeLocationRow">
-      <div class="ic">◐</div>
+      <div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></div>
       <div class="info"><div class="name" id="empHomeLocationStatus">พนักงานยังไม่ได้ตั้งพิกัดบ้าน</div><div class="meta">พนักงานตั้งเองได้จากหน้าโปรไฟล์ของตัวเอง</div></div>
       <a href="#" target="_blank" id="empHomeLocationLink" class="btn ghost sm hidden">แผนที่</a>
     </div>
@@ -4123,7 +4150,7 @@ function pbInitBranch(emp){
   pbPickBranch = opts.includes(v) ? v : (opts.includes(own) ? own : (opts[0]||''));
 }
 function pbSetBranch(v){ pbPickBranch = v; try{ localStorage.setItem('pbPickBranch', v); }catch(e){} }
-const pbBranchSelect = (id)=> `<select id="${id}" class="qv-br" aria-label="เลือกสาขา" style="font:inherit;border-radius:999px;padding:4px 8px;border:1.5px solid #F3D5E3;background:#fff;">${pbBranchOpts().map(n=> `<option value="${docEsc(n)}" ${n===pbPickBranch?'selected':''}>สาขา${docEsc(n)}</option>`).join('')}</select>`;
+const pbBranchSelect = (id)=> `<select id="${id}" class="qv-br" aria-label="เลือกสาขา" style="font:inherit;border-radius:999px;padding:4px 8px;border:1.5px solid #F0DCE5;background:#fff;">${pbBranchOpts().map(n=> `<option value="${docEsc(n)}" ${n===pbPickBranch?'selected':''}>สาขา${docEsc(n)}</option>`).join('')}</select>`;
 // ดาวน์โหลดไฟล์ต้นฉบับ: ERP ให้ลิงก์ชั่วคราว → ดึงทีละ 4 MB แล้วรวมเป็นไฟล์ (ไม่เปิด Drive)
 async function pbDownload(id, source, btn){
   const lab = btn ? btn.textContent : '';
@@ -4644,7 +4671,7 @@ function amRender(){
     h += list.map(x=> {
       const img = x.files.filter(f=> f.media_type!=='video').length, vid = x.files.length - img, open = s.open === x.batch_id;
       return `<button type="button" class="pb-row" data-amo="${docEsc(x.batch_id)}" aria-expanded="${open}"><span class="pb-c">${[img?`รูป ${img}`:'', vid?`คลิป ${vid}`:''].filter(Boolean).join(' · ')}</span><b>${docEsc(pbThDay(x.shot_date))} ${docEsc(x.time||'')}</b> สาขา${docEsc(String(x.branch||'').replace(/^สาขา/,''))}<div class="pb-m" style="margin:2px 0 0;">${docEsc(x.note||'-')}</div><span class="am-tag">${docEsc(amLabel(x.topic))}</span></button>`
-        + (open ? `<div class="qv-card" style="margin-top:4px;border-left:4px solid #EC4899;"><div class="pb-m">ลงโดย ${docEsc(x.uploaded_by_name||'-')} · ${x.hub_status==='sent'?'ส่งเข้าคิวทำสื่อแล้ว':'รอส่งเข้าคิวทำสื่อ'}</div>
+        + (open ? `<div class="qv-card" style="margin-top:4px;border-left:4px solid #B71856;"><div class="pb-m">ลงโดย ${docEsc(x.uploaded_by_name||'-')} · ${x.hub_status==='sent'?'ส่งเข้าคิวทำสื่อแล้ว':'รอส่งเข้าคิวทำสื่อ'}</div>
             <div class="pb-tg">${x.files.map(f=> `<div><button type="button" class="pb-t" data-amt="${docEsc(f.id)}" data-mt="${docEsc(f.media_type||'')}" aria-label="ดูรูปขนาดใหญ่" style="width:100%;">${amThumb(f)}</button>${x.canEdit && s.edit===x.batch_id?`<button type="button" class="btn ghost sm" data-amdel="${docEsc(f.id)}" style="width:100%;margin-top:4px;color:var(--red);border-color:var(--red);">ลบ</button>`:''}</div>`).join('')}</div>
             ${x.canEdit && s.edit!==x.batch_id ? `<button type="button" class="btn ghost" data-amedit="${docEsc(x.batch_id)}" style="margin-top:4px;">แก้หัวข้อ / คำอธิบาย / ลบรูป</button>` : ''}
             ${x.canEdit && s.edit===x.batch_id?`<div class="pb-m">แก้หัวข้อ</div><select data-ametopic="${docEsc(x.batch_id)}" class="pb-find" style="margin:0;">${AM_TOPICS.map(([k,l])=> `<option value="${k}" ${x.topic===k?'selected':''}>${l}</option>`).join('')}</select>
@@ -5211,7 +5238,7 @@ function renderEmployeeHome(){
     return `<div class="listrow"><div class="info">
       <div class="name">${typeLabels[l.type]||l.type} — ${fmtDateShort(new Date(l.time))} ${fmtTime(new Date(l.time))}</div>
       <div class="meta">${l.lateMinutes>0?`สาย ${l.lateMinutes} นาที · `:''}${sentBadge}</div>
-      ${l.leaveConflict?'<div class="meta" style="color:var(--red);">⚠️ มีใบลาอนุมัติแล้วครอบคลุมวันนี้ — ข้อมูลไม่สอดคล้องกัน กรุณาแจ้ง HR</div>':''}
+      ${l.leaveConflict?'<div class="meta" style="color:var(--red);">มีใบลาอนุมัติแล้วครอบคลุมวันนี้ — ข้อมูลไม่สอดคล้องกัน กรุณาแจ้ง HR</div>':''}
     </div>${l.lateMinutes>0?'<span class="badge late">สาย</span>':''}</div>`;
   }).join('') : '<div class="empty">ยังไม่มีประวัติ</div>';
   document.querySelectorAll('#myLogList [data-resendlog]').forEach(b=> b.onclick = ()=>{
@@ -6535,7 +6562,7 @@ function stockFindHTML(q, src, withBranch){
     if(withBranch && i.id !== cur){ cur = i.id; rows.push({ head: docEsc(i.name) + cat(i) }); }
     rows.push({ cells: [(withBranch ? docEsc(i.branch) : docEsc(i.name) + cat(i)) + '<br>' + tags(i), stockQtyTxt(i.qty, i.unit)] });
   });
-  return `<div class="hint">${near ? 'ไม่มีชื่อตรง แสดงชื่อใกล้เคียง' : 'พบ'} ${names.length} รายการ${names.length > 30 ? ' (แสดง 30 รายการแรก พิมพ์เพิ่มเพื่อให้แคบลง)' : ''}</div>` + stockTblHTML('#DB2777', [withBranch ? 'สาขา' : 'รายการ', 'เหลือ'], rows);
+  return `<div class="hint">${near ? 'ไม่มีชื่อตรง แสดงชื่อใกล้เคียง' : 'พบ'} ${names.length} รายการ${names.length > 30 ? ' (แสดง 30 รายการแรก พิมพ์เพิ่มเพื่อให้แคบลง)' : ''}</div>` + stockTblHTML('#981344', [withBranch ? 'สาขา' : 'รายการ', 'เหลือ'], rows);
 }
 const stockFindBox = q => `<input type="text" class="stfind" data-stfind autocomplete="off" placeholder="ค้นหาชื่อสินค้า เช่น โบท็อก, bella" value="${docEsc(q||'')}"><div data-stres></div>`;
 // ระหว่างค้นหา ซ่อนรายการปกติ ([data-strest]) ไว้ก่อน ลบคำค้นแล้วกลับมาเหมือนเดิม
@@ -6613,7 +6640,7 @@ async function renderStockOverview(card, tok, branches, alerts){
   card.classList.remove('hidden');
   card.onclick = null;
   card.innerHTML = `<div class="sectitle" style="margin-bottom:6px;">สต็อกวันนี้ · ทุกสาขา</div>
-    ${stockFindBox()}<div data-strest>${stockTblHTML('#DB2777', ['สาขา','หมด','ใกล้หมด','เช็กวันนี้'], rows)}
+    ${stockFindBox()}<div data-strest>${stockTblHTML('#981344', ['สาขา','หมด','ใกล้หมด','เช็กวันนี้'], rows)}
     <div class="hint" style="margin-top:4px;font-size:12px;">แตะสาขาเพื่อดูรายการ · หมด = เคยมีแล้วหมด</div>${reorder}${exp}</div>`;
   card.querySelectorAll('[data-stockbr]').forEach(el=> el.onclick = ()=> openStockBranchView(el.dataset.stockbr, 'med'));
   wireStockBars(card);
@@ -6796,7 +6823,7 @@ function spotListHTML(){
   const rows = todo.map(i=>{
     const z = stockZone(i); if(!z || z === zn) return spotRowHTML(i);
     zn = z; const g = x.need.filter(y=> stockZone(y) === z);
-    return `<div class="stcat" style="margin:14px 0 8px;display:flex;justify-content:space-between;color:#9D174D;font-size:13.5px;">${docEsc(z)}<span>${g.length ? `นับแล้ว ${g.filter(y=> spotSum(y.id).L.length).length}/${g.length}` : 'ไม่มีของ'}</span></div>` + spotRowHTML(i);
+    return `<div class="stcat" style="margin:14px 0 8px;display:flex;justify-content:space-between;color:#981344;font-size:13.5px;">${docEsc(z)}<span>${g.length ? `นับแล้ว ${g.filter(y=> spotSum(y.id).L.length).length}/${g.length}` : 'ไม่มีของ'}</span></div>` + spotRowHTML(i);
   }).join('');
   return ok + rcB + `<div class="hint">สาขา${docEsc(r.branch)} · ${docEsc(STOCK_GROUP_TXT[r.group])}${r.group==='med'||r.group==='treatment'?' · ส่งก่อน 11:30 น.':''} · นับพร้อมกันได้หลายเครื่อง ใครบันทึกแล้วรายการจะหายจากทุกเครื่อง</div>
     <button class="btn" style="width:100%;margin:8px 0;" data-spadd="1">+ นับเพิ่มอีกจุด</button>
@@ -7034,7 +7061,7 @@ function renderStockCheck(){
   const rows = [...items].sort((a,b)=> stockZoneNo(a) - stockZoneNo(b) || has(a) - has(b) || stockByName(a,b)).map(i=>{
     const z = stockZone(i); if(!z || z === zn) return rowOf(i);
     zn = z; const g = withQty.filter(x=> stockZone(x) === z);
-    return `<div class="stcat" style="margin:14px 0 8px;display:flex;justify-content:space-between;color:#9D174D;font-size:13.5px;">${docEsc(z)}<span>${!g.length ? 'ไม่มีของ' : can ? `ตรวจแล้ว ${g.filter(x=> okd.has(x.id)).length}/${g.length}` : `มีของ ${g.length}`}</span></div>` + rowOf(i);
+    return `<div class="stcat" style="margin:14px 0 8px;display:flex;justify-content:space-between;color:#981344;font-size:13.5px;">${docEsc(z)}<span>${!g.length ? 'ไม่มีของ' : can ? `ตรวจแล้ว ${g.filter(x=> okd.has(x.id)).length}/${g.length}` : `มีของ ${g.length}`}</span></div>` + rowOf(i);
   }).join('');
   body.innerHTML = head + (can ? `<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;"><b>ถ่ายรูป + ตรวจแล้ว ${ready}/${withQty.length}</b><button class="btn ghost sm" id="stockAllOk">ตรงทั้งหมด</button></div>` : '<div class="hint" style="margin:10px 0 6px;">ดูอย่างเดียว</div>')
     + rows + (can ? `<button class="btn" id="stockSubmitBtn" style="margin-top:12px;">${s.kind==='audit'?'ส่งผลตรวจสต็อก':'ส่งผลเช็กสต็อก'}</button><div class="msg" id="stockMsg">${docEsc(s.msg||'')}</div>` : '');
@@ -9458,7 +9485,7 @@ document.getElementById('advToolsToggle').onclick = ()=>{
   const open = body.classList.toggle('hidden') === false;
   if(open) renderOrphanTab();   // วาดรายการซ่อมข้อมูลตอนเปิดใช้จริงเท่านั้น
   document.getElementById('advToolsToggle').textContent = open
-    ? '⚙ ซ่อนเครื่องมือขั้นสูง' : '⚙ เครื่องมือขั้นสูง (ใช้เฉพาะตอนย้าย/ซ่อมข้อมูล)';
+    ? 'ซ่อนเครื่องมือขั้นสูง' : 'เครื่องมือขั้นสูง (ใช้เฉพาะตอนย้าย/ซ่อมข้อมูล)';
   document.getElementById('advToolsHint').classList.toggle('hidden', open);
 };
 /* ===== หน้าตั้งค่าแบบ "หน้ารวม → หน้าย่อย" =====
@@ -10123,7 +10150,7 @@ async function renderInspectTab(){
             statusText += ` · เข้า ${fmtTime(new Date(st.inLog.time))}${st.inLog.lateMinutes>0?` (สาย ${st.inLog.lateMinutes} นาที)`:''}`;
             badgeClass = st.inLog.lateMinutes>0 ? 'late' : 'pending';
           } else {
-            statusText += ` ⚠️ แต่มีการเช็กอินเข้างาน (${fmtTime(new Date(st.inLog.time))}) — ข้อมูลไม่สอดคล้องกัน`; badgeClass='rejected';
+            statusText += ` · แต่มีการเช็กอินเข้างาน (${fmtTime(new Date(st.inLog.time))}) — ข้อมูลไม่สอดคล้องกัน`; badgeClass='rejected';
           }
         }
       }
@@ -10274,7 +10301,7 @@ document.getElementById('submitManualCheckinBtn').onclick = async ()=>{
 // เพราะพนักงานหลายคนไม่ทันสังเกตว่ายื่นสำเร็จแล้วหรือไม่ (เคยชินว่ายื่นลาปุ๊บต้องเข้าเทเลแกรมทันที)
 function showSubmitSuccessPopup(body, title, warn){
   const icon = document.getElementById('submitSuccessIcon');
-  icon.textContent = warn ? '!' : '✅'; icon.style.color = warn ? '#c0392b' : ''; icon.style.fontWeight = warn ? '700' : '';
+  icon.className = 'ss-icon' + (warn ? ' warn' : '');
   document.getElementById('submitSuccessTitle').textContent = title || 'ส่งคำขอเรียบร้อย';
   document.getElementById('submitSuccessBody').textContent = body || 'ไม่ต้องส่งซ้ำ ระบบบันทึกคำขอไว้แล้ว รอ HR อนุมัติ';
   document.getElementById('submitSuccessOverlay').classList.add('show');
@@ -10751,10 +10778,10 @@ function renderWarningLetterList(){
     const signedCount = ['employee','manager','owner'].filter(r=>w.signatures && w.signatures[r]).length;
     return `<div class="card" style="position:relative;margin-bottom:10px;">
       <div style="position:absolute;top:12px;right:12px;display:flex;gap:8px;">
-        <button class="btn ghost sm" data-warnsign="${w.id}" title="เซ็นออนไลน์">✍️</button>
-        <button class="btn ghost sm" data-warnprint="${w.id}" title="ดูฟอร์ม/ปริ้น">🖨️</button>
-        <button class="btn ghost sm" data-warndetail="${w.id}" title="ดูรายละเอียด">📄</button>
-        ${w.evidenceFileId?`<button class="btn ghost sm" data-warnphoto="${w.evidenceFileId}" title="ดูรูป/เอกสารแนบ">🖼️</button>`:''}
+        <button class="btn ghost sm" data-warnsign="${w.id}" title="เซ็นออนไลน์">เซ็น</button>
+        <button class="btn ghost sm" data-warnprint="${w.id}" title="ดูฟอร์ม/ปริ้น">ปริ้น</button>
+        <button class="btn ghost sm" data-warndetail="${w.id}" title="ดูรายละเอียด">ดู</button>
+        ${w.evidenceFileId?`<button class="btn ghost sm" data-warnphoto="${w.evidenceFileId}" title="ดูรูป/เอกสารแนบ">รูป</button>`:''}
       </div>
       <div style="padding-right:120px;">
         <div style="font-weight:600;font-size:13.5px;">${br?.name||'-'} · ${emp?.name||'-'}${emp?.nickname?` (${emp.nickname})`:''}</div>
@@ -11116,8 +11143,8 @@ function renderLeaveLists(){
     // เฉพาะประเภทลาที่ต้องมีหลักฐาน — โชว์สถานะ + ปุ่มดูรูป (ถ้ามีไฟล์จริง) หรือปุ่มยืนยันด้วยมือ
     // (เผื่อกรณีพนักงานส่งรูปเข้ากลุ่มเทเลแกรมโดยตรง ไม่ผ่านแอป จึงไม่มีไฟล์ให้ดู แต่ HR เห็นแล้วว่าส่งจริง)
     const evidenceHtml = !needsEvidence ? '' : hasEvidence
-      ? `<div class="meta" style="color:var(--green);">📎 มีหลักฐานแล้ว${l.evidenceFileId?` <span class="resendlink" data-viewphoto2="${l.id}">· ดูรูป</span>`:' (ยืนยันด้วยมือ ไม่มีไฟล์ในระบบ)'}</div>`
-      : `<div class="meta" style="color:var(--red);">📎 ยังไม่มีหลักฐาน${canApproveLeave()?` <span class="resendlink" data-confirmevidence="${l.id}">· ยืนยันว่าได้รับแล้ว</span>`:''}</div>`;
+      ? `<div class="meta" style="color:var(--green);">มีหลักฐานแล้ว${l.evidenceFileId?` <span class="resendlink" data-viewphoto2="${l.id}">· ดูรูป</span>`:' (ยืนยันด้วยมือ ไม่มีไฟล์ในระบบ)'}</div>`
+      : `<div class="meta" style="color:var(--red);">ยังไม่มีหลักฐาน${canApproveLeave()?` <span class="resendlink" data-confirmevidence="${l.id}">· ยืนยันว่าได้รับแล้ว</span>`:''}</div>`;
     return `<div class="listrow"><div class="info"><div class="name">${emp?.name||'-'} · ${leaveLabel(l.kind)}</div><div class="meta">${leaveRangeText(l)}</div>${evidenceHtml}</div><span class="badge ${l.status}">${leaveStatusLabel(l.status)}</span>${canApproveLeave() ? `<button class="btn ghost sm" data-admineditleave="${l.id}" style="margin-left:8px;">แก้ไข</button><button class="btn-mini icononly" data-admindeleteleave="${l.id}" title="ลบถาวร (ไม่แจ้งเตือน)" style="margin-left:6px;">${TRASH_ICON_SVG}</button>` : ''}</div>`;
   }).join('') : '<div class="empty">ไม่มีประวัติในช่วงที่เลือก</div>';
   allListEl.querySelectorAll('[data-admineditleave]').forEach(b=> b.onclick = ()=> openAdminLeaveEdit(b.dataset.admineditleave));
@@ -12263,7 +12290,7 @@ async function renderSendHealth(){
   const beatMin = beat ? Math.round((Date.now() - new Date(beat.last_run_at))/60000) : null;
   const beatBad = beatMin===null || beatMin > 30;
   const beatHtml = `<div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px;font-size:11.5px;color:${beatBad?'var(--red)':'var(--muted)'};">
-    ${beatBad ? '⚠️ ระบบส่งซ้ำอัตโนมัติอาจหยุดทำงาน — ' + (beatMin===null?'ไม่เคยมีบันทึกการทำงาน':`ทำงานล่าสุดเมื่อ ${beatMin} นาทีที่แล้ว (ปกติทุก 10 นาที)`)
+    ${beatBad ? 'ระบบส่งซ้ำอัตโนมัติอาจหยุดทำงาน — ' + (beatMin===null?'ไม่เคยมีบันทึกการทำงาน':`ทำงานล่าสุดเมื่อ ${beatMin} นาทีที่แล้ว (ปกติทุก 10 นาที)`)
                 : `ระบบส่งซ้ำอัตโนมัติทำงานปกติ · ตรวจล่าสุดเมื่อ ${beatMin} นาทีที่แล้ว`}
   </div>`;
   if(!rows.length){ el.innerHTML = '<div class="empty">ยังไม่มีการส่งใน 7 วันล่าสุด</div>'; return; }
@@ -12575,7 +12602,7 @@ document.getElementById('checkLeaveImportBtn').onclick = async ()=>{
   box.innerHTML = `
     <div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:10px;font-size:12px;line-height:1.7;">
       <div style="font-weight:600;color:${rows.length?'var(--green)':'var(--red)'};">พร้อมนำเข้า ${rows.length} รายการ</div>
-      ${newEmployees.length?`<div style="color:var(--blue);margin-top:6px;">⚠️ตรวจชื่อให้ดี — จะสร้างประวัติพนักงานใหม่ (ปิดการใช้งาน) ${newEmployees.length} คน เพราะไม่พบชื่อนี้ในระบบเลย (พิมพ์ชื่อผิด/สะกดคลาดเคลื่อนก็จะถูกสร้างเป็นคนใหม่แยกจากตัวจริงทันที):<br>${newEmployees.map(e=>`${e.name}${e.nickname?' ('+e.nickname+')':''} — ${e.resignDate?'ลาออก '+ddmmyyyy(e.resignDate):'ยังไม่ระบุวันที่ลาออก รอ HR กรอกภายหลัง'}`).join('<br>')}</div>`:''}
+      ${newEmployees.length?`<div style="color:var(--blue);margin-top:6px;">ตรวจชื่อให้ดี — จะสร้างประวัติพนักงานใหม่ (ปิดการใช้งาน) ${newEmployees.length} คน เพราะไม่พบชื่อนี้ในระบบเลย (พิมพ์ชื่อผิด/สะกดคลาดเคลื่อนก็จะถูกสร้างเป็นคนใหม่แยกจากตัวจริงทันที):<br>${newEmployees.map(e=>`${e.name}${e.nickname?' ('+e.nickname+')':''} — ${e.resignDate?'ลาออก '+ddmmyyyy(e.resignDate):'ยังไม่ระบุวันที่ลาออก รอ HR กรอกภายหลัง'}`).join('<br>')}</div>`:''}
       ${resignUpdates.length?`<div style="color:var(--blue);margin-top:6px;">จะปรับสถานะพนักงานเดิมเป็น "ลาออกแล้ว" ${resignUpdates.length} คน:<br>${resignUpdates.map(u=>`${u.emp.name} — ลาออก ${ddmmyyyy(u.resignDate)}`).join('<br>')}</div>`:''}
       ${dupes.length?`<div style="color:var(--amber);margin-top:6px;">ข้าม ${dupes.length} รายการที่มีอยู่แล้ว:<br>${dupes.slice(0,5).join('<br>')}${dupes.length>5?'<br>…':''}</div>`:''}
       ${errors.length?`<div style="color:var(--red);margin-top:6px;">มีปัญหา ${errors.length} แถว (จะไม่ถูกนำเข้า):<br>${errors.slice(0,8).join('<br>')}${errors.length>8?'<br>…':''}</div>`:''}
@@ -13322,7 +13349,7 @@ async function retryCheckinPhoto(logEntry, caption, br, type, btn){
   renderEmployeeHome();
   if(result.ok){
     document.getElementById('camRing').className = 'camring match';
-    document.getElementById('camStatusText').innerHTML = 'ส่งรูปสำเร็จแล้ว ✅';
+    document.getElementById('camStatusText').innerHTML = 'ส่งรูปสำเร็จแล้ว';
     document.getElementById('camFoot').innerHTML = '';
     setTimeout(()=>{ closeCamera(); if(type==='OUT') doLogout(); }, 1200);
   } else {
