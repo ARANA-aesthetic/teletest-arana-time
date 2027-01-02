@@ -3840,7 +3840,7 @@ function switchETab(tab){
   document.querySelectorAll('#employeeView .navbtn').forEach(b=> b.classList.toggle('active', b.dataset.etab===navTab));
   const emp = currentEmployee(); if(!emp) return;
   const br = currentBranch(emp);
-  const titles = {Home:`สวัสดี คุณ${emp.name.split(' ')[0]} 👋`, Cal:'ปฏิทินการทำงาน', Leave:'ใบลาของฉัน', Ac:'จุดปิดแอร์', Clean:'ตรวจความสะอาด', Ot:'ขอ OT', Noti:'แจ้งเตือน', Comm:'เงินของฉัน', Profile:'โปรไฟล์', Hr:'ฝ่ายบุคคล'};
+  const titles = {Home:`สวัสดี คุณ${emp.name.split(' ')[0]}`, Cal:'ปฏิทินการทำงาน', Leave:'ใบลาของฉัน', Ac:'จุดปิดแอร์', Clean:'ตรวจความสะอาด', Ot:'ขอ OT', Noti:'แจ้งเตือน', Comm:'เงินของฉัน', Profile:'โปรไฟล์', Hr:'ฝ่ายบุคคล'};
   const metas = {Home:`${br?.name||'-'}${isOnBranchTransferToday(emp)?' (ชั่วคราว)':''} · กะ ${emp.shiftStart||'-'}–${emp.shiftEnd||'-'} น.${emp.startDate&&tenureText(emp.startDate)!=='-'?` · ทำงานมาแล้ว ${tenureText(emp.startDate)}`:''}`, Cal:br?.name||'-', Leave:'ยื่นและติดตามใบลาของคุณ', Ac:br?.name||'-', Clean:br?.name||'-', Ot:'ยื่นและติดตามคำขอ OT', Noti:'ประวัติการแจ้งเตือนของคุณ', Comm:'เห็นเฉพาะของคุณ', Profile:'จัดการบัญชีของคุณ', Hr:'ใบลา · OT · สวัสดิการ · เอกสาร'};
   document.getElementById('empPageTitle').textContent = titles[tab];
   document.getElementById('empPageMeta').textContent = metas[tab];
